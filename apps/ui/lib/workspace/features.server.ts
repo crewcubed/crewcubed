@@ -3,6 +3,7 @@ import 'server-only'
 import { cache } from 'react'
 import { FULL_ACCESS, effectiveWorkspaceFeatures, organizationStaffFeatures, ownWorkspaceSettings, readWorkspaceSettings, type WorkspaceFeature, type WorkspaceFeatures } from '@rerun/contracts'
 
+import type { Database } from '@/app/api/database.types'
 import { AccessDeniedError, MissingPermissionError, can, type Actor } from '@/app/api/_auth/access'
 import { requireWorkspaceContext, type WorkspaceContext } from '@/app/api/_auth/ownership'
 import { createServiceRoleClient } from '@/supabase/serviceRole'
@@ -17,16 +18,22 @@ export class FeatureUnavailableError extends AccessDeniedError {
     }
 }
 
-// What the client of a workspace may do, as its organization set it. A workspace no organization runs
-// has everything. Read with the service role: a member never reads its organization's row.
-export const workspaceFeaturesOf = memoizedPerRequest(cache(async (workspaceId: number): Promise<WorkspaceFeatures> => {
-    const supabase = createServiceRoleClient()
-    const { data: workspace } = await selectMaybeSingle(supabase, 'workspaces', ['organization_id', 'organization_settings'] as const, { id: workspaceId })
+type OrganizationColumns = Pick<Database['public']['Tables']['workspaces']['Row'], 'organization_id' | 'organization_settings'>
+
+// The same answer as `workspaceFeaturesOf`, for a caller that already holds the workspace row.
+export async function featuresOfWorkspaceRow(workspace: OrganizationColumns | null): Promise<WorkspaceFeatures> {
     if (!workspace?.organization_id) return FULL_ACCESS
     const own = ownWorkspaceSettings(workspace.organization_settings)
     if (own) return effectiveWorkspaceFeatures(own.features)
-    const { data: organization } = await selectMaybeSingle(supabase, 'organizations', ['workspace_defaults'] as const, { id: workspace.organization_id })
+    const { data: organization } = await selectMaybeSingle(createServiceRoleClient(), 'organizations', ['workspace_defaults'] as const, { id: workspace.organization_id })
     return effectiveWorkspaceFeatures(readWorkspaceSettings(organization?.workspace_defaults).features)
+}
+
+// What the client of a workspace may do, as its organization set it. A workspace no organization runs
+// has everything. Read with the service role: a member never reads its organization's row.
+export const workspaceFeaturesOf = memoizedPerRequest(cache(async (workspaceId: number): Promise<WorkspaceFeatures> => {
+    const { data: workspace } = await selectMaybeSingle(createServiceRoleClient(), 'workspaces', ['organization_id', 'organization_settings'] as const, { id: workspaceId })
+    return featuresOfWorkspaceRow(workspace)
 }))
 
 // The organization's own team sets up what its client does not see: nothing is held back from it but a
@@ -59,10 +66,6 @@ async function assertActorNeeds(actor: Actor, needs: FeatureNeed[]): Promise<voi
 
 export function assertActorFeature(actor: Actor, feature: WorkspaceFeature): Promise<void> {
     return assertActorNeeds(actor, [{ feature }])
-}
-
-export function assertActorCoworkerConfig(actor: Actor, level: 'view' | 'edit'): Promise<void> {
-    return assertActorNeeds(actor, [{ coworkerConfig: level }])
 }
 
 // A tool of the account server, the Chief of Staff or a coworker's hub, with the arguments it came with:

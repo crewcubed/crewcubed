@@ -18,13 +18,13 @@ describe('resolveLocale', () => {
     it('takes the account first, then the cookie, then the browser', () => {
         expect(resolveLocale({ userLocale: 'es', cookie: 'fr', acceptLanguage: 'en' })).toBe('es')
         expect(resolveLocale({ userLocale: null, cookie: 'fr', acceptLanguage: 'es' })).toBe('fr')
-        expect(resolveLocale({ acceptLanguage: 'pl-PL,es;q=0.8,fr;q=0.9' })).toBe('fr')
-        expect(resolveLocale({ acceptLanguage: 'pl-PL' })).toBe('en')
+        expect(resolveLocale({ acceptLanguage: 'sv-SE,es;q=0.8,fr;q=0.9' })).toBe('fr')
+        expect(resolveLocale({ acceptLanguage: 'sv-SE' })).toBe('en')
         expect(resolveLocale({})).toBe('en')
     })
 
     it('ignores what it does not ship', () => {
-        expect(resolveLocale({ userLocale: 'pl', cookie: 'xx', acceptLanguage: 'es-MX' })).toBe('es')
+        expect(resolveLocale({ userLocale: 'sv', cookie: 'xx', acceptLanguage: 'es-MX' })).toBe('es')
         expect(matchLocale('FR-ca')).toBe('fr')
         expect(matchLocale('pt-PT')).toBe('pt')
         expect(matchLocale('de-CH')).toBe('de')
@@ -48,6 +48,19 @@ describe('resolveLocale', () => {
         expect(parseAcceptLanguage('ru-RU,ru;q=0.9,en-US;q=0.8')).toBe('ru')
         expect(matchLocale('bg-BG')).toBe('bg')
         expect(parseAcceptLanguage('bg-BG,bg;q=0.9,en-US;q=0.8')).toBe('bg')
+        expect(['sr-RS', 'sr-Cyrl-RS', 'sr-Latn-RS'].map(matchLocale)).toEqual(['sr', 'sr', 'sr'])
+        expect(parseAcceptLanguage('sr-RS,sr;q=0.9,en-US;q=0.8')).toBe('sr')
+        expect(matchLocale('mk-MK')).toBe('mk')
+        expect(parseAcceptLanguage('mk-MK,mk;q=0.9,en-US;q=0.8')).toBe('mk')
+        expect(matchLocale('cs-CZ')).toBe('cs')
+        expect(parseAcceptLanguage('cs-CZ,cs;q=0.9,en-US;q=0.8')).toBe('cs')
+        expect(matchLocale('pl-PL')).toBe('pl')
+        expect(parseAcceptLanguage('pl-PL,pl;q=0.9,en-US;q=0.8')).toBe('pl')
+        expect(matchLocale('id-ID')).toBe('id')
+        expect(matchLocale('in-ID')).toBe('id')
+        expect(parseAcceptLanguage('id-ID,id;q=0.9,en-US;q=0.8')).toBe('id')
+        expect(matchLocale('ms-MY')).toBe('ms')
+        expect(parseAcceptLanguage('ms-MY,ms;q=0.9,en-US;q=0.8')).toBe('ms')
         expect(parseAcceptLanguage('*, fr;q=0')).toBeNull()
     })
 
@@ -79,15 +92,21 @@ describe('resolveLocale', () => {
         expect(localeNativeName('it')).toBe('Italiano')
         expect(localeNativeName('ru')).toBe('Русский')
         expect(localeNativeName('bg')).toBe('Български')
+        expect(localeNativeName('sr')).toBe('Српски')
+        expect(localeNativeName('mk')).toBe('Македонски')
+        expect(localeNativeName('cs')).toBe('Čeština')
+        expect(localeNativeName('pl')).toBe('Polski')
+        expect(localeNativeName('id')).toBe('Bahasa Indonesia')
+        expect(localeNativeName('ms')).toBe('Bahasa Melayu')
     })
 
     it('reads Arabic and Hebrew right to left, and only them', () => {
         expect(localeDirection('ar')).toBe('rtl')
         expect(localeDirection('he')).toBe('rtl')
-        expect(['en', 'fr', 'es', 'pt', 'de', 'tr', 'zh', 'zh-TW', 'ko', 'ro', 'uk', 'nl', 'vi', 'ja', 'it', 'ru', 'bg', 'en-XA'].map(localeDirection)).toEqual(Array(18).fill('ltr'))
+        expect(['en', 'fr', 'es', 'pt', 'de', 'tr', 'zh', 'zh-TW', 'ko', 'ro', 'uk', 'nl', 'vi', 'ja', 'it', 'ru', 'bg', 'sr', 'mk', 'cs', 'pl', 'id', 'ms', 'en-XA'].map(localeDirection)).toEqual(Array(24).fill('ltr'))
     })
 
-    it('names Chinese with its script for a model', () => {
+    it('names Chinese and Serbian with their script for a model', () => {
         expect(languageName('zh')).toBe('Simplified Chinese')
         expect(languageName('zh-TW')).toBe('Traditional Chinese (Taiwan)')
         expect(languageName('ar')).toBe('Arabic')
@@ -100,6 +119,12 @@ describe('resolveLocale', () => {
         expect(languageName('it')).toBe('Italian')
         expect(languageName('ru')).toBe('Russian')
         expect(languageName('bg')).toBe('Bulgarian')
+        expect(languageName('sr')).toBe('Serbian (Cyrillic)')
+        expect(languageName('mk')).toBe('Macedonian')
+        expect(languageName('cs')).toBe('Czech')
+        expect(languageName('pl')).toBe('Polish')
+        expect(languageName('id')).toBe('Indonesian')
+        expect(languageName('ms')).toBe('Malay')
     })
 })
 

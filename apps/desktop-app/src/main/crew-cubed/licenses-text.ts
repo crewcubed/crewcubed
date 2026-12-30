@@ -24,4 +24,10 @@ export const LICENSES_TEXT: Record<Locale, string> = {
     it: 'Licenze',
     ru: 'Лицензии',
     bg: 'Лицензи',
+    sr: 'Лиценце',
+    mk: 'Лиценци',
+    cs: 'Licence',
+    pl: 'Licencje',
+    id: 'Lisensi',
+    ms: 'Lesen',
 }

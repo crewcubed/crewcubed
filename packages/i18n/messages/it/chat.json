@@ -194,7 +194,8 @@
         "spend": "Spesa da approvare",
         "computer": "Approva un comando su #{computer}",
         "computerLink": "Collega il tuo computer",
-        "feature": "Richiesta da inviare al team {brand}"
+        "feature": "Richiesta da inviare al team {brand}",
+        "health": "Dati sulla salute da condividere"
     },
     "pendingHitl": {
         "goTo": "{label}, vai"
@@ -442,7 +443,8 @@
             "budget": "I tuoi crediti {brand} sono esauriti, quindi {name} non ha potuto rispondere.",
             "planLimit": "Il piano di questo modello ha raggiunto il limite di utilizzo. Scegli un altro modello e chiedi di nuovo.",
             "sessionNotFound": "Questa conversazione non c'è più. Aprila di nuovo per chiedere a parte.",
-            "failed": "{name} non ha potuto rispondere. Riprova."
+            "failed": "{name} non ha potuto rispondere. Riprova.",
+            "noAi": "Al momento non c'è nessuna AI disponibile, quindi {name} non ha potuto rispondere."
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "Hai rifiutato di condividere le chiavi",
             "mcp": "Hai saltato l'accesso",
             "takeover": "Hai lasciato il browser al tuo coworker",
-            "feature": "Richiesta non inviata"
+            "feature": "Richiesta non inviata",
+            "health": "Dati sulla salute non condivisi"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "Non ora",
         "linked": "{coworker, select, none {Collegato come <handle></handle>} other {Collegato come <handle></handle>, {coworker} riprende}}",
         "skipped": "Non collegato per ora"
+    },
+    "health": {
+        "title": "Servono i tuoi dati sulla salute",
+        "askedBy": "{coworker} chiede i tuoi dati sulla salute",
+        "onPhone": "Rispondi dall’app {brand} sul tuo telefono.",
+        "notNow": "Non ora",
+        "shared": "{coworker, select, none {Condiviso} other {Condiviso con {coworker}}}",
+        "kinds": {
+            "steps": "Passi",
+            "sleep": "Sonno",
+            "heart": "Frequenza cardiaca",
+            "workouts": "Allenamenti"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "Qualcuno davanti muove il mouse, poi chiedi di nuovo",
             "paused": "Qualcuno l'ha messo in pausa dal computer",
             "offline": "L'app {brand} non è in esecuzione",
-            "screenRecordingOff": "Attivala nel tuo account, scheda App desktop",
+            "screenRecordingOff": "Attivalo in Il mio account, Questo computer",
             "notShared": "Attiva il controllo dello schermo nell'app desktop di {brand}",
             "refused": "Il coworker si è fermato lì"
         },

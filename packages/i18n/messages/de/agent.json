@@ -164,7 +164,9 @@
         "failed": "Umbenennen fehlgeschlagen. Versuch es noch einmal.",
         "copySessionId": "Sitzungs-ID kopieren",
         "sessionIdCopied": "Sitzungs-ID kopiert",
-        "sessionIdCopyFailed": "Sitzungs-ID konnte nicht kopiert werden"
+        "sessionIdCopyFailed": "Sitzungs-ID konnte nicht kopiert werden",
+        "markUnread": "Als ungelesen markieren",
+        "markUnreadFailed": "Markieren fehlgeschlagen. Versuch es noch einmal."
     },
     "threadBranch": {
         "needs": "Braucht dich",
@@ -187,6 +189,7 @@
         "alternativeLoadFailed": "{name} konnte nicht geladen werden.",
         "signInHint": "Melde dich bei {host} an, damit der Coworker die Tools nutzen kann.",
         "searchPlaceholder": "Apps suchen…",
+        "addons": "Add-ons",
         "installed": "Installiert",
         "library": "Bibliothek",
         "libraryHint": "Verbinde eine neue App.",
@@ -454,11 +457,6 @@
                 "blurb": "Musik, Effekte und Stimmen",
                 "help": "Lässt den Coworker mit OpenAI Sound Soundeffekte, Atmosphären, Instrumentalmusik und Stimmen erstellen, in seinen Dateien gespeichert und im Chat abgespielt. Nur bezahlte ChatGPT-Pläne, jede Generierung zählt zum Plan, keine Songs und kein Gesang."
             },
-            "meetings": {
-                "label": "Anrufen beitreten",
-                "blurb": "Google Meet",
-                "help": "Lässt den Coworker einem Google-Meet-Anruf als Teilnehmer beitreten, unter eigenem Namen, über einen Link oder eine Einladung. Er antwortet im Anruf-Chat, wenn ihn jemand anspricht, und schreibt danach die Zusammenfassung und die vereinbarten Aufgaben. Anrufe brauchen eine Medium-Maschine oder größer."
-            },
             "paidData": {
                 "label": "Leads, Daten & Medien",
                 "blurb": "Bezahlt aus deinem {brand}-Guthaben",
@@ -468,6 +466,10 @@
                 "label": "Nach Zugangsdaten fragen",
                 "blurb": "Sicher nach einem Schlüssel fragen",
                 "help": "Erlaubt dem Coworker, anzuhalten und dich in einem maskierten Formular nach einem API-Schlüssel oder Token zu fragen. Der Wert wird als Coworker-Variable gespeichert und gelangt nie in die Unterhaltung."
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "Aktives Modell und Kontingente",
+                "help": "Erlaubt dem Coworker zu sehen, mit welchem KI-Anbieter und welchem Modell er läuft, welche anderen Anbieter mit dem Workspace verbunden sind und was bei einem Claude-, Codex- oder OpenCode-Abo übrig ist. Er kann nichts ändern."
             }
         },
         "paidDataAlwaysAllow": {
@@ -524,13 +526,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "Neu",
         "emptyTitle": "Noch keine Auslöser",
         "emptyDescription": "Ein Auslöser gibt deinem Coworker eine öffentliche URL. Ruft ein anderer Dienst sie auf, läuft der Coworker mit den empfangenen Nutzdaten.",
         "summary": "{methods} · {count, plural, one {# Aufruf} other {# Aufrufe}}",
         "paused": "pausiert",
-        "neverCalled": "Noch nie aufgerufen",
-        "count": "{count, plural, one {# Auslöser} other {# Auslöser}}"
+        "neverCalled": "Noch nie aufgerufen"
     },
     "triggerEditor": {
         "saveFailed": "Speichern fehlgeschlagen",
@@ -627,7 +627,22 @@
             "notSet": "Nicht festgelegt",
             "describe": "Zeitplan beschreiben",
             "describePlaceholder": "jeden Werktag um 8 Uhr",
-            "update": "Zeitplan aktualisieren"
+            "update": "Zeitplan aktualisieren",
+            "once": "Einmal",
+            "repeats": "Wiederholt",
+            "date": "Datum",
+            "time": "Uhrzeit",
+            "minute": "Minute",
+            "dayOfMonth": "Tag des Monats",
+            "repeat": {
+                "hourly": "Jede Stunde",
+                "daily": "Jeden Tag",
+                "weekly": "{count, plural, one {Jede Woche} other {Alle # Wochen}}",
+                "monthly": "Jeden Monat",
+                "custom": "Benutzerdefiniert"
+            },
+            "nextRun": "Nächste Ausführung <strong>{date}</strong>",
+            "past": "Dieser Zeitpunkt ist vorbei"
         },
         "editor": {
             "saveFailed": "Speichern fehlgeschlagen",
@@ -1469,6 +1484,7 @@
         "everyDay": "Jeden Tag um {time}",
         "weekdays": "Werktags um {time}",
         "everyWeekday": "Jeden {day} um {time}",
+        "someDays": "{days} um {time}",
         "monthly": "Monatlich am {day}. um {time}",
         "everyWeeksWeekday": "{count, plural, =2 {Jeden zweiten {day} um {time}} other {Alle # Wochen am {day} um {time}}}",
         "everyWeeks": "{count, plural, =2 {Jede zweite Woche} other {Alle # Wochen}}: {schedule}"

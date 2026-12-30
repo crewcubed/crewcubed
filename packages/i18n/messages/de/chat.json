@@ -194,7 +194,8 @@
         "spend": "Ausgabe freizugeben",
         "computer": "Befehl auf #{computer} freigeben",
         "computerLink": "Deinen Computer verknüpfen",
-        "feature": "Anfrage an das {brand}-Team zu senden"
+        "feature": "Anfrage an das {brand}-Team zu senden",
+        "health": "Gesundheitsdaten zum Teilen"
     },
     "pendingHitl": {
         "goTo": "{label}, dorthin springen"
@@ -442,7 +443,8 @@
             "budget": "Dein {brand}-Guthaben ist aufgebraucht, daher konnte {name} nicht antworten.",
             "planLimit": "Der Plan dieses Modells hat sein Nutzungslimit erreicht. Wähle ein anderes Modell und frag noch einmal.",
             "sessionNotFound": "Diese Unterhaltung gibt es nicht mehr. Öffne sie erneut, um nebenbei zu fragen.",
-            "failed": "{name} konnte nicht antworten. Versuch es noch einmal."
+            "failed": "{name} konnte nicht antworten. Versuch es noch einmal.",
+            "noAi": "Gerade ist keine KI verfügbar, deshalb konnte {name} nicht antworten."
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "Du hast die Schlüssel nicht geteilt",
             "mcp": "Du hast die Anmeldung übersprungen",
             "takeover": "Du hast den Browser deinem Coworker überlassen",
-            "feature": "Anfrage nicht gesendet"
+            "feature": "Anfrage nicht gesendet",
+            "health": "Gesundheitsdaten nicht geteilt"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "Nicht jetzt",
         "linked": "{coworker, select, none {Verknüpft als <handle></handle>} other {Verknüpft als <handle></handle>, {coworker} macht weiter}}",
         "skipped": "Vorerst nicht verknüpft"
+    },
+    "health": {
+        "title": "Gesundheitsdaten werden gebraucht",
+        "askedBy": "{coworker} braucht deine Gesundheitsdaten",
+        "onPhone": "Antworte in der {brand} App auf deinem Smartphone.",
+        "notNow": "Nicht jetzt",
+        "shared": "{coworker, select, none {Geteilt} other {Mit {coworker} geteilt}}",
+        "kinds": {
+            "steps": "Schritte",
+            "sleep": "Schlaf",
+            "heart": "Herzfrequenz",
+            "workouts": "Trainings"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "Jemand am Gerät bewegt die Maus, dann frag erneut",
             "paused": "Jemand hat ihn am Computer pausiert",
             "offline": "Die {brand}-App läuft dort nicht",
-            "screenRecordingOff": "Schalte sie in deinem Konto ein, Tab Desktop-App",
+            "screenRecordingOff": "Aktiviere sie in Mein Konto, Dieser Computer",
             "notShared": "Aktiviere die Bildschirmsteuerung in der {brand}-Desktop-App",
             "refused": "Der Coworker hat dort gestoppt"
         },

@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Cobrança",
-                "description": "Plano, crédito e faturas."
+                "description": "Plano, crédito e faturas.",
+                "descriptionNoCredits": "Plano e faturas."
             },
             "usage": {
                 "label": "Consumo",
@@ -385,9 +386,13 @@
                 "label": "Preferências",
                 "description": "Idioma, tema e tamanho do texto."
             },
-            "email": {
-                "label": "E-mail",
-                "description": "Endereços dos seus coworkers."
+            "thisComputer": {
+                "label": "Este computador",
+                "description": "O que os coworkers podem usar na máquina em que você está"
+            },
+            "addons": {
+                "label": "Complementos",
+                "description": "As contas, números e endereços usados pelos seus coworkers"
             }
         },
         "signOut": "Sair",
@@ -421,6 +426,20 @@
         },
         "action": "Atualizar workspace",
         "dismiss": "Ocultar até a próxima atualização"
+    },
+    "welcomeBack": {
+        "title": "Quanto tempo!",
+        "titleNamed": "Quanto tempo, {name}!",
+        "ready": "Que bom ver você de novo",
+        "readyNamed": "Que bom ver você de novo, {name}",
+        "stage": {
+            "machine": "Preparando seu workspace",
+            "data": "Colocando tudo de volta no lugar",
+            "agents": "Acordando seus coworkers",
+            "ready": "Está tudo como você deixou",
+            "waiting": "Um pouco mais demorado que o normal, abre sozinho",
+            "failed": "Estamos dando uma ajuda, volte daqui a pouco"
+        }
     },
     "machineState": {
         "backup": {

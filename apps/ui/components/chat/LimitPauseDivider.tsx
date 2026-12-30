@@ -3,6 +3,7 @@
 import { noticeHeader, type NoticeKind } from '@/components/chat/ProviderErrorNotice'
 import { ThreadDividerDot, ThreadDividerLine, ThreadDividerLink } from '@/components/chat/ThreadDividerLine'
 import { TooltipDisabledReason } from '@/components/ui/tooltip'
+import { useChatErrorCopy } from '@/hooks/useChatErrorCopy'
 import { calendarDaysBetween, messageTime, shortDate } from '@rerun/i18n/format'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
@@ -13,7 +14,7 @@ import { useEffect, useState } from 'react'
 // Switching model is still one click away.
 export function LimitPauseDivider({ kind, message, resumesAt, onSwitchModel, switchDisabledReason }: { kind: NoticeKind; message: string; resumesAt: string; onSwitchModel?: () => void; switchDisabledReason?: string }) {
     const t = useTranslations('chat.limitPause')
-    const tErrors = useTranslations('chatErrors')
+    const tErrors = useChatErrorCopy()
     const tNotice = useTranslations('chat.providerError')
     const { title, icon: Glyph } = noticeHeader(kind, message, tNotice('fallbackTitle'), tErrors)
     const locale = useLocale()
@@ -30,7 +31,7 @@ export function LimitPauseDivider({ kind, message, resumesAt, onSwitchModel, swi
     const when = due <= now ? t('resuming') : calendarDaysBetween(new Date(now), new Date(due)) === 0 ? t('resumesAt', { time: messageTime(resumesAt, locale) }) : t('resumesOn', { date: shortDate(resumesAt, locale), time: messageTime(resumesAt, locale) })
 
     return (
-        <ThreadDividerLine flowing icon={<Glyph className="size-3.5" />}>
+        <ThreadDividerLine flowing wrap icon={<Glyph className="size-3.5" />}>
             <span className="min-w-0 truncate">{title}</span>
             <ThreadDividerDot />
             <span className="font-medium text-foreground">{when}</span>

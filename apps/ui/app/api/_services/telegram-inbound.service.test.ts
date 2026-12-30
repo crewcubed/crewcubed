@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ensureSessionRow } from '@/app/api/_services/chat.service'
+import { holdWhileAsleep } from '@/app/api/_services/held-signals.service'
 import { claimQuota } from '@/lib/apps/connections'
 import { readTelegramAttachment } from '@/lib/apps/telegram/attachments'
 import { sendMessage, setMessageReaction } from '@/lib/apps/telegram/client'
@@ -13,6 +14,7 @@ vi.mock('@/app/api/_services/chat.service', () => ({ ensureSessionRow: vi.fn(asy
 vi.mock('@/app/api/_services/notification-audience.service', () => ({ recordSessionParticipant: vi.fn() }))
 vi.mock('@/app/api/_services/workspace-engine.service', () => ({ getWorkspaceConnection: vi.fn(async () => ({ baseUrl: 'http://engine', apiKey: 'k' })) }))
 vi.mock('@/app/api/_services/telegram-callback.service', () => ({ handleTelegramCallback: vi.fn() }))
+vi.mock('@/app/api/_services/held-signals.service', () => ({ holdWhileAsleep: vi.fn(async () => false) }))
 vi.mock('@/lib/apps/analytics', () => ({ reportWorkspaceEvent: vi.fn() }))
 vi.mock('@/lib/apps/connections', () => ({ claimQuota: vi.fn(async () => true), connectionScope: (id: string) => `connection:${id}` }))
 vi.mock('@/lib/apps/telegram/attachments', () => ({ readTelegramAttachment: vi.fn(async () => []) }))
@@ -68,7 +70,7 @@ const group = { id: -1001234, type: 'supergroup' as const, title: 'Acme sales', 
 beforeEach(() => {
     vi.clearAllMocks()
     tables = {
-        app_connection_agents: [{ agent_id: 'agent-1', connection_id: 'c1' }],
+        app_connection_agents: [{ agent_id: 'agent-1', connection_id: 'c1', wake_on_events: ['dm', 'mention', 'reply', 'command'], allowed_chats: null }],
         agents: [{ id: 'agent-1', workspace_id: 7, name: 'Léa', kind: 'coworker', space_id: 'box-1', engine_agent_id: 'eng-lea', disabled_at: null }],
         workspace_apps: [{ workspace_id: 7, app_slug: 'telegram', status: 'active' }],
         sessions: [],
@@ -80,7 +82,7 @@ beforeEach(() => {
 
 describe('handleTelegramUpdate', () => {
     it('starts a conversation on a private message, as someone outside the workspace, tied to the chat', async () => {
-        await handleTelegramUpdate(database(), connection(), { update_id: 1, message: dm() }, new Date('2026-12-24T10:00:00Z'))
+        await handleTelegramUpdate(database(), connection(), { update_id: 1, message: dm() }, { now: new Date('2026-12-24T10:00:00Z') })
 
         const [, engineAgentId, body] = vi.mocked(startChat).mock.calls[0]
         expect(engineAgentId).toBe('eng-lea')
@@ -94,14 +96,14 @@ describe('handleTelegramUpdate', () => {
 
     it('continues the last conversation of the chat within two hours', async () => {
         tables.sessions = [{ id: 'row-1', agent_id: 'agent-1', engine_session_id: 'eng-session-0', channel: 'telegram:555:42:0:5', last_message_at: '2026-12-24T09:30:00Z', updated_at: '2026-12-24T09:30:00Z', archived_at: null }]
-        await handleTelegramUpdate(database(), connection(), { update_id: 2, message: dm() }, new Date('2026-12-24T10:00:00Z'))
+        await handleTelegramUpdate(database(), connection(), { update_id: 2, message: dm() }, { now: new Date('2026-12-24T10:00:00Z') })
         expect(vi.mocked(startChat).mock.calls[0][2]).toMatchObject({ sessionId: 'eng-session-0' })
         expect(tables.sessions[0]).toMatchObject({ channel: 'telegram:555:42:0:5', channel_run_id: 'run-1' })
     })
 
     it('answers in the topic it was mentioned in, and keeps the topic’s name', async () => {
         const mention = dm({ chat: group, is_topic_message: true, message_thread_id: 77, text: '@lea_acme_bot status?', entities: [{ type: 'mention', offset: 0, length: 13 }], reply_to_message: { message_id: 77, chat: group, date: 1, forum_topic_created: { name: 'Leads' } } })
-        await handleTelegramUpdate(database(), connection(), { update_id: 3, message: mention }, new Date('2026-12-24T10:00:00Z'))
+        await handleTelegramUpdate(database(), connection(), { update_id: 3, message: mention }, { now: new Date('2026-12-24T10:00:00Z') })
         expect(vi.mocked(startChat).mock.calls[0][2].message).toContain('where="a mention in the group Acme sales, topic Leads"')
         expect(tables.sessions).toEqual([])
         expect(tables.app_connection_chats[0]).toMatchObject({ chat_id: '-1001234', topic_id: 77, kind: 'topic', topic_title: 'Leads' })
@@ -117,6 +119,20 @@ describe('handleTelegramUpdate', () => {
         await handleTelegramUpdate(database(), connection({ status: 'paused', pause_reason: 'slots' }), { update_id: 5, message: dm() })
         expect(vi.mocked(startChat)).not.toHaveBeenCalled()
         expect(vi.mocked(sendMessage).mock.calls[0][2]).toBe('I am paused: my Telegram slot in Rerun is not paid for. Ask an admin to add one in Billing.')
+    })
+
+    it('stays mute on an event switched off and in a group it was not given, whose name it still keeps', async () => {
+        const mention = dm({ chat: group, text: '@lea_acme_bot status?', entities: [{ type: 'mention', offset: 0, length: 13 }] })
+        tables.app_connection_agents[0].wake_on_events = ['dm']
+        await handleTelegramUpdate(database(), connection(), { update_id: 30, message: mention })
+        Object.assign(tables.app_connection_agents[0], { wake_on_events: ['dm', 'mention'], allowed_chats: ['-1009999'] })
+        await handleTelegramUpdate(database(), connection(), { update_id: 31, message: mention })
+        expect(vi.mocked(startChat)).not.toHaveBeenCalled()
+        expect(vi.mocked(sendMessage)).not.toHaveBeenCalled()
+        expect(tables.app_connection_chats).toEqual([expect.objectContaining({ chat_id: '-1001234', title: 'Acme sales' })])
+
+        await handleTelegramUpdate(database(), connection(), { update_id: 32, message: dm() })
+        expect(vi.mocked(startChat)).toHaveBeenCalledOnce()
     })
 
     it('says it reached its limit for the day', async () => {
@@ -137,7 +153,7 @@ describe('handleTelegramUpdate', () => {
         try {
             vi.mocked(readTelegramAttachment).mockImplementation(async ({ message }) => [`[photo: photo-${message.message_id}.jpg]`])
             const item = (messageId: number, caption?: string): TelegramMessage => ({ ...dm({ message_id: messageId, chat: group, text: undefined, media_group_id: 'album-1', photo: [{ file_id: `p${messageId}`, file_unique_id: `u${messageId}`, width: 1, height: 1 }] }), ...(caption ? { caption, caption_entities: [{ type: 'mention', offset: 0, length: 13 }] } : {}) })
-            const handled = [item(21, '@lea_acme_bot which one?'), item(22), item(23)].map((message, index) => handleTelegramUpdate(database(), connection(), { update_id: 20 + index, message }, new Date('2026-12-24T10:00:00Z')))
+            const handled = [item(21, '@lea_acme_bot which one?'), item(22), item(23)].map((message, index) => handleTelegramUpdate(database(), connection(), { update_id: 20 + index, message }, { now: new Date('2026-12-24T10:00:00Z') }))
             await vi.runAllTimersAsync()
             await Promise.all(handled)
 
@@ -166,9 +182,33 @@ describe('handleTelegramUpdate', () => {
         expect(vi.mocked(setMessageReaction)).toHaveBeenLastCalledWith(TOKEN, '42', 10, null)
     })
 
+    it('keeps a channel that made it an administrator, to post there', async () => {
+        const channel = { id: -1009876, type: 'channel' as const, title: 'Announcements' }
+        await handleTelegramUpdate(database(), connection(), { update_id: 10, my_chat_member: { chat: channel, from: paul, date: 1765000000, new_chat_member: { status: 'administrator', user: { id: 555, is_bot: true, first_name: 'Léa' } } } })
+        expect(tables.app_connection_chats).toContainEqual(expect.objectContaining({ connection_id: 'c1', chat_id: '-1009876', title: 'Announcements', left_at: null }))
+        expect(startChat).not.toHaveBeenCalled()
+    })
+
     it('marks a group it was removed from as left', async () => {
         tables.app_connection_chats = [{ connection_id: 'c1', chat_id: '-1001234', topic_id: 0, left_at: null }]
         await handleTelegramUpdate(database(), connection(), { update_id: 9, my_chat_member: { chat: group, from: paul, date: 1765000000, new_chat_member: { status: 'kicked', user: { id: 555, is_bot: true, first_name: 'Léa' } } } })
         expect(tables.app_connection_chats[0].left_at).toBe('2025-12-06T05:46:40.000Z')
+    })
+
+    it('keeps a message for a workspace asleep with the photos sent beside it, seen but not answered yet', async () => {
+        vi.mocked(holdWhileAsleep).mockResolvedValueOnce(true)
+        const update = { update_id: 40, message: dm() }
+        await handleTelegramUpdate(database(), connection(), update)
+        expect(holdWhileAsleep).toHaveBeenCalledWith(7, { kind: 'telegram', connectionId: 'c1', update, album: [update.message] })
+        expect(setMessageReaction).toHaveBeenCalledOnce()
+        expect(claimQuota).not.toHaveBeenCalled()
+        expect(startChat).not.toHaveBeenCalled()
+    })
+
+    it('answers a kept album at once, without waiting for its photos again', async () => {
+        const photos = [dm({ message_id: 50, media_group_id: 'g1', text: undefined, caption: 'which one?' }), dm({ message_id: 51, media_group_id: 'g1', text: undefined })]
+        await handleTelegramUpdate(database(), connection(), { update_id: 41, message: photos[0] }, { album: photos })
+        expect(startChat).toHaveBeenCalledOnce()
+        expect(readTelegramAttachment).toHaveBeenCalledTimes(2)
     })
 })

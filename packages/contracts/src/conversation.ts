@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import type { QuestionItem } from './chat-hitl.js'
 import { messageReactionSchema } from './message-reactions.js'
+import { isScheduledSource } from './notifications.js'
 import { usageSeedSchema } from './token-usage.js'
 import { sessionSourceSchema, type SessionSource } from './session.js'
 import { threadFolderFilterSchema } from './thread-folders.js'
@@ -67,7 +68,8 @@ export const conversationSchema = z.object({
     // Optional for a hub older than it: the app then names the coworker without drawing it.
     originAgentId: z.string().nullable().optional(),
     originAgentName: z.string().nullable(),
-    // Optional for a hub older than them. `unseen`: a run finished after the caller last opened it.
+    // Optional for a hub older than them. `unseen`: a run finished after the caller last opened it, or
+    // they marked it unread.
     // `ask`: what the coworker waits on, for a status of `ATTENTION_STATUSES`.
     unseen: z.boolean().optional(),
     ask: z.string().nullable().optional(),
@@ -82,7 +84,7 @@ export const conversationSchema = z.object({
     // Optional for a hub older than it. What a thread opened with, when a person typed it; null
     // for a run the engine started.
     firstMessage: z.string().nullable().optional(),
-    // Sent by the overview alone, optional for a hub older than it. The last thing said, as one line;
+    // Sent by the overview and the list of the workspace, optional for a hub older than it. The last thing said, as one line;
     // `mine` when the caller wrote it. Null in a conversation older than the hub's record of it.
     lastMessage: z.object({ text: z.string(), mine: z.boolean() }).nullable().optional(),
     // Optional for a hub older than it. When the conversation was archived: the lists the app reads
@@ -184,6 +186,8 @@ export const generalThreadSchema = z.object({
     // Sent when the app asked for the threads of a folder or of none (`folder`): the folder it is filed
     // in, null in none.
     folderId: z.string().nullable().optional(),
+    // As on a conversation. Absent when the hub is older than it, or could not read it.
+    unseen: z.boolean().optional(),
 })
 
 // What started a thread, as the app's Threads sheet filters them.
@@ -207,7 +211,7 @@ export const routineRefOf = (run: { title: string; automationName?: string | nul
 
 export const isRunOf = (thread: { source: SessionSource; title: string; automationName?: string | null }, routine: RoutineRef) => {
     const ref = routineRefOf(thread)
-    return (thread.source === 'schedule' || thread.source === 'trigger') && ref.byTitle === routine.byTitle && ref.name === routine.name
+    return isScheduledSource(thread.source) && ref.byTitle === routine.byTitle && ref.name === routine.name
 }
 
 // How many threads each place of a coworker's list holds. The routines come from their runs, newest
@@ -249,6 +253,13 @@ export function conversationListLimitOf(limit: string | undefined): number | und
     const asked = Number(limit)
     return limit && Number.isInteger(asked) && asked >= 1 && asked <= CONVERSATION_LIST_MAX ? asked : undefined
 }
+
+// The conversations of every coworker the caller reaches and their own with the Chief of Staff (`agentId`
+// `FOREMAN_AGENT_ID`), newest first. A routine's runs are left out, unless one waits on the person or was
+// not opened yet. `before` is set while older ones are left past `limit`.
+export const workspaceConversationsSchema = z.object({ conversations: z.array(conversationSchema), before: z.string().nullable() })
+export type WorkspaceConversations = z.infer<typeof workspaceConversationsSchema>
+export const workspaceConversationsQuerySchema = conversationListQuerySchema.omit({ with: true })
 
 // `origin` keeps the threads one kind of event started; a hub older than it lists them all.
 // `routine` keeps the runs of one routine (`routineByTitle` when it is named by their title); a hub

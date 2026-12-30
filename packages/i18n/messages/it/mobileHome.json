@@ -8,6 +8,12 @@
     "add": "Aggiungi",
     "untitledBox": "Box senza titolo",
     "teammate": "Collega",
+    "conversations": {
+        "empty": "Ancora nessuna conversazione.",
+        "general": "Generale",
+        "loadFailed": "Non siamo riusciti a caricare le tue conversazioni.",
+        "retry": "Riprova"
+    },
     "pinned": {
         "dragToReorder": "Trascina per riordinare",
         "done": "Fine",
@@ -237,6 +243,20 @@
     },
     "split": {
         "pick": "Scegli un coworker a sinistra."
+    },
+    "welcomeBack": {
+        "title": "Quanto tempo!",
+        "titleNamed": "Quanto tempo, {name}!",
+        "ready": "È bello rivederti",
+        "readyNamed": "È bello rivederti, {name}",
+        "stage": {
+            "machine": "Prepariamo il tuo workspace",
+            "data": "Rimettiamo tutto al suo posto",
+            "agents": "Svegliamo i tuoi coworker",
+            "ready": "È tutto come l'hai lasciato",
+            "waiting": "Ci vuole un po' più del solito, si apre da solo",
+            "failed": "Gli stiamo dando una mano, torna tra un attimo"
+        }
     },
     "machineState": {
         "backup": {

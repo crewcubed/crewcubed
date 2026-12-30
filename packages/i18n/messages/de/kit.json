@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Freigabe erforderlich",
-            "previous": "Vorherige Freigabe",
-            "next": "Nächste Freigabe",
             "decline": "Nicht jetzt",
             "explain": "Erklären",
             "approve": "Freigeben",
@@ -317,6 +315,11 @@
             "search": "{label} suchen…",
             "empty": "Kein Treffer",
             "clear": "Zurücksetzen"
+        },
+        "createBar": {
+            "cancel": "Abbrechen",
+            "missing": "Noch nötig: {fields}",
+            "ready": "Bereit zum Erstellen"
         },
         "unsavedChanges": {
             "unsaved": "Ungespeicherte Änderungen",

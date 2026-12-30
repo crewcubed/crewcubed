@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Потрібне схвалення",
-            "previous": "Попереднє схвалення",
-            "next": "Наступне схвалення",
             "decline": "Не зараз",
             "explain": "Пояснити",
             "approve": "Схвалити",
@@ -317,6 +315,11 @@
             "search": "Пошук: {label}…",
             "empty": "Немає збігів",
             "clear": "Очистити"
+        },
+        "createBar": {
+            "cancel": "Скасувати",
+            "missing": "Ще потрібно: {fields}",
+            "ready": "Готово до створення"
         },
         "unsavedChanges": {
             "unsaved": "Незбережені зміни",

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { featureRequestSendSchema } from './chat-hitl.js'
+import { addonsAnswerSchema, addonsQuerySchema, setAddonCoworkerSchema, setAddonEventsSchema } from './addons.js'
+import { featureRequestSendSchema } from './chat-hitl-feature.js'
 import { hubForemanSideQuestionRequestSchema, hubSideQuestionRequestSchema, sideQuestionErrorSchema, sideQuestionReplySchema } from './chat-side-question.js'
 import { antigravitySignInFinishInputSchema, antigravitySignInStartSchema } from './antigravity.js'
 import { microsoftSignInPollInputSchema, microsoftSignInStartInputSchema, microsoftSignInStartSchema, microsoftSignInStatusSchema } from './microsoft.js'
@@ -10,6 +11,7 @@ import { agentViewSchema, boardAgentSchema, boxSchema, coworkerEmailLevelPatchSc
 import { coworkerAddressAvailabilitySchema, coworkerAddressQuerySchema } from './coworker-address.js'
 import { clientConfigSchema } from './client.js'
 import { machineHealthViewSchema, machineSaturationViewSchema } from './health.js'
+import { healthDataViewSchema, sendHealthDaysSchema, setHealthSharingSchema } from './health-data.js'
 import { planNudgeRecordSchema, planNudgeStateSchema } from './plan-nudge.js'
 import { markWhatsNewSeenSchema, whatsNewFeedSchema, whatsNewQuerySchema } from './whats-new.js'
 import { referralViewSchema } from './referral.js'
@@ -45,7 +47,7 @@ import {
     kimiSignInPollSchema,
     kimiSignInStartSchema,
 } from './connection-sign-in.js'
-import { activeRunSchema, agentConversationsOverviewSchema, conversationHitSchema, conversationListQuerySchema, conversationMessageSchema, conversationPageQuerySchema, conversationPageSchema, conversationDecisionSchema, conversationReplyResultSchema, conversationReplySchema, conversationSchema, forkedConversationSchema, inboxSchema, markHandledSchema, renameConversationSchema, sessionKindSchema } from './conversation.js'
+import { activeRunSchema, agentConversationsOverviewSchema, conversationHitSchema, conversationListQuerySchema, conversationMessageSchema, conversationPageQuerySchema, conversationPageSchema, conversationDecisionSchema, conversationReplyResultSchema, conversationReplySchema, conversationSchema, forkedConversationSchema, inboxSchema, markHandledSchema, renameConversationSchema, sessionKindSchema, workspaceConversationsQuerySchema, workspaceConversationsSchema } from './conversation.js'
 import { desktopSocketRequestSchema, desktopSocketSchema, takeoverRequestSchema, takeoverResultSchema } from './desktop.js'
 import { coworkerStickerSchema, stickerIconSchema } from './coworker-look.js'
 import { savedCoworkerLookSchema, stickerIconPageQuerySchema, stickerIconPageSchema, stickerPictureSchema } from './sticker-catalog.js'
@@ -167,6 +169,8 @@ export const hubChatRequestSchema = z.object({
     answering: z.string().optional(),
     // A turn of a voice call.
     call: voiceCallSchema.optional(),
+    // This phone can share its health data: a coworker may then show the card that asks for it.
+    healthCard: z.boolean().optional(),
 })
 
 export const chatResumeQuerySchema = z.object({ agentId: z.string(), runId: z.string() })
@@ -179,6 +183,7 @@ export const hubForemanChatRequestSchema = z.object({
     connectionId: z.string().optional(),
     model: z.string().optional(),
     call: voiceCallSchema.optional(),
+    healthCard: z.boolean().optional(),
 })
 
 // `paged=1`: only the last turns of the transcript, and the `olderCursor` of the turns above them.
@@ -265,6 +270,11 @@ export const mobileApi = {
     deleteAccount: hubEndpoint({ method: 'DELETE', path: '/api/v1/me/account', body: deleteAccountRequestSchema, response: 'none', errors: { 403: accountDeletionRefusalSchema, 409: accountDeletionRefusalSchema } }),
     getNotificationPrefs: hubEndpoint({ method: 'GET', path: '/api/v1/me/notifications', response: notificationPrefsSchema }),
     updateNotificationPrefs: hubEndpoint({ method: 'PATCH', path: '/api/v1/me/notifications', body: notificationPrefsPatchSchema, response: notificationPrefsSchema }),
+    // The health data of the person's phone their coworkers read (`HealthDataView`). 409 where `available` is false.
+    getHealthData: hubEndpoint({ method: 'GET', path: '/api/v1/me/health-data', response: healthDataViewSchema }),
+    shareHealthData: hubEndpoint({ method: 'PUT', path: '/api/v1/me/health-data', body: setHealthSharingSchema, response: healthDataViewSchema, errors: { 409: hubErrorSchema } }),
+    stopSharingHealthData: hubEndpoint({ method: 'DELETE', path: '/api/v1/me/health-data', response: healthDataViewSchema, errors: { 409: hubErrorSchema } }),
+    sendHealthDays: hubEndpoint({ method: 'POST', path: '/api/v1/me/health-data/days', body: sendHealthDaysSchema, response: healthDataViewSchema, errors: { 409: hubErrorSchema } }),
     registerDevice: hubEndpoint({ method: 'POST', path: '/api/v1/me/devices', body: deviceTokenSchema, response: 'none' }),
     unregisterDevice: hubEndpoint({ method: 'DELETE', path: '/api/v1/me/devices', body: deviceTokenSchema, response: 'none' }),
     // The builds that turn push on one workspace at a time: the older ones keep `registerDevice`, every workspace.
@@ -390,7 +400,12 @@ export const mobileApi = {
     listVaultAccounts: hubEndpoint({ method: 'GET', path: '/api/v1/agents/{id}/vault', response: coworkerVaultAccountsSchema }),
     lendVaultAccount: hubEndpoint({ method: 'POST', path: '/api/v1/agents/{id}/vault', body: attachVaultAccountInputSchema, response: 'none' }),
     ...workspaceVaultEndpoints,
-    // The paid apps (LinkedIn Pro, WhatsApp Pro, Slack Pro, Telegram Pro): the workspace's accounts and
+    // Settings › Add-ons: the seven of them, who uses each and what wakes them. The accounts themselves are
+    // connected through the paid apps below and the Vault. The Chief of Staff's id is `foreman`.
+    getAddons: hubEndpoint({ method: 'GET', path: '/api/v1/addons', query: addonsQuerySchema, response: addonsAnswerSchema }),
+    setAddonCoworker: hubEndpoint({ method: 'PUT', path: '/api/v1/addons/{addon}/coworkers/{id}', body: setAddonCoworkerSchema, response: 'none', errors: { 403: hubErrorSchema, 404: hubErrorSchema } }),
+    setAddonEvents: hubEndpoint({ method: 'PUT', path: '/api/v1/addons/{addon}/coworkers/{id}/events', body: setAddonEventsSchema, response: 'none', errors: { 403: hubErrorSchema, 404: hubErrorSchema } }),
+    // The paid apps (LinkedIn Pro, WhatsApp Pro, Slack, Telegram): the workspace's accounts and
     // what it may connect next, a sign-in and its steps, who answers on a WhatsApp number, the customer's
     // Slack, a coworker's Telegram bot, and the coworkers an account is lent to. A slot to buy goes through the store (postStorePurchase).
     getPaidApp: hubEndpoint({ method: 'GET', path: '/api/v1/apps/{app}', response: paidAppViewSchema, errors: { 422: paidAppRefusalSchema } }),
@@ -431,6 +446,8 @@ export const mobileApi = {
     // Out of every list, its run stopped, and refused any message until restored. 409 on General.
     archiveConversation: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/archive', response: 'none', errors: { 404: hubErrorSchema, 409: hubErrorSchema } }),
     restoreConversation: hubEndpoint({ method: 'DELETE', path: '/api/v1/conversations/{id}/archive', response: 'none', errors: { 404: hubErrorSchema, 409: hubErrorSchema } }),
+    // Its dot comes back for the caller alone, until they open it again or write in it.
+    markConversationUnread: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/unread', response: 'none', errors: { 404: hubErrorSchema } }),
     // General starts over empty: the one it was becomes an archived thread. 409 on a thread.
     resetGeneral: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/reset', response: 'none', errors: { 404: hubErrorSchema, 409: hubErrorSchema } }),
     // For good. 409 on General, and when the machine of the workspace predates it.
@@ -461,6 +478,7 @@ export const mobileApi = {
     rateMessage: hubEndpoint({ method: 'POST', path: '/api/v1/conversations/{id}/feedback', body: messageFeedbackRateRequestSchema, response: messageFeedbackRatedSchema }),
     updateMessageFeedback: hubEndpoint({ method: 'PATCH', path: '/api/v1/feedback/{id}', body: messageFeedbackDetailsRequestSchema, response: 'none' }),
     clearMessageFeedback: hubEndpoint({ method: 'DELETE', path: '/api/v1/feedback/{id}', response: 'none' }),
+    listWorkspaceConversations: hubEndpoint({ method: 'GET', path: '/api/v1/conversations', query: workspaceConversationsQuerySchema, response: workspaceConversationsSchema }),
     searchConversations: hubEndpoint({ method: 'GET', path: '/api/v1/conversations/search', query: conversationSearchQuerySchema, response: z.array(conversationHitSchema) }),
     ...brainMobileApi,
 

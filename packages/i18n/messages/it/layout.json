@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Fatturazione",
-                "description": "Piano, credito e fatture."
+                "description": "Piano, credito e fatture.",
+                "descriptionNoCredits": "Piano e fatture."
             },
             "usage": {
                 "label": "Utilizzo",
@@ -385,9 +386,13 @@
                 "label": "Preferenze",
                 "description": "Lingua, tema e dimensione del testo."
             },
-            "email": {
-                "label": "Email",
-                "description": "Indirizzi dei tuoi coworker."
+            "thisComputer": {
+                "label": "Questo computer",
+                "description": "Cosa possono usare i coworker sul computer che hai davanti"
+            },
+            "addons": {
+                "label": "Add-on",
+                "description": "Gli account, i numeri e gli indirizzi usati dai tuoi coworker"
             }
         },
         "signOut": "Esci",
@@ -421,6 +426,20 @@
         },
         "action": "Aggiorna workspace",
         "dismiss": "Nascondi fino al prossimo"
+    },
+    "welcomeBack": {
+        "title": "Quanto tempo!",
+        "titleNamed": "Quanto tempo, {name}!",
+        "ready": "È bello rivederti",
+        "readyNamed": "È bello rivederti, {name}",
+        "stage": {
+            "machine": "Prepariamo il tuo workspace",
+            "data": "Rimettiamo tutto al suo posto",
+            "agents": "Svegliamo i tuoi coworker",
+            "ready": "È tutto come l'hai lasciato",
+            "waiting": "Ci vuole un po' più del solito, si apre da solo",
+            "failed": "Gli stiamo dando una mano, torna tra un attimo"
+        }
     },
     "machineState": {
         "backup": {

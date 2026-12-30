@@ -3,7 +3,7 @@
 // The rules of the local Quick Ask, notch island and coworker dock, without Electron, so they are
 // unit tested: which server gets them, who Chief is, what the island may answer on the spot.
 
-import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, isUuid, pendingApprovals, pendingQuestions, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
+import { chiefIdOf, COWORKER_DOCK_FOREMAN_ID, COWORKER_DOCK_PATH, isUuid, NOTCH_ISLAND_PATH, pendingApprovals, pendingQuestions, type CoworkerDockState, type PendingHitl } from '@rerun/contracts'
 import { CREW_SHELL_PAGES, type CrewShellPage, type IslandAsk } from '../../../shared/crew-shell/channels'
 import { LOCAL_ORIGIN, originOf, parseUrl } from '../../url-policy'
 import { pictureAddress } from '../../crew-blocks/pictures'
@@ -28,6 +28,12 @@ export function crewShellPageUrl(page: CrewShellPage): string {
 export function isCrewShellUrl(raw: string, page: CrewShellPage): boolean {
     const url = parseUrl(raw)
     return !!url && originOf(url) === LOCAL_ORIGIN && url.pathname === CREW_SHELL_PAGES[page]
+}
+
+// Our own page standing in for one the dock or the island would load from the hub.
+export function isCrewShellPageOf(raw: string, hubPath: string): boolean {
+    if (hubPath === COWORKER_DOCK_PATH) return isCrewShellUrl(raw, 'dock')
+    return hubPath === NOTCH_ISLAND_PATH && isCrewShellUrl(raw, 'island')
 }
 
 // Crew Cubed's lead coworker, Chief, whatever he is called now: the same rule as Crew HQ's top floor.

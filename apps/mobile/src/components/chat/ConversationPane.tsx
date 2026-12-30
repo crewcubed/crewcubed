@@ -1,4 +1,4 @@
-import { FORMER_MEMBER, QUOTE_FROM_USER, approvalApproverId, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, buildAttachmentsRef, findPendingHitl, findUnknownPendingCall, needsHuman, paidDataSourcesByTurn, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type SessionStatus, classifyChatError, resumesByItself, contextStatsOf, conversationTokensOf } from '@rerun/contracts'
+import { FORMER_MEMBER, QUOTE_FROM_USER, approvalApproverId, appendAttachmentsRef, authorShortName, prependQuote, generalWindowOf, generalWindowStart, feedsToExtend, authorIdOf, runUsesScreen, scrollCueOf, buildAttachmentsRef, findPendingHitl, findUnknownPendingCall, needsHuman, quickRepliesOf, quickReplyDraft, type AgentModels, type AgentView, type SessionStatus, classifyChatError, resumesByItself, contextStatsOf, conversationTokensOf } from '@rerun/contracts'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Alert, View } from 'react-native'
@@ -22,7 +22,7 @@ import { endTiming } from '@/perf/timing'
 import type { ChatEndpoints } from '@/chat/endpoints'
 import type { FileOwner } from '@/api/files'
 import { useConversationDraft, useKeepDraft } from '@/chat/useConversationDraft'
-import { useAcknowledgeSeenError } from '@/chat/useAcknowledgeSeenError'
+import { useAcknowledgeSeen } from '@/chat/useAcknowledgeSeen'
 import { useCoworkerChat } from '@/chat/useCoworkerChat'
 import { useMessageTimes } from '@/chat/useMessageTimes'
 import { useMessageFeedback } from '@/chat/useMessageFeedback'
@@ -38,6 +38,7 @@ import { useMentionComputers } from '@/data/useMentionComputers'
 import { useCoworkerSkills } from '@/data/useCoworkerSkills'
 import { useMentionMembers } from '@/data/useMentionMembers'
 import { foremanLabel, useChiefOfStaff, useForemanName } from '@/data/useForemanName'
+import { usePaidSources } from '@/chat/usePaidSources'
 import { useCoworkerApprover } from '@/data/useCoworkerAccess'
 import { useMemberProfiles } from '@/data/useMemberProfiles'
 import { useWorkspaceAgents } from '@/data/useWorkspaceAgents'
@@ -266,7 +267,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // Scrolled up past the whole block: the cue says what waits down the thread, as on the web.
     const blockOutOfSight = pending !== null && thread.blockHeight > 0 && thread.pastBlock
     const waitingOnHuman = status !== null && status !== 'error' && needsHuman(status)
-    const { alert, acknowledge, runHeld } = usePendingAlert({ caller, chat, status, settled, onStatusChange })
+    const { alert, readInPlace, acknowledge, runHeld } = usePendingAlert({ caller, chat, status, settled, onStatusChange })
     const unknownCall = pending || alert || !settled || !waitingOnHuman ? null : findUnknownPendingCall(chat.messages)
     const replies = !settled || pending || unknownCall || lastAssistant < 0 || lastAssistant !== chat.messages.length - 1 ? [] : quickRepliesOf(chat.messages[lastAssistant])
     // A General with no message yet but threads already opened shows them, not the empty state, as on the web.
@@ -277,7 +278,6 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // A takeover the app can draw is asked on the screen it is about, not in a block of its own.
     const takeoverPending = pending?.kind === 'takeover' && composerReplaced ? pending : null
     const runOnScreen = useMemo(() => runUsesScreen(chat.messages), [chat.messages])
-    const paidSourcesByTurn = useMemo(() => paidDataSourcesByTurn(chat.messages), [chat.messages])
     // The live screen stands in for the run's status while the run works on it.
     const screenShown = chat.history === 'ready' && ((chat.busy && runOnScreen) || !!takeoverPending)
     const headerFold = useChatHeaderFold(raise > 0, onHeaderFold)
@@ -421,7 +421,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     const errorActions = useErrorCardActions(coworker.id, models, 'chat')
     // The failure of the run this screen followed, or else the one the newest run stopped on before it was opened.
     const shownError = chat.error?.message ?? chat.replayedError ?? null
-    useAcknowledgeSeenError({ caller, sessionId: chat.sessionId, status, shown: chat.fresh && !chat.busy && chat.history === 'ready' && shownError !== null, focused, onAcknowledged: statusChanged })
+    useAcknowledgeSeen({ caller, sessionId: chat.sessionId, status, shown: chat.fresh && !chat.busy && chat.history === 'ready' && (status === 'error' ? shownError !== null : readInPlace), focused, onAcknowledged: statusChanged })
     // Paused on its plan or waiting for its endpoint: the line stands for the error, seen stop or opened afterwards.
     const limitPaused = !!limitResumesAt && !chat.busy && (shownError === null || resumesByItself(classifyChatError(shownError)))
     // The pause lifted: the engine carries the run on, which the chat follows instead of the limit. A
@@ -476,7 +476,7 @@ function ConversationPaneBody({ coworker, makeEndpoints, initialSessionId, onSes
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the names matter, and the key holds them all
     const modelNames = useMemo(() => new Map(models?.groups.flatMap(group => group.models.map(model => [routeModelKey(group.connectionId, model.id), model.label] as const))), [modelNamesKey])
     const coworkerBelow = chat.busy && !liveScreen.inThread && !stepGroupShowsActivity(chat.messages.at(-1))
-    const transcript = { messages: shownMessages, busy: chat.busy, coworkerBelow, awaitsReply: !!pending, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, modelNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn, authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: press.open, focusMessageId, focusRef: thread.focusRef, routineRuns, olderLeft: chat.olderLeft }
+    const transcript = { messages: shownMessages, busy: chat.busy, coworkerBelow, awaitsReply: !!pending, agentId: isForeman ? null : coworker.id, coworkerName: coworker.name, connectionNames, modelNames, fileOwner, hiddenCallId: alert?.toolCallId ?? null, skillProposals, onStopTask: stopTask, onRegenerate: pending ? undefined : regenerate, ratingOf: feedback.ratingOf, onRate: feedback.rate, paidSourcesByTurn: usePaidSources(chat.messages), authorOf, startedBy: banner, threadRows, onOpenThread: openThread, onMessageActions: press.open, focusMessageId, focusRef: thread.focusRef, routineRuns, olderLeft: chat.olderLeft }
     const placeholder = answersBlock || unknownCall ? t('answerPlaceholder', { name: coworker.name }) : side.mode ? tSide('placeholder', { name: coworker.name }) : quote ? tQuote('placeholder') : tComposer('request')
 
     const pullsNewThread = chat.history === 'ready' && chat.sessionId !== null && !empty && !chat.busy && !answersBlock && !unknownCall

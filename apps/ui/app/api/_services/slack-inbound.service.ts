@@ -5,6 +5,8 @@ import type { Database } from '@/app/api/database.types'
 import { memberActor } from '@/app/api/_auth/access'
 import { ApiError } from '@/lib/api-error'
 import { conversationAt, recentConversation, startChannelTurn, type ChannelConversation, type ChannelTurnOutcome } from '@/app/api/_services/channel-turn.service'
+import { holdWhileAsleep } from '@/app/api/_services/held-signals.service'
+import { wakeIfAsleep, WORKSPACE_WAKING } from '@/app/api/_services/workspace-sleep.service'
 import { replyAs } from '@/app/api/_services/reply.service'
 import { memberIdsByEmail } from '@/app/api/_services/member-emails.service'
 import { channelAnswers, conversationTitle } from '@/lib/apps/channel-conversation'
@@ -99,7 +101,7 @@ function conversationOf(supabase: Client, agentId: string, teamId: string, event
     return recentConversation(supabase, agentId, dmKeyPrefix(teamId, channel), channelKey(teamId, channel, event.ts as string), now)
 }
 
-export async function threadHasConversation(supabase: Client, agentId: string, teamId: string, event: SlackMessageEvent): Promise<boolean> {
+async function threadHasConversation(supabase: Client, agentId: string, teamId: string, event: SlackMessageEvent): Promise<boolean> {
     if (!event.thread_ts || !event.channel) return false
     const { data } = await selectMaybeSingle(supabase, 'sessions', ['id'] as const, { agent_id: agentId, channel: channelKey(teamId, event.channel, event.thread_ts) })
     return !!data
@@ -129,7 +131,7 @@ export async function handleSlackEvent(supabase: Client, connection: SlackConnec
     const botToken = openAppSecrets(connection.provider_credentials)?.botToken
     if (!botToken || !event.channel || !event.ts) return
 
-    const { data: binding } = await selectMaybeSingle(supabase, 'app_connection_agents', ['agent_id'] as const, { connection_id: connection.id })
+    const { data: binding } = await selectMaybeSingle(supabase, 'app_connection_agents', ['agent_id', 'wake_on_events', 'allowed_chats'] as const, { connection_id: connection.id })
     if (!binding) return
     const { data: agent } = await selectMaybeSingle(supabase, 'agents', ['id', 'name', 'kind', 'space_id', 'engine_agent_id', 'disabled_at'] as const, { id: binding.agent_id })
     if (!agent?.engine_agent_id || agentKindPolicy(agent.kind).conversations === 'per-member') return
@@ -140,8 +142,9 @@ export async function handleSlackEvent(supabase: Client, connection: SlackConnec
     const teamId = app?.provider_team_id ?? envelope.team_id
     if (!teamId) return
 
-    const decision = wakeDecision(event, { botUserId: connection.provider_member_id, appId: connection.provider_account_id }, await threadHasConversation(supabase, agent.id, teamId, event))
+    const decision = wakeDecision(event, { botUserId: connection.provider_member_id, appId: connection.provider_account_id }, await threadHasConversation(supabase, agent.id, teamId, event), binding.wake_on_events)
     if (!decision.wake) return
+    if (decision.reason !== 'dm' && binding.allowed_chats && !binding.allowed_chats.includes(event.channel)) return
     const answers = channelAnswers({ provider: 'Slack', brandName: (await workspaceBrand(connection.workspace_id)).name, startAgain: 'mention me in a new thread' })
     const replyThread = decision.reason === 'dm' ? undefined : (event.thread_ts ?? event.ts)
     const say = (text: string) => postInThread(botToken, event.channel as string, replyThread, text, decision.hops + 1).catch(err => reportBestEffortFailure(err, 'slack reply not posted'))
@@ -163,6 +166,8 @@ export async function handleSlackEvent(supabase: Client, connection: SlackConnec
         if (asked) await say(answers.archived)
         return
     }
+    // Kept until the machine is back, then handled as if it had just come in: the 👀 says it was seen.
+    if (await holdWhileAsleep(connection.workspace_id, { kind: 'slack', connectionId: connection.id, envelope })) return react(botToken, event.channel, event.ts, 'eyes')
     if (!(await claimQuota(supabase, connectionScope(connection.id), 'wake', [dayKey(now)], [DAILY_WAKE_LIMIT]))) {
         if (asked) await say(answers.limitReached)
         return
@@ -248,6 +253,7 @@ export async function handleSlackInteraction(supabase: Client, connection: Slack
     const author: MessageAuthor = { id: actor.userId, name: (sender.memberId ? sender.name : `${sender.name} (Slack)`).slice(0, 80), ...(sender.timezone ? { timezone: sender.timezone } : {}) }
     const reply = action.decision === 'answer' ? { action: 'reply' as const, toolCallId: action.toolCallId, text: action.answer ?? '' } : { action: action.decision, toolCallId: action.toolCallId }
 
+    if (await wakeIfAsleep(connection.workspace_id)) return ephemeral(botToken, channel, clicker, WORKSPACE_WAKING)
     try {
         const { runId } = await replyAs(actor, author, session.id, reply)
         await supabase.from('sessions').update<SessionUpdate>({ channel_run_id: runId }).eq('id', session.id)

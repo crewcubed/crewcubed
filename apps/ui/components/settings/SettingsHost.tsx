@@ -3,6 +3,7 @@
 import { ApiKeysPage } from '@/components/dialogs/ApiKeysPage'
 import { WebhooksPage } from '@/components/dialogs/webhooks/WebhooksPage'
 import { AuditLogPage } from '@/components/audit/AuditLogPanel'
+import { ThisComputerSection } from '@/components/computers/ThisComputer'
 import { SecurityTab } from '@/components/account/SecurityTab'
 import { CoworkerNotificationsPage, RunAlertsPage } from '@/components/notifications/settings/NotificationsPage'
 import { AccountEmailsPage, AccountPreferencesPage, AccountProfilePage } from '@/components/settings/AccountSettingsPages'
@@ -14,7 +15,7 @@ import { useSettingsUrl } from '@/components/settings/useSettingsUrl'
 import { useSettingsEntries } from '@/components/settings/useSettingsEntries'
 import { WorkspaceGeneralPage } from '@/components/settings/WorkspaceGeneralPage'
 import { WorkspacePrivacyPage } from '@/components/settings/WorkspacePrivacyPage'
-import { CoworkerDomainSettings } from '@/components/coworker-domain/CoworkerDomainSettings'
+import { AddonsSettings } from '@/components/addons/AddonsSettings'
 import { WorkspaceMembersPage } from '@/components/settings/WorkspaceMembersPage'
 import { UsagePage } from '@/components/usage/UsagePage'
 import { StoragePageHost } from '@/components/storage/StoragePageHost'
@@ -102,8 +103,8 @@ function SettingsPageContent({ page, workspaceName, fallbackIconUrl, onClose }: 
             return <WorkspaceGeneralPage fallbackIconUrl={fallbackIconUrl} onClose={onClose} />
         case 'privacy':
             return <WorkspacePrivacyPage />
-        case 'email':
-            return <CoworkerDomainSettings />
+        case 'addons':
+            return <AddonsSettings />
         case 'members':
             return <WorkspaceMembersPage />
         case 'roles':
@@ -134,6 +135,12 @@ function SettingsPageContent({ page, workspaceName, fallbackIconUrl, onClose }: 
             return <AccountEmailsPage />
         case 'preferences':
             return <AccountPreferencesPage />
+        case 'this_computer':
+            return (
+                <div className="px-4 py-5">
+                    <ThisComputerSection />
+                </div>
+            )
         default:
             return null
     }

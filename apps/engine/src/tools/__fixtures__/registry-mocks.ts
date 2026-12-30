@@ -24,6 +24,9 @@ export const registryState = {
     hubAnswer: undefined as string | undefined,
     routines: true,
     triggers: true,
+    credits: true,
+    paidData: false,
+    paidDataSoFar: false,
 }
 
 export function resetRegistryState() {
@@ -38,6 +41,9 @@ export function resetRegistryState() {
     registryState.hubAnswer = undefined
     registryState.routines = true
     registryState.triggers = true
+    registryState.credits = true
+    registryState.paidData = false
+    registryState.paidDataSoFar = false
 }
 
 // The fake pool hands back one server, `registryState.mcpServer`, holding the tools of
@@ -73,9 +79,23 @@ vi.mock('../../runtime/hub.js', async importOriginal => {
     return { ...actual, callHub: (...args: Parameters<typeof actual.callHub>) => (registryState.hubAnswer === undefined ? actual.callHub(...args) : Promise.resolve(registryState.hubAnswer)) }
 })
 
+// The bot of the calls only runs on Linux: the list of tools is the same on every machine.
+vi.mock('../../meetings/bot.js', async importOriginal => ({ ...(await importOriginal<typeof import('../../meetings/bot.js')>()), meetingsRunHere: () => true }))
+
 // What the organization of the machine left its client, as the hub told it.
 vi.mock('../../brand/brand.js', async importOriginal => ({
     ...(await importOriginal<typeof import('../../brand/brand.js')>()),
     boxHasRoutines: () => registryState.routines,
     boxHasTriggers: () => registryState.triggers,
+    boxHasCredits: () => registryState.credits,
+}))
+
+// As the engine reads it: the answer given without waiting is the last one, until the hub is asked again.
+vi.mock('../../paid-data/price.js', async importOriginal => ({
+    ...(await importOriginal<typeof import('../../paid-data/price.js')>()),
+    paidDataOffered: async () => {
+        registryState.paidDataSoFar = registryState.paidData
+        return registryState.paidData
+    },
+    paidDataOfferedSoFar: () => registryState.paidDataSoFar,
 }))

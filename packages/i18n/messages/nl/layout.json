@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Facturatie",
-                "description": "Abonnement, tegoed en facturen."
+                "description": "Abonnement, tegoed en facturen.",
+                "descriptionNoCredits": "Abonnement en facturen."
             },
             "usage": {
                 "label": "Gebruik",
@@ -385,9 +386,13 @@
                 "label": "Voorkeuren",
                 "description": "Taal, thema en tekstgrootte."
             },
-            "email": {
-                "label": "E-mail",
-                "description": "Adressen van je coworkers."
+            "thisComputer": {
+                "label": "Deze computer",
+                "description": "Wat coworkers mogen gebruiken op de computer waarop je nu werkt"
+            },
+            "addons": {
+                "label": "Add-ons",
+                "description": "De accounts, nummers en adressen waarmee je coworkers werken"
             }
         },
         "signOut": "Uitloggen",
@@ -421,6 +426,20 @@
         },
         "action": "Workspace bijwerken",
         "dismiss": "Verbergen tot de volgende update"
+    },
+    "welcomeBack": {
+        "title": "Dat is lang geleden!",
+        "titleNamed": "Dat is lang geleden, {name}!",
+        "ready": "Fijn je weer te zien",
+        "readyNamed": "Fijn je weer te zien, {name}",
+        "stage": {
+            "machine": "Je workspace wordt klaargezet",
+            "data": "Alles gaat terug op zijn plek",
+            "agents": "Je coworkers worden gewekt",
+            "ready": "Alles is zoals je het achterliet",
+            "waiting": "Duurt iets langer dan normaal, het opent vanzelf",
+            "failed": "We helpen een handje, kom zo even terug"
+        }
     },
     "machineState": {
         "backup": {

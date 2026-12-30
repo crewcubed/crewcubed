@@ -194,7 +194,8 @@
         "spend": "Onaylanacak harcama",
         "computer": "#{computer} üzerinde bir komutu onaylayın",
         "computerLink": "Bilgisayarınızı bağlayın",
-        "feature": "{brand} ekibine gönderilecek talep"
+        "feature": "{brand} ekibine gönderilecek talep",
+        "health": "Paylaşılacak sağlık verileri"
     },
     "pendingHitl": {
         "goTo": "{label}, oraya git"
@@ -442,7 +443,8 @@
             "budget": "{brand} kredileriniz bitti, bu yüzden {name} yanıt veremedi.",
             "planLimit": "Bu modelin planı kullanım sınırına ulaştı. Başka bir model seçip tekrar sorun.",
             "sessionNotFound": "Bu konuşma artık yok. Arada sormak için yeniden açın.",
-            "failed": "{name} yanıt veremedi. Tekrar deneyin."
+            "failed": "{name} yanıt veremedi. Tekrar deneyin.",
+            "noAi": "Şu anda kullanılabilecek bir yapay zekâ yok, bu yüzden {name} yanıt veremedi."
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "Anahtarları paylaşmayı reddettiniz",
             "mcp": "Girişi atladınız",
             "takeover": "Tarayıcıyı coworker'ınıza bıraktınız",
-            "feature": "Talep gönderilmedi"
+            "feature": "Talep gönderilmedi",
+            "health": "Sağlık verileri paylaşılmadı"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "Şimdi değil",
         "linked": "{coworker, select, none {<handle></handle> olarak bağlandı} other {<handle></handle> olarak bağlandı, {coworker} devam ediyor}}",
         "skipped": "Şimdilik bağlanmadı"
+    },
+    "health": {
+        "title": "Sağlık verileriniz gerekiyor",
+        "askedBy": "{coworker} sağlık verilerinize ihtiyaç duyuyor",
+        "onPhone": "Telefonunuzdaki {brand} uygulamasından yanıtlayın.",
+        "notNow": "Şimdi değil",
+        "shared": "{coworker, select, none {Paylaşıldı} other {Paylaşılan: {coworker}}}",
+        "kinds": {
+            "steps": "Adımlar",
+            "sleep": "Uyku",
+            "heart": "Nabız",
+            "workouts": "Antrenmanlar"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "Başındaki biri fareyi oynatsın, sonra yeniden isteyin",
             "paused": "Biri bilgisayarın kendisinden duraklattı",
             "offline": "{brand} uygulaması üzerinde çalışmıyor",
-            "screenRecordingOff": "Hesabınızda, Masaüstü uygulaması sekmesinde açın",
+            "screenRecordingOff": "Hesabım, Bu bilgisayar bölümünden açın",
             "notShared": "{brand} masaüstü uygulamasında Ekran kontrolünü açın",
             "refused": "Coworker orada durdu"
         },

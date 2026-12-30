@@ -2,6 +2,7 @@
 
 import { SlackIcon, TelegramIcon } from '@rerun/ui/experts'
 import { InboxRow } from '@rerun/ui/inbox'
+import { groupByDay } from '@rerun/i18n/format'
 import { ScrambleText } from '@rerun/ui/motion'
 import { Badge, StatusDot } from '@rerun/ui/primitives'
 import { useLocale, useTranslations } from 'next-intl'
@@ -10,7 +11,7 @@ import { toast as notify } from 'sonner'
 
 import { adoptEngineSessionAction, listAgentThreadPlacesAction, listArchivedAgentSessionsAction, listFinishedThreadsAction } from '@/app/api/_actions/session.actions'
 import { fileThreadAction } from '@/app/api/_actions/thread-folders.actions'
-import { reportBestEffortFailure, type SessionHistoryEntry, type ThreadFolder, type ThreadPlaces } from '@rerun/contracts'
+import { isScheduledSource, reportBestEffortFailure, type SessionHistoryEntry, type ThreadFolder, type ThreadPlaces } from '@rerun/contracts'
 import { ConfirmDialog } from '@/components/dialogs/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -19,13 +20,12 @@ import { TooltipDisabledReason, TooltipLabeled } from '@/components/ui/tooltip'
 import { useAgentLiveSessions } from '@/hooks/useAgentLiveSessions'
 import { useAttentionSessions } from '@/hooks/useAttentionSessions'
 import { useCountedUnseenSessionIds } from '@/hooks/useUnseenGroups'
-import { isAutomatedSource } from '@/lib/chat/history-filter'
-import { ArchiveIcon, CalendarClock, CheckCheckIcon, CopyIcon, EllipsisIcon, InboxIcon, LoaderIcon, PencilIcon, Trash2Icon, WebhookIcon } from '@/lib/icons'
+import { ArchiveIcon, CalendarClock, CheckCheckIcon, CircleIcon, CopyIcon, EllipsisIcon, InboxIcon, LoaderIcon, PencilIcon, Trash2Icon, WebhookIcon } from '@/lib/icons'
 import { messageDayLabel, messageTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useBoardStore } from '@/stores/board.store'
 
-import { ChatRowRenameField, useCopySessionId, useSessionRename, type SessionRename } from './SessionRename'
+import { ChatRowRenameField, useCopySessionId, useMarkUnread, useSessionRename, type SessionRename } from './SessionRename'
 import { ArchivedThreads, InboxThreadActions, InboxThreadMenu, useThreadArchive, type ThreadRowActions } from './ThreadArchive'
 import { folderOfPlace } from './thread-folders'
 import { DraggableThread, ThreadMoveMenu, useAfterMenuClose, type ThreadFoldersModel } from './ThreadFolders'
@@ -39,7 +39,7 @@ import { useThreadPages } from './useThreadPages'
 // Where the list opens: on what waits for the person, or on the place that makes sense right now.
 export type ChatsFilter = 'all' | 'needs'
 
-const isAutomated = (entry: SessionHistoryEntry) => isAutomatedSource(entry.source)
+const isAutomated = (entry: SessionHistoryEntry) => isScheduledSource(entry.source)
 
 type AgentChatsListProps = {
     agentId: string
@@ -338,25 +338,12 @@ function useFinishedThreads(agentId: string, place: ThreadPlace | null, selectin
 
 function ThreadDays({ entries, rowOf }: { entries: SessionHistoryEntry[]; rowOf: (entry: SessionHistoryEntry) => ReactNode }) {
     const locale = useLocale()
-    return groupByDay(entries, locale).map(({ day, entries: ofDay }) => (
+    return groupByDay(entries, iso => messageDayLabel(iso, locale)).map(({ day, entries: ofDay }) => (
         <div key={day} className="pb-1">
             <p className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">{day}</p>
             {ofDay.map(rowOf)}
         </div>
     ))
-}
-
-// `history` arrives most recent first, so the days come out in order too.
-function groupByDay(entries: SessionHistoryEntry[], locale?: string) {
-    const now = new Date()
-    const days: { day: string; entries: SessionHistoryEntry[] }[] = []
-    for (const entry of entries) {
-        const day = messageDayLabel(entry.updatedAt, locale, now)
-        const last = days.at(-1)
-        if (last?.day === day) last.entries.push(entry)
-        else days.push({ day, entries: [entry] })
-    }
-    return days
 }
 
 // Where the conversation is filed, and the folders it can go to.
@@ -365,7 +352,8 @@ export type RowMove = { folders: ThreadFolder[]; currentId: string | null; onMov
 // `selecting`: some thread of the list is ticked.
 type RowSelection = { selecting: boolean; selected: boolean; onToggle: (range: boolean) => void }
 
-// `unseen`: a run finished in it that the reader has not opened, one of those its coworker's number counts.
+// `unseen`: the reader has not opened it since a run finished, or marked it unread: one of those its coworker's
+// number counts.
 type ChatRowProps = { entry: SessionHistoryEntry; active: boolean; running: boolean; unseen?: boolean; adopting: boolean; onOpen: () => void }
 // `inset`: the row sits in a surface that already draws its hover and its state, after a box.
 // `shownTitle`: the title last seen, kept while the row is a field.
@@ -380,7 +368,8 @@ export function ChatListRow({ rename, actions, selection, move, ...row }: ChatRo
     const t = useTranslations('agent.agentChatsList')
     const tRename = useTranslations('agent.sessionRename')
     const copySessionId = useCopySessionId()
-    const { entry, running } = row
+    const markUnread = useMarkUnread()
+    const { entry, running, unseen } = row
     const archived = !!entry.archivedAt
     const renaming = rename.rename?.id === entry.engineSessionId ? rename.rename : null
     const afterClose = useAfterMenuClose()
@@ -401,7 +390,7 @@ export function ChatListRow({ rename, actions, selection, move, ...row }: ChatRo
             <ChatRow {...row} inset shownTitle={shownTitle} />
         </div>
     ) : (
-        <div className={cn('group/row relative', archived || !actions ? '[@media(hover:none)]:pe-8' : '[@media(hover:none)]:pe-16 [&:focus-within>button>span:last-child]:invisible [&:hover>button>span:last-child]:invisible')}>
+        <div className={cn('group/row relative', archived || !actions ? '[@media(hover:none)]:pe-8' : '[@media(hover:none)]:pe-16 [&:has(:focus-visible)>button>span:last-child]:invisible [&:hover>button>span:last-child]:invisible')}>
             <ChatRow {...row} inset={!!selection} shownTitle={shownTitle} />
             <div className="absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center [@media(hover:none)]:end-0">
                 {actions && !archived && (
@@ -453,6 +442,12 @@ export function ChatListRow({ rename, actions, selection, move, ...row }: ChatRo
                             <CopyIcon />
                             {tRename('copySessionId')}
                         </DropdownMenuItem>
+                        {!archived && (
+                            <DropdownMenuItem disabled={!entry.id || unseen} onSelect={() => entry.id && void markUnread(entry.id)}>
+                                <CircleIcon />
+                                {tRename('markUnread')}
+                            </DropdownMenuItem>
+                        )}
                         {actions && (
                             <>
                                 <DropdownMenuSeparator />

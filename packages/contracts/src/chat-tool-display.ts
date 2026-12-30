@@ -7,7 +7,7 @@ import { isUuid } from './uuid.js'
 // one draws its own icon beside it.
 const LABELLED_TOOLS = [
     'shell_exec', 'fs_read', 'fs_write', 'fs_edit', 'fs_list', 'fs_search', 'shared_read', 'shared_write', 'shared_edit', 'shared_list',
-    'shared_search', 'browser_navigate', 'computer', 'computer_open_app', 'web_fetch', 'api_request', 'web_search', 'WebSearch', 'x_search', 'leads_people_search',
+    'shared_search', 'browser_navigate', 'computer', 'computer_open_app', 'web_fetch', 'api_request', 'read_health', 'web_search', 'WebSearch', 'x_search', 'leads_people_search',
     'leads_email_find', 'leads_email_verify', 'leads_phone_find', 'google_serp', 'google_maps_search', 'paid_data', 'paid_data_catalog',
     'paid_data_read', 'tool_result_read', 'download', 'memory_write', 'memory_recall', 'conversation_search', 'conversation_read', 'brain_search', 'brain_read', 'brain_propose', 'brain_write', 'brain_delete',
     'brain_proposals', 'brain_decide', 'vision_analyze', 'delegate_tasks', 'call_agent', 'team_status', 'team_list_schedules', 'team_list_triggers',
@@ -28,14 +28,14 @@ const LABELLED_TOOLS = [
     'ask_input', 'show_templates', 'show_plan', 'show_starter_pack', 'contact_team', 'ask_user', 'request_approval', 'suggest_service',
     'request_secret', 'request_mcp_sign_in', 'request_takeover', 'request_spend', 'notify_user', 'install_complete', 'remote_computers', 'remote_exec',
     'request_computer_access', 'remote_job', 'remote_file_list', 'remote_file_read', 'remote_file_write', 'remote_transfer', 'remote_screen', 'remote_mac_app', 'request_feature',
-    'request_computer_link', 'routine_nothing_new', 'join_meeting', 'meeting_chat_send', 'leave_meeting', 'meeting_recap',
+    'request_computer_link', 'request_health_data', 'routine_nothing_new', 'join_meeting', 'meeting_chat_send', 'leave_meeting', 'meeting_recap',
 ] as const
 
 // The tools that say what they are doing while they run (`activities.*`). A tool missing here falls
 // back on its label on each client.
 const ACTIVE_TOOLS = [
     'shell_exec', 'fs_read', 'fs_write', 'fs_edit', 'fs_list', 'fs_search', 'shared_read', 'shared_write', 'shared_edit', 'shared_list',
-    'shared_search', 'browser_navigate', 'computer', 'computer_open_app', 'web_fetch', 'api_request', 'web_search', 'WebSearch', 'x_search', 'leads_people_search',
+    'shared_search', 'browser_navigate', 'computer', 'computer_open_app', 'web_fetch', 'api_request', 'read_health', 'web_search', 'WebSearch', 'x_search', 'leads_people_search',
     'leads_email_find', 'leads_email_verify', 'leads_phone_find', 'google_serp', 'google_maps_search', 'download', 'memory_write', 'memory_recall', 'conversation_search', 'conversation_read',
     'brain_search', 'brain_read', 'brain_propose', 'brain_write', 'vision_analyze', 'image_generation', 'sound_generation', 'delegate_tasks', 'call_agent', 'team_status', 'team_list_runs',
     'team_get_run', 'ai_status', 'set_own_model', 'skill_read', 'skill_read_file', 'skill_create', 'skill_edit', 'skill_update', 'skill_brain_join', 'skill_share', 'mcp_search', 'tool_search', 'ToolSearch', 'rerun_hub_service_search',
@@ -109,8 +109,10 @@ const isReadable = (value: unknown): value is string => typeof value === 'string
 
 export const argsOf = (input: unknown) => (input && typeof input === 'object' ? (input as Record<string, unknown>) : undefined)
 
-// The call a paid app runs a tool of its directory through.
+// The calls a paid app runs a tool of its directory through: any of them, or one that only reads, which
+// goes through without a yes on an account that asks before posting.
 export const APP_RUN_TOOL = 'run_tool'
+export const APP_READ_TOOL = 'read_tool'
 
 // A tool name as its server lists it, whichever prefix a provider or a model put before it.
 export function bareToolName(name: string, server: string): string {
@@ -121,10 +123,11 @@ export function bareToolName(name: string, server: string): string {
 // A step that ran a tool of an app's directory is named after that tool, under the server prefix
 // of the call, not after the call.
 export function ranToolName(toolName: string, input: unknown): string {
-    if (!toolName.endsWith(`_${APP_RUN_TOOL}`)) return toolName
+    const call = [APP_RUN_TOOL, APP_READ_TOOL].find(name => toolName.endsWith(`_${name}`))
+    if (!call) return toolName
     const ran = argsOf(input)?.tool
     if (typeof ran !== 'string' || !ran) return toolName
-    const head = toolName.slice(0, -APP_RUN_TOOL.length)
+    const head = toolName.slice(0, -call.length)
     return head + bareToolName(ran, trimEndMatching(head.replace(/^mcp__/, ''), /_/))
 }
 

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react-native'
-import type { ReactNode } from 'react'
 
 import { HomeHeader } from '@/components/home/HomeHeader'
 import { ProvideSide } from '@/components/layout/SideShell'
@@ -10,10 +9,7 @@ jest.mock('@/components/home/WorkspaceMenu', () => {
 })
 jest.mock('@/components/home/InboxButton', () => ({ InboxButton: () => null }))
 jest.mock('@/components/templates/CrewCubedTemplateEntry', () => ({ TemplatesButton: () => null })) // [CREW-CUBED] template library
-jest.mock('@/components/ui/NativeMenu', () => {
-    const Pass = ({ children }: { children?: ReactNode }) => children ?? null
-    return { NativeMenu: () => null, MenuItem: Pass, CircleTrigger: () => null }
-})
+jest.mock('@/components/ui/NativeMenu', () => ({ ...jest.requireActual('@/test/native-menu').openNativeMenu(), NativeMenu: () => null }))
 jest.mock('@/auth/AuthProvider', () => ({ useCan: () => true }))
 jest.mock('@/components/ui/GlassButton', () => {
     const { Pressable } = jest.requireActual('react-native')

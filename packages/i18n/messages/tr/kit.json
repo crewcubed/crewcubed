@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Onay gerekli",
-            "previous": "Önceki onay",
-            "next": "Sonraki onay",
             "decline": "Şimdi değil",
             "explain": "Açıkla",
             "approve": "Onayla",
@@ -317,6 +315,11 @@
             "search": "Ara: {label}…",
             "empty": "Eşleşme yok",
             "clear": "Temizle"
+        },
+        "createBar": {
+            "cancel": "İptal",
+            "missing": "Eksik: {fields}",
+            "ready": "Oluşturmaya hazır"
         },
         "unsavedChanges": {
             "unsaved": "Kaydedilmemiş değişiklikler",

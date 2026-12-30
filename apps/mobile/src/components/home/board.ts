@@ -1,6 +1,6 @@
 import { byRecency, coworkerDetail, coworkerState, FOREMAN_AGENT_ID, FOREMAN_DISPLAY_NAME, sectionsByBox, type AgentConversationsOverview, type AgentStatus, type BoardAgent, type Box, type CoworkerSection, type CoworkerState } from '@rerun/contracts'
 
-import type { GroupMode } from '@/components/home/useGroupMode'
+import type { SuggestedGroup } from '@/components/home/useGroupMode'
 import { translatorFor } from '@/i18n/translator'
 
 export type HomeTranslator = ReturnType<typeof translatorFor<'mobileHome'>>
@@ -71,7 +71,7 @@ export function recentCoworkers(coworkers: HomeCoworker[]): HomeCoworker[] {
 
 // How the Home lists the coworkers until the person picks a way in Preferences.
 // [CREW-CUBED] Always the most recent first, whatever the number of Depts. (Jason, 2026-12-19).
-export function suggestedGroup(_boxes: readonly { id: string }[]): GroupMode {
+export function suggestedGroup(_boxes: readonly { id: string }[]): SuggestedGroup {
     return 'recent'
 }
 

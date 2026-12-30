@@ -8,6 +8,12 @@
     "add": "Toevoegen",
     "untitledBox": "Naamloze Box",
     "teammate": "Teamgenoot",
+    "conversations": {
+        "empty": "Nog geen gesprekken.",
+        "general": "Algemeen",
+        "loadFailed": "We konden je gesprekken niet laden.",
+        "retry": "Opnieuw proberen"
+    },
     "pinned": {
         "dragToReorder": "Sleep om te ordenen",
         "done": "Klaar",
@@ -237,6 +243,20 @@
     },
     "split": {
         "pick": "Kies links een coworker."
+    },
+    "welcomeBack": {
+        "title": "Dat is lang geleden!",
+        "titleNamed": "Dat is lang geleden, {name}!",
+        "ready": "Fijn je weer te zien",
+        "readyNamed": "Fijn je weer te zien, {name}",
+        "stage": {
+            "machine": "Je workspace wordt klaargezet",
+            "data": "Alles gaat terug op zijn plek",
+            "agents": "Je coworkers worden gewekt",
+            "ready": "Alles is zoals je het achterliet",
+            "waiting": "Duurt iets langer dan normaal, het opent vanzelf",
+            "failed": "We helpen een handje, kom zo even terug"
+        }
     },
     "machineState": {
         "backup": {

@@ -8,7 +8,7 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg'
 // The picture is cut from brand/renders/chief-cutout of the Crew Cubed brand files.
 const CHIEF = require('../../../assets/images/chief.png')
 
-export type OrbState = 'idle' | 'thinking'
+type OrbState = 'idle' | 'thinking'
 
 // He is taller than he is wide, so where he is the hero of the screen he stands larger than his box,
 // on the same spot, rising above it. In a row of avatars he keeps to his box.

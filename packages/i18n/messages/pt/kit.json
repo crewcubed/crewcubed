@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Aprovação necessária",
-            "previous": "Aprovação anterior",
-            "next": "Próxima aprovação",
             "decline": "Agora não",
             "explain": "Explicar",
             "approve": "Aprovar",
@@ -317,6 +315,11 @@
             "search": "Pesquisar {label}…",
             "empty": "Nenhum resultado",
             "clear": "Limpar"
+        },
+        "createBar": {
+            "cancel": "Cancelar",
+            "missing": "Falta: {fields}",
+            "ready": "Tudo pronto para criar"
         },
         "unsavedChanges": {
             "unsaved": "Alterações não salvas",

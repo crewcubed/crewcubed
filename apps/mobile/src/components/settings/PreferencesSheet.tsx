@@ -31,7 +31,6 @@ import { useAppLockAvailable } from '@/lib/app-lock'
 import { useLinkTarget, type LinkTarget } from '@/lib/link-target'
 import { microphoneKey, useMicrophoneChoice } from '@/lib/microphone'
 import { usePushPermission } from '@/notifications/usePushPermission'
-import { useAddOns } from '@/components/settings/addons/useAddOns'
 import { useCoworkerDomain } from '@/components/settings/email/useCoworkerDomain'
 import { MoodDot } from '@/components/settings/machine/MachineMood'
 import { useMachineLine } from '@/components/settings/machine/useMachineLine'
@@ -42,9 +41,10 @@ import { APPEARANCE_LABELS, useAppearancePreference } from '@/theme/appearance'
 import { useTheme } from '@/theme/theme'
 import { spacing } from '@/theme/tokens'
 
-const GROUPINGS: { value: GroupMode; label: 'groupRecent' | 'groupByBox' }[] = [
+const GROUPINGS: { value: GroupMode; label: 'groupRecent' | 'groupByBox' | 'groupConversations' }[] = [
     { value: 'recent', label: 'groupRecent' },
     { value: 'box', label: 'groupByBox' },
+    { value: 'conversations', label: 'groupConversations' },
 ]
 
 const LINK_TARGETS: { value: LinkTarget; label: 'linksBrowser' | 'linksRerun' }[] = [
@@ -53,7 +53,7 @@ const LINK_TARGETS: { value: LinkTarget; label: 'linksBrowser' | 'linksRerun' }[
 ]
 
 // Each language in its own words, whatever the current one: Hermes has no Intl.DisplayNames.
-const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', de: 'Deutsch', tr: 'Türkçe', ar: 'العربية', zh: '简体中文', 'zh-TW': '繁體中文 (台灣)', he: 'עברית', ko: '한국어', ro: 'Română', uk: 'Українська', nl: 'Nederlands', vi: 'Tiếng Việt', ja: '日本語', it: 'Italiano', ru: 'Русский', bg: 'Български' }
+const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', de: 'Deutsch', tr: 'Türkçe', ar: 'العربية', zh: '简体中文', 'zh-TW': '繁體中文 (台灣)', he: 'עברית', ko: '한국어', ro: 'Română', uk: 'Українська', nl: 'Nederlands', vi: 'Tiếng Việt', ja: '日本語', it: 'Italiano', ru: 'Русский', bg: 'Български', sr: 'Српски', mk: 'Македонски', cs: 'Čeština', pl: 'Polski', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu' }
 
 // The phone's own routing (AirPods, a headset, the built-in microphone) until another one is picked.
 const SYSTEM_MICROPHONE = 'system'
@@ -91,7 +91,6 @@ export function PreferencesSheet() {
     const subscription = sellsHere(useStoreBilling().billing)
     const machine = useMachineLine()
     const tMachine = useTranslations('mobileSettings.machine')
-    const { addOns } = useAddOns({ vault: false })
     const tAddOns = useTranslations('mobileSettings.addOns')
     const locale = useLocale()
     const callVoice = callVoiceFor(locale, useCallPrefs().voices[locale])
@@ -152,12 +151,8 @@ export function PreferencesSheet() {
                         <Separator />
                     </>
                 )}
-                {addOns && addOns.length > 0 && (
-                    <>
-                        <SettingsRow testID="row-add-ons" icon="puzzle" label={tAddOns('title')} accessory="chevron" onPress={() => router.push('/settings/add-ons')} />
-                        <Separator />
-                    </>
-                )}
+                <SettingsRow testID="row-add-ons" icon="puzzle" label={tAddOns('title')} accessory="chevron" onPress={() => router.push('/settings/add-ons')} />
+                <Separator />
                 <SettingsRow icon="cpu" label={t('aiProviders')} accessory="chevron" onPress={openAiProviders} />
                 {SERVICE_ORIGIN && (
                     <>

@@ -7,13 +7,14 @@ import { listMembers, type Member } from '../../db/repos/members.js'
 import { readSharedDbSchema } from '../../db/sharedDb.js'
 import { buildMemoryIndex } from '../../memory/index.js'
 import { paidDataOffered } from '../../paid-data/price.js'
-import { offersTeamRequests, personOf, runsUnattended, type RunTrigger } from '../../runtime/context.js'
+import { mayAskForHealth, offersTeamRequests, personOf, runsUnattended, type RunTrigger } from '../../runtime/context.js'
 import { buildScheduleIndex } from '../../schedules/index.js'
 import { buildSkillIndex } from '../../skills/index.js'
 import { runOffersComputer } from '../../tools/builtin/computer.js'
 import { offersTakeover } from '../../tools/builtin/hitl.js'
 import { buildMcpIndex } from '../../tools/mcp-index.js'
 import { runToolsConfig } from '../../tools/read-only.js'
+import { offersVaultSignIn } from '../../vault/runtime.js'
 import type { McpCatalogEntry } from '../../tools/mcp-search.js'
 import type { HeldGroup } from '../../tools/tool-search.js'
 import { buildTriggerIndex } from '../../triggers/index.js'
@@ -46,7 +47,9 @@ export type PromptContext = Omit<PromptRun, 'heldBack'> & {
     paidDataShown: boolean
     computers: string | null
     computerLink: boolean
+    vaultSignIn: boolean
     teamRequests: boolean
+    healthAsk: boolean
     skillIndex: string
     scheduleIndex: string
     triggerIndex: string
@@ -112,7 +115,9 @@ export async function readPromptContext(kind: PromptKind, { agent, trigger, prov
         paidDataShown,
         computers,
         computerLink,
+        vaultSignIn: !checkin && offersVaultSignIn(agent, { inChat: !runsUnattended(trigger) }),
         teamRequests: conversational && offersTeamRequests(trigger),
+        healthAsk: conversational && mayAskForHealth(trigger),
         skillIndex,
         scheduleIndex,
         triggerIndex,

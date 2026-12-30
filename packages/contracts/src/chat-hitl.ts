@@ -1,15 +1,16 @@
 // The shape of every human-in-the-loop tool call the engine can pause on, read back from the raw
 // tool input. Lives here because the web chat and the iOS one both parse it, and because the
 // strings sent back are a protocol the agent reads: two wordings would be two protocols.
-import { z } from 'zod'
-
 import { appendAttachmentsRef, attachmentDisplayName, buildAttachmentsRef, parseAttachments } from './chat-attachments.js'
-import { isToolPart, stripBridgePrefix, toolNameOf } from './chat-tool-name.js'
+import { stripBridgePrefix, toolNameOf } from './chat-tool-name.js'
 import type { TakeoverResult } from './desktop.js'
 import { readSpendQuote } from './paid-data.js'
 import { pendingSecretVault } from './chat-hitl-vault.js'
 import { coerceJsonArray } from './json-input.js'
-import { joinLines, parseComputerAccessDecision, parseComputerLinked, pendingComputerAccess, type ComputerAccessDecision, type ComputerLinked } from './chat-hitl-computer.js'
+import { parseHealthShared, type HealthDataShared } from './chat-hitl-health.js'
+import { parseFeatureRequestSent, type SentFeatureRequest } from './chat-hitl-feature.js'
+import { parseSpendDecision, type SpendDecision } from './chat-hitl-spend.js'
+import { parseComputerAccessDecision, parseComputerLinked, pendingComputerAccess, type ComputerAccessDecision, type ComputerLinked } from './chat-hitl-computer.js'
 
 export type QuestionOption = { label: string; description?: string }
 
@@ -39,51 +40,27 @@ export type TakeoverRequest = { url: string; reason: string }
 
 export type McpSignInRequest = { name: string; reason?: string }
 
-// A spend request is the coworker asking to spend Rerun credit on paid data, priced by the hub.
-export type SpendRequest = { purpose: string; soFar?: string }
+export type HitlKind = 'question' | 'approval' | 'secret' | 'service' | 'mcp' | 'takeover' | 'spend' | 'computer' | 'computerLink' | 'feature' | 'health'
 
-export type SpendDecision = { purpose: string; decision: 'approved' | 'declined'; always?: boolean }
-
-// Something Rerun cannot do yet, or a bug of Rerun itself, drafted by the coworker for the Rerun
-// team. Nothing leaves before the person sends it, after editing it if they want.
-export type FeatureRequestKind = 'feature' | 'bug' | 'improvement'
-
-export const FEATURE_REQUEST_KINDS = ['feature', 'bug', 'improvement'] as const satisfies readonly FeatureRequestKind[]
-
-// What the hub accepts once the person has edited the draft: the card's fields stop there too.
-export const FEATURE_REQUEST_LIMITS = { title: 200, description: 5_000, workaround: 1_000 } as const
-
-// What a card sends, from the web or the app. The conversation it came from is named apart: `scope`
-// says whether it is a coworker's session or one of the Chief of Staff's.
-export const featureRequestSendSchema = z.object({
-    scope: z.enum(['agent', 'foreman']).default('agent'),
-    toolCallId: z.string().min(1).max(200),
-    kind: z.enum(FEATURE_REQUEST_KINDS),
-    title: z.string().trim().min(1).max(FEATURE_REQUEST_LIMITS.title),
-    description: z.string().trim().max(FEATURE_REQUEST_LIMITS.description),
-    workaround: z.string().trim().max(FEATURE_REQUEST_LIMITS.workaround).optional(),
-})
-
-// `workaround`: what the person can already do today, when there is a way around the gap.
-export type FeatureRequestDraft = { kind: FeatureRequestKind; title: string; description: string; workaround?: string }
-
-export type HitlKind = 'question' | 'approval' | 'secret' | 'service' | 'mcp' | 'takeover' | 'spend' | 'computer' | 'computerLink' | 'feature'
-
+// The engine names the cards in this order in its prompt: moving a line changes the prompt, so its cache.
 export const HITL_TOOL_NAMES = {
     ask_user: 'question',
     request_approval: 'approval',
-    request_secret: 'secret',
     suggest_service: 'service',
+    request_secret: 'secret',
     request_mcp_sign_in: 'mcp',
     request_takeover: 'takeover',
     request_spend: 'spend',
     request_computer_access: 'computer',
     request_computer_link: 'computerLink',
     request_feature: 'feature',
+    request_health_data: 'health',
 } as const satisfies Record<string, HitlKind>
 
+export type HitlToolName = keyof typeof HITL_TOOL_NAMES
+
 export function hitlKindOf(toolName: string): HitlKind | null {
-    return HITL_TOOL_NAMES[stripBridgePrefix(toolName) as keyof typeof HITL_TOOL_NAMES] ?? null
+    return HITL_TOOL_NAMES[stripBridgePrefix(toolName) as HitlToolName] ?? null
 }
 
 // What the run is resumed with when the user closes a block instead of answering it. The agent
@@ -96,6 +73,7 @@ export const HITL_CANCELLED = {
     takeover: '[User declined to take over the browser]',
     feature: '[User chose not to send the request to the Rerun team]',
     computerLink: '[User chose not to link a computer for now]',
+    health: '[User chose not to share their health data for now]',
 } as const
 
 const HITL_INPUT_KEYS: Record<HitlKind, string[]> = {
@@ -110,6 +88,7 @@ const HITL_INPUT_KEYS: Record<HitlKind, string[]> = {
     computer: ['computer'],
     computerLink: ['reason'],
     feature: ['title'],
+    health: ['reason'],
 }
 
 // A rejected tool call reaches the UI with its input stripped, and the forms below would then render
@@ -342,7 +321,7 @@ export function serializeMcpSignInResult(name: string): string {
     return `MCP sign-in result:\n- ${name}: connected\n\nIts tools are available now. Please continue.`
 }
 
-type HitlPart = { type: string; state?: string; toolCallId?: string; toolName?: string; input?: unknown; rawInput?: unknown; output?: unknown }
+export type HitlPart = { type: string; state?: string; toolCallId?: string; toolName?: string; input?: unknown; rawInput?: unknown; output?: unknown }
 
 export type PendingHitl = { kind: HitlKind; toolCallId: string; input: Record<string, unknown>; output: unknown }
 
@@ -382,24 +361,6 @@ export function hitlVersionOf(input: Record<string, unknown>): number {
     return typeof version === 'number' && Number.isInteger(version) && version > 0 ? version : 1
 }
 
-export type UnknownPendingCall = { toolCallId: string; toolName: string; input: Record<string, unknown> }
-
-// The tool call the closing assistant message stopped on, still without a result, when it is no HITL
-// this client knows: one an engine newer than the client pauses on. A run that died mid-call ends the
-// same way, so the caller only asks once the session says it waits on a human.
-export function findUnknownPendingCall(messages: readonly { role: string; parts: readonly unknown[] }[]): UnknownPendingCall | null {
-    const last = messages[messages.length - 1]
-    if (!last || last.role !== 'assistant') return null
-    for (let index = last.parts.length - 1; index >= 0; index--) {
-        const part = last.parts[index] as HitlPart & { state?: string }
-        if (!isToolPart(part)) continue
-        const toolName = toolNameOf(part)
-        if (!part.toolCallId || hitlKindOf(toolName) || part.output !== undefined || part.state === 'output-available' || part.state === 'output-error') return null
-        return { toolCallId: part.toolCallId, toolName, input: (part.input ?? part.rawInput ?? {}) as Record<string, unknown> }
-    }
-    return null
-}
-
 // `held`: the alert a message held by the screening raised (apps/engine/src/runtime/held-trigger.ts),
 // which the person may run anyway rather than only mark as read.
 export type PendingAlert = { toolCallId: string | null; message: string; held: boolean }
@@ -410,11 +371,13 @@ const ALERT_FALLBACK_MESSAGE = 'The coworker sent you a notification.'
 
 // The notification the session is waiting on: the last `notify_user` raised with kind `info`. It is
 // not necessarily the last tool call, since it does not stop the run. The status in the database is
-// what decides whether one is pending, so a transcript that no longer holds the call (history
-// trimmed, notification raised in an earlier run) still gets a block to acknowledge.
+// what decides whether one is pending, so a transcript whose last turn holds no such call (history
+// trimmed, a warning the engine raised on its own) still gets a block to acknowledge. An earlier turn
+// is not searched: its notification was settled by the message sent since (RER-1899).
 export function findPendingAlert(messages: readonly { role: string; parts: readonly unknown[] }[]): PendingAlert {
     for (let i = messages.length - 1; i >= 0; i--) {
         const message = messages[i]
+        if (message.role === 'user') break
         if (message.role !== 'assistant') continue
         for (let j = message.parts.length - 1; j >= 0; j--) {
             const part = message.parts[j] as { type: string; toolCallId?: string; toolName?: string; input?: unknown }
@@ -517,66 +480,6 @@ export function parseApprovalDecisions(text: string): Omit<ApprovalDecision, 'de
     return (blocks as RegExpExecArray[]).map(([, status, action, note]): Omit<ApprovalDecision, 'detail'> => (note === undefined ? { action, decision: status === 'APPROVED' ? 'approved' : 'declined' } : { action, decision: 'declined', note }))
 }
 
-export function pendingSpend(input: Record<string, unknown>): SpendRequest {
-    const purpose = typeof input.purpose === 'string' && input.purpose.trim() ? input.purpose : 'Use paid data'
-    return typeof input.soFar === 'string' && input.soFar.trim() ? { purpose, soFar: input.soFar } : { purpose }
-}
-
-const isFeatureRequestKind = (value: unknown): value is FeatureRequestKind => FEATURE_REQUEST_KINDS.includes(value as FeatureRequestKind)
-
-const oneLine = (value: string): string => joinLines(value).trim()
-
-export function pendingFeatureRequest(input: Record<string, unknown>): FeatureRequestDraft {
-    const workaround = typeof input.workaround === 'string' ? input.workaround.trim() : ''
-    return {
-        kind: isFeatureRequestKind(input.kind) ? input.kind : 'feature',
-        title: typeof input.title === 'string' ? oneLine(input.title) : '',
-        description: typeof input.description === 'string' ? input.description.trim() : '',
-        ...(workaround ? { workaround } : {}),
-    }
-}
-
-export type SentFeatureRequest = Pick<FeatureRequestDraft, 'kind' | 'title' | 'description'>
-
-const FEATURE_REQUEST_SENT_NEXT = 'The Rerun team has it now. Say so in one line, offer what can be done meanwhile if anything, and do not offer this request again in this conversation.'
-
-// The text as it left, edited or not, so the coworker knows what the team received.
-export function serializeFeatureRequestSent({ kind, title, description }: SentFeatureRequest): string {
-    const body = description.trim()
-    return `Sent to the Rerun team (${kind}): **${oneLine(title)}**${body ? `\n\n${body}` : ''}\n\n${FEATURE_REQUEST_SENT_NEXT}`
-}
-
-const FEATURE_REQUEST_RESULT = /^Sent to the Rerun team \((feature|bug|improvement)\): \*\*([^\n]+)\*\*(?:\n\n([\s\S]*?))?\n\nThe Rerun team has it now\./
-
-export function parseFeatureRequestSent(text: string): SentFeatureRequest | null {
-    const match = FEATURE_REQUEST_RESULT.exec(text.trim())
-    if (!match) return null
-    const [, kind, title, description] = match
-    return { kind: kind as FeatureRequestKind, title, description: description ?? '' }
-}
-
-const SPEND_ALWAYS_LINE = 'Always allowed: paid data tools no longer ask for this coworker.'
-const SPEND_APPROVED_NEXT = 'Go on with the paid calls you planned, and stay close to the estimate.'
-const SPEND_DECLINED_NEXT = 'Do not call any paid data tool for this. Go on with the free tools if they can do part of it, or ask me what to change.'
-
-export function serializeSpendDecision({ purpose, decision, always }: SpendDecision): string {
-    const head = `Spend decision: **${decision === 'approved' ? 'APPROVED' : 'DECLINED'}** — ${joinLines(purpose)}`
-    if (decision === 'declined') return `${head}\n\n${SPEND_DECLINED_NEXT}`
-    return `${head}${always ? `\n${SPEND_ALWAYS_LINE}` : ''}\n\n${SPEND_APPROVED_NEXT}`
-}
-
-// A decline written between 14 and 22 October 2026 could carry a reason, up to the blank line before
-// the closing instruction: still read as a decline, the reason left out.
-const SPEND_RESULT = /^Spend decision: \*\*(APPROVED|DECLINED)\*\* — ([^\n]*)(?:\nReason: [\s\S]*?)?(\nAlways allowed: paid data tools no longer ask for this coworker\.)?\n\n(?:Go on with the paid calls|Do not call any paid data tool)/
-
-export function parseSpendDecision(text: string): SpendDecision | null {
-    const match = SPEND_RESULT.exec(text.trim())
-    if (!match) return null
-    const [, status, purpose, always] = match
-    if (status === 'DECLINED') return { purpose, decision: 'declined' }
-    return always ? { purpose, decision: 'approved', always: true } : { purpose, decision: 'approved' }
-}
-
 const ANSWERS_HEADER = 'Here are my answers:\n\n'
 const QUESTION_LINE = /^\*\*(.+)\*\*$/
 const ATTACHED_LINE = /^Attached: (.+)$/
@@ -622,6 +525,7 @@ export type HitlReply =
     | ({ kind: 'computer' } & ComputerAccessDecision)
     | ({ kind: 'computerLink' } & ComputerLinked)
     | { kind: 'feature'; request: SentFeatureRequest }
+    | ({ kind: 'health' } & HealthDataShared)
     | { kind: 'cancelled'; of: keyof typeof HITL_CANCELLED }
 
 export function parseHitlReply(text: string): HitlReply | null {
@@ -648,5 +552,7 @@ export function parseHitlReply(text: string): HitlReply | null {
     if (linked) return { kind: 'computerLink', ...linked }
     const request = parseFeatureRequestSent(trimmed)
     if (request) return { kind: 'feature', request }
+    const health = parseHealthShared(trimmed)
+    if (health) return { kind: 'health', ...health }
     return null
 }

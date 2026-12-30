@@ -164,7 +164,9 @@
         "failed": "לא הצלחנו לשנות את השם. כדאי לנסות שוב.",
         "copySessionId": "להעתיק מזהה שיחה",
         "sessionIdCopied": "מזהה השיחה הועתק",
-        "sessionIdCopyFailed": "לא ניתן להעתיק את מזהה השיחה"
+        "sessionIdCopyFailed": "לא ניתן להעתיק את מזהה השיחה",
+        "markUnread": "לסמן כלא נקרא",
+        "markUnreadFailed": "לא הצלחנו לסמן כלא נקרא. כדאי לנסות שוב."
     },
     "threadBranch": {
         "needs": "מחכה לך",
@@ -187,6 +189,7 @@
         "alternativeLoadFailed": "לא הצלחנו לטעון את {name}.",
         "signInHint": "יש להתחבר ל-{host} כדי שהעמית יוכל להשתמש בכלים שלו.",
         "searchPlaceholder": "חיפוש אפליקציות…",
+        "addons": "תוספים",
         "installed": "מותקנות",
         "library": "ספרייה",
         "libraryHint": "לחבר אפליקציה חדשה.",
@@ -454,11 +457,6 @@
                 "blurb": "מוזיקה, אפקטים וקולות",
                 "help": "מאפשר לעמית ליצור אפקטים קוליים, אווירות, מוזיקה אינסטרומנטלית וקולות עם OpenAI Sound, שנשמרים בקבצים שלו ומתנגנים בצ'אט. לתוכניות ChatGPT בתשלום בלבד, כל יצירה נספרת מהתוכנית, וללא שירים או שירה."
             },
-            "meetings": {
-                "label": "הצטרפות לשיחות",
-                "blurb": "Google Meet",
-                "help": "מאפשר לעמית להצטרף לשיחת Google Meet כמשתתף, בשמו שלו, מתוך קישור או הזמנה. הוא עונה בצ׳אט השיחה כשפונים אליו, ואז כותב את הסיכום ואת הפעולות שסוכמו. שיחות דורשות מכונה בינונית או גדולה יותר."
-            },
             "paidData": {
                 "label": "לידים, נתונים ומדיה",
                 "blurb": "בתשלום מקרדיטי {brand} שלך",
@@ -468,6 +466,10 @@
                 "label": "לבקש פרטי גישה",
                 "blurb": "לעצור ולבקש מפתח, שמוזן בצורה מאובטחת",
                 "help": "מאפשר לעמית לעצור ולבקש ממך מפתח API או טוקן בטופס מוסתר. הערך נשמר כמשתנה של העמית ואף פעם לא נכנס לשיחה."
+            },
+            "aiProvidersNoCredits": {
+                "blurb": "המודל בשימוש ומכסות",
+                "help": "מאפשר לעמית לבדוק על איזה ספק AI ומודל הוא פועל, אילו ספקים נוספים מחוברים לסביבת העבודה, ומה נשאר במינוי Claude, Codex או OpenCode. הוא לא יכול לשנות כלום."
             }
         },
         "paidDataAlwaysAllow": {
@@ -524,13 +526,11 @@
         }
     },
     "agentPanelTriggers": {
-        "new": "חדש",
         "emptyTitle": "עדיין אין טריגרים",
         "emptyDescription": "טריגר נותן לעמית שלך כתובת URL ציבורית. בכל פעם ששירות אחר קורא לה, העמית רץ עם המטען שהוא קיבל.",
         "summary": "{methods} · {count, plural, one {קריאה אחת} two {שתי קריאות} other {# קריאות}}",
         "paused": "מושהה",
-        "neverCalled": "עדיין לא נקרא",
-        "count": "{count, plural, one {טריגר אחד} two {שני טריגרים} other {# טריגרים}}"
+        "neverCalled": "עדיין לא נקרא"
     },
     "triggerEditor": {
         "saveFailed": "השמירה נכשלה",
@@ -627,7 +627,22 @@
             "notSet": "לא מוגדר",
             "describe": "לתאר את התזמון",
             "describePlaceholder": "כל יום חול ב-8 בבוקר",
-            "update": "לעדכן את התזמון"
+            "update": "לעדכן את התזמון",
+            "once": "פעם אחת",
+            "repeats": "חוזר",
+            "date": "תאריך",
+            "time": "שעה",
+            "minute": "דקה",
+            "dayOfMonth": "יום בחודש",
+            "repeat": {
+                "hourly": "כל שעה",
+                "daily": "כל יום",
+                "weekly": "{count, plural, one {כל שבוע} two {כל שבועיים} other {כל # שבועות}}",
+                "monthly": "כל חודש",
+                "custom": "מותאם אישית"
+            },
+            "nextRun": "ההרצה הבאה <strong>{date}</strong>",
+            "past": "המועד הזה כבר עבר"
         },
         "editor": {
             "saveFailed": "השמירה נכשלה",
@@ -1469,6 +1484,7 @@
         "everyDay": "כל יום ב-{time}",
         "weekdays": "בימי חול ב-{time}",
         "everyWeekday": "כל יום {day} ב-{time}",
+        "someDays": "{days} ב-{time}",
         "monthly": "כל חודש ביום {day} ב-{time}",
         "everyWeeksWeekday": "{count, plural, =2 {כל שבועיים ביום {day} ב-{time}} other {כל # שבועות ביום {day} ב-{time}}}",
         "everyWeeks": "{count, plural, =2 {כל שבועיים} other {כל # שבועות}}: {schedule}"

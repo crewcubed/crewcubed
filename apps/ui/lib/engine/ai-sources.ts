@@ -3,6 +3,7 @@ import { catalogFor, modelLabel, modelPower, type CatalogModel } from '@/lib/eng
 import { withCatalogUpdate } from '@/lib/engine/model-catalog'
 import type { BoxConnection, BoxConnectionsList, BoxDefault, EngineAgentDetail } from '@/lib/engine/types'
 import type { SubscriptionProvider } from '@/lib/engine/subscription-providers'
+import { freeName } from '@/lib/free-name'
 import { shortUntil } from '@/lib/time'
 import { isManagedWorkspace } from '@/lib/workspace/managed'
 import { formatNumber, shortDate } from '@rerun/i18n/format'
@@ -143,9 +144,11 @@ export function coworkerMain({ resolvedConnectionId, resolvedModel }: Pick<Engin
 // `none`: a workspace whose plan carries no Rerun credit at all (a lifetime plan), or one its organization
 // never gave any: nothing ran out, the Rerun models were never its to run. A self-hosted install meters no
 // credit, so it is never `none`.
+// `closed`: its organization turned credits off there, so it holds none whatever its balance, and nothing
+// shown to it says the word.
 // `modelsOnOrganizationKey`: the organization pays the models with a key of its own, so the credit, which
 // still pays for paid data, says nothing of whether a Rerun model can run.
-export type RerunCredit = { usedMicros: number; budgetMicros: number; resetAt: string | null; percent: number; paused?: boolean; managed?: boolean; none?: boolean; modelsOnOrganizationKey?: boolean }
+export type RerunCredit = { usedMicros: number; budgetMicros: number; resetAt: string | null; percent: number; paused?: boolean; managed?: boolean; none?: boolean; closed?: boolean; modelsOnOrganizationKey?: boolean }
 
 type RerunCreditWorkspace = RerunCreditColumns & { plan?: string | null; current_period_end?: string | null; rerun_credit_paused_at?: string | null; organization_id?: string | null }
 
@@ -160,7 +163,8 @@ function carriesNoCredit(workspace: RerunCreditWorkspace | null | undefined, tot
     return isLifetimePlan({ plan: workspace?.plan ?? null }) && !workspace?.rerun_budget_micros && !workspace?.rerun_topup_micros
 }
 
-export function rerunCreditOf(workspace: RerunCreditWorkspace | null | undefined, { modelsOnOrganizationKey = false }: { modelsOnOrganizationKey?: boolean } = {}): RerunCredit {
+export function rerunCreditOf(workspace: RerunCreditWorkspace | null | undefined, { modelsOnOrganizationKey = false, closed = false }: { modelsOnOrganizationKey?: boolean; closed?: boolean } = {}): RerunCredit {
+    if (closed) return { usedMicros: 0, budgetMicros: 0, resetAt: null, percent: 0, paused: false, managed: true, none: true, closed, ...(modelsOnOrganizationKey ? { modelsOnOrganizationKey } : {}) }
     const usedMicros = workspace?.rerun_used_micros ?? 0
     const managed = isManagedWorkspace(workspace)
     const totalMicros = rerunCreditTotalMicros(workspace)
@@ -372,6 +376,12 @@ export function isRerunNotIncluded(source: BoxConnection, credit: RerunCredit) {
     return source.id === RERUN_CONNECTION_ID && creditGatesModels(credit) && !!credit.none
 }
 
+// The included models where the organization closed the credits and no key of its own pays for them: no
+// picker offers them.
+export function isRerunClosed(connectionId: string, credit: RerunCredit) {
+    return connectionId === RERUN_CONNECTION_ID && creditGatesModels(credit) && !!credit.closed
+}
+
 export function isUsable(source: BoxConnection, credit: RerunCredit) {
     return source.connected && !source.credentialRejected && !isCreditExhausted(source, credit) && !isRerunPaused(source, credit) && !isRerunNotIncluded(source, credit)
 }
@@ -433,7 +443,7 @@ function creditSummary(credit: RerunCredit, t: SourceCopy, locale: string): stri
 }
 
 export function sourceSummary(source: BoxConnection, credit: RerunCredit, t: SourceCopy, locale: string): string {
-    if (source.id === RERUN_CONNECTION_ID) return creditSummary(credit, t, locale)
+    if (source.id === RERUN_CONNECTION_ID && !credit.closed) return creditSummary(credit, t, locale)
     const planWindows = livePlanWindows(source).filter(window => window.kind !== 'model')
     if (planWindows.length) return planWindows.map(window => t('sources.summaryWindow', { name: planWindowName(window, t, source.provider), percent: planWindowPercent(window) })).join(' · ')
     const kind = source.provider === 'custom' || source.provider === 'azure' ? t(`sources.pitch.${source.provider}.title`) : t(`sources.kinds.${sourceKind(source.provider)}`)
@@ -443,13 +453,5 @@ export function sourceSummary(source: BoxConnection, credit: RerunCredit, t: Sou
 // "Claude", then "Claude 2": a name is what tells two subscriptions of the same provider apart in
 // every model picker, so it must never come out identical to one already there.
 export function suggestName(provider: Provider, taken: string[]): string {
-    return uniqueName(PLAN_NAMES[provider] ?? PROVIDER_LABELS[provider], taken)
-}
-
-export function uniqueName(base: string, taken: string[]): string {
-    if (!taken.includes(base)) return base
-    for (let n = 2; ; n += 1) {
-        const candidate = `${base} ${n}`
-        if (!taken.includes(candidate)) return candidate
-    }
+    return freeName(PLAN_NAMES[provider] ?? PROVIDER_LABELS[provider], taken)
 }

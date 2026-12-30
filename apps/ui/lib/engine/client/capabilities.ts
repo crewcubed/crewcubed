@@ -45,7 +45,9 @@ import {
     ENGINE_CAPABILITY_IMPORT_RENAME_MENTIONS,
     ENGINE_CAPABILITY_MCP_FILE_SECRETS,
     ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
+    ENGINE_CAPABILITY_HEALTH_DATA,
     ENGINE_CAPABILITY_MEMORY_UPDATE,
+    ENGINE_CAPABILITY_MCP_SIGN_IN_VAULT,
     ENGINE_CAPABILITY_MESSAGE_EDIT,
     ENGINE_CAPABILITY_MESSAGE_FORK,
     ENGINE_CAPABILITY_MESSAGE_REACTIONS,
@@ -127,6 +129,7 @@ const CAPABILITY_CHECKS = {
     supportsScheduleRename: ENGINE_CAPABILITY_SCHEDULE_RENAME,
     supportsMemoryUpdate: ENGINE_CAPABILITY_MEMORY_UPDATE,
     supportsMemberInstructions: ENGINE_CAPABILITY_MEMBER_INSTRUCTIONS,
+    supportsHealthData: ENGINE_CAPABILITY_HEALTH_DATA,
     supportsBrainSearch: ENGINE_CAPABILITY_BRAIN_SEARCH,
     supportsBrainSkillAudience: ENGINE_CAPABILITY_BRAIN_SKILL_AUDIENCE,
     supportsBrainSkillEditors: ENGINE_CAPABILITY_BRAIN_SKILL_EDITORS,
@@ -156,6 +159,8 @@ const CAPABILITY_CHECKS = {
     supportsForemanVault: ENGINE_CAPABILITY_FOREMAN_VAULT,
     // The Chief of Staff's suggest_service keeps the coworker its card connects the apps to.
     supportsServiceTarget: ENGINE_CAPABILITY_SERVICE_TARGET,
+    // The sign-in card takes a custom MCP server of the Vault, and the Chief of Staff holds it.
+    supportsMcpSignInVault: ENGINE_CAPABILITY_MCP_SIGN_IN_VAULT,
     // The Chief of Staff's prompt and tools carry their own rules: an older box gets them in the instructions.
     supportsForemanToolRules: ENGINE_CAPABILITY_FOREMAN_TOOL_RULES,
     // The Chief of Staff wakes on its own, and its settings and log answer under /checkins.
@@ -229,6 +234,7 @@ export const {
     supportsScheduleRename,
     supportsMemoryUpdate,
     supportsMemberInstructions,
+    supportsHealthData,
     supportsBrainSearch,
     supportsBrainSkillAudience,
     supportsBrainSkillEditors,
@@ -248,6 +254,7 @@ export const {
     supportsVaultFromAgentKeys,
     supportsForemanVault,
     supportsServiceTarget,
+    supportsMcpSignInVault,
     supportsForemanToolRules,
     supportsForemanCheckins,
     supportsForemanCheckinsClear,

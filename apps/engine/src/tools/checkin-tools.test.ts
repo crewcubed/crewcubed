@@ -70,6 +70,8 @@ const REFUSED_IN_A_CHECKIN = new Set([
     'remote_transfer',
     'request_computer_access',
     'request_computer_link',
+    'read_health',
+    'request_health_data',
     // Held only where the engine has a desktop (a box), so absent from a run on a laptop.
     'request_takeover',
     'focus_agent',
@@ -96,6 +98,7 @@ const REFUSED_IN_A_CHECKIN = new Set([
     'notify_user',
     'suggest_service',
     'request_secret',
+    'request_mcp_sign_in',
     'rerun_hub_service_search',
     'rerun_hub_service_details',
     'rerun_hub_service_install',

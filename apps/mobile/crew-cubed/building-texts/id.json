@@ -1,0 +1,738 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "94d07063",
+  "to": "{count, plural, other {# orang}}, lewat Gedung {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "92b46ddc",
+  "to": "Berasal dari Gedung {box}. Ubah di Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "e6a304b1",
+  "to": "Tambah coworker ke Gedung"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "b5ecfb0a",
+  "to": "Coworker bisa membuat coworker baru di Gedung mana pun di workspace, dengan nama, peran, dan instruksi. Mereka mendapat kemampuan milik coworker ini, kecuali yang satu ini. Kecuali Anda memintanya, ia meminta persetujuan dulu. Nonaktif secara default."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "9a77d74d",
+  "to": "{model} · {reason}. Hanya admin atau manajer Gedung ini yang bisa memilih model lain."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "89b2f724",
+  "to": "Hanya admin atau manajer Gedung ini yang bisa mengubahnya"
+ },
+ "agent.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "brain.access.search": {
+  "from": "7437ed8c",
+  "to": "Cari orang, Gedung, coworker"
+ },
+ "brain.access.viaBox": {
+  "from": "0c054403",
+  "to": "lewat Gedung"
+ },
+ "brain.box.empty": {
+  "from": "0eefbaec",
+  "to": "Belum ada yang disimpan di Gedung ini"
+ },
+ "brain.box.noCoworkers": {
+  "from": "d806d7ca",
+  "to": "Belum ada coworker di Gedung ini"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "brain.filing.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "brain.import.filingFailed": {
+  "from": "29009c88",
+  "to": "File tidak dapat diarsipkan: diimpor tanpa tag atau Gedung."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "brain.skills.audience.search": {
+  "from": "faabea2c",
+  "to": "Cari Gedung atau coworker"
+ },
+ "brain.skills.audience.summary": {
+  "from": "977bc79b",
+  "to": "{boxCount, plural, =0 {} =1 {{boxName}} other {# Gedung}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} =1 {{coworkerName}} other {# coworker}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "82c6b968",
+  "to": "Hanya pengelola Gedung {name} yang bisa membagikan skill"
+ },
+ "brain.skills.subtitle": {
+  "from": "1410a60c",
+  "to": "Masing-masing dipakai seluruh workspace, atau Gedung dan coworker pilihan Anda."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "450459bf",
+  "to": "Tidak dapat menghapus Gedung ini"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "bb2942ea",
+  "to": "Tidak dapat memindahkan Gedung ini"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "dd763382",
+  "to": "Ketuk tempat kosong di dalam Gedung"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "b9984820",
+  "to": "Tidak dapat menyiapkan Gedung"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "12efec24",
+  "to": "Tidak dapat mengganti nama Gedung ini"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "a076ae90",
+  "to": "Tidak dapat mengubah ukuran Gedung ini"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "d0437e20",
+  "to": "Hanya admin yang bisa mengubah akses ke Gedung"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "fb8129ea",
+  "to": "Pindahkan ke Gedung"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "e751efbc",
+  "to": "Tidak ada Gedung lain yang Anda kelola"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "2f40febe",
+  "to": "Tambah Gedung di sisi ini"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "fd90b26f",
+  "to": "Klik untuk membuat Gedung"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "feb95316",
+  "to": "Tidak ada Gedung {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "eede0581",
+  "to": "Tempatkan {name} di Gedung"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "dec5b8ee",
+  "to": "Tempatkan coworker di Gedung"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "ba205caa",
+  "to": "{name} tidak bisa melihat Gedung {box}, jadi tidak akan menerimanya"
+ },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "d1002168",
+  "to": "Hapus rute Gedung ini?"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "4b6a50b1",
+  "to": "Mengubah akses Gedung {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "c137d30c",
+  "to": "Mengubah siapa yang bisa membuka Gedung {target}"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "8aab6e9a",
+  "to": "Hanya admin yang bisa mengubah akses Gedung"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "36ef556d",
+  "to": "Membuat Gedung ini"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "e1e6788c",
+  "to": "Akses berlaku untuk semua coworker di Gedung ini"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "63bfcc81",
+  "to": "Sebutkan orang agar mereka bisa mengelola Gedung ini."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "1531fc9c",
+  "to": "Gedung ini kini hanya untuk admin."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "d656dd17",
+  "to": "Tidak melihat Gedung ini"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "df44d09d",
+  "to": "Admin tetap punya akses ke semua Gedung; ini hanya menghapus baris."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "5587c10b",
+  "to": "Mereka langsung kehilangan akses ke Gedung ini dan coworker-nya."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "dafff7b2",
+  "to": "Mereka berhenti mengelola Gedung ini. Gedung tetap terbuka untuk semua orang di workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "5587c10b",
+  "to": "Mereka langsung kehilangan akses ke Gedung ini dan coworker-nya."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "12eacced",
+  "to": "Mereka hanya mempertahankan Gedung di bawah. Semua Gedung yang terbuka untuk semua orang langsung tidak bisa dijangkau."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "dbf2d368",
+  "to": "Akses pribadinya hilang. Gedung tetap terbuka untuk semua orang di workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "0146e8ed",
+  "to": "Siapa yang bisa memakai Gedung ini"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "e29fc7a7",
+  "to": "Apa itu Gedung?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "c74498e6",
+  "to": "Pilih Gedung"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "0f360fb0",
+  "to": "Buat Gedung dulu"
+ },
+ "dialogs.claimBox.description": {
+  "from": "71f5d256",
+  "to": "Beri nama Gedung, atau pilih nama yang disarankan."
+ },
+ "dialogs.claimBox.title": {
+  "from": "fcfa00ce",
+  "to": "Gedung baru"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "10529354",
+  "to": "Workspace mengelompokkan Gedung, coworker, dan tim Anda. Namanya bisa diganti nanti."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "f592f6fe",
+  "to": "Tindakan ini tidak bisa dibatalkan. Gedung akan dihapus permanen."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "442f5157",
+  "to": "Gedung ini masih berisi {count, plural, =1 {# coworker. Pindahkan ke Gedung lain atau hapus dulu.} other {# coworker. Pindahkan ke Gedung lain atau hapus dulu.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "0af69808",
+  "to": "Hapus Gedung?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "23f55398",
+  "to": "Admin punya akses ke semua Gedung"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "1028ebe7",
+  "to": "Belum ada Gedung"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "2b2dde2a",
+  "to": "Bisa memakainya, Gedung ini terbuka untuk workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "a6bfe749",
+  "to": "Batasi {person} ke Gedung tertentu?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "cfb5ffdc",
+  "to": "Batasi Gedung ini"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "98068002",
+  "to": "Memakai semua Gedung terbuka"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "3b080650",
+  "to": "Hanya memakai Gedung di bawah"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "eaec4c48",
+  "to": "Gedung yang dibagikan ke workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "37907d0f",
+  "to": "Gedung milik {person}"
+ },
+ "dialogs.members.invite.bandDescription": {
+  "from": "84a64664",
+  "to": "Tiap orang menerima email dan link sendiri. Anda memilih perannya dan Gedung tempat mereka bekerja."
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "0319d3cb",
+  "to": "Gedung tertentu"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "7fa9d851",
+  "to": "Setiap Gedung yang terbuka untuk workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "3b7a18e3",
+  "to": "Semua Gedung"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "a63db27a",
+  "to": "Hanya Gedung yang Anda berikan"
+ },
+ "dialogs.newBox.create": {
+  "from": "399e2290",
+  "to": "Buat Gedung"
+ },
+ "dialogs.newBox.description": {
+  "from": "e735211d",
+  "to": "Gedung adalah nama di papan Anda, tempat memilah coworker per departemen."
+ },
+ "dialogs.newBox.failed": {
+  "from": "6454f033",
+  "to": "Gagal membuat Gedung"
+ },
+ "dialogs.newBox.heading": {
+  "from": "412d5a9b",
+  "to": "Beri nama Gedung baru"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "a98324a3",
+  "to": "Nama Gedung"
+ },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "71c19964",
+  "to": "Beri tampilan, nama, dan Gedung. Lalu ia memperkenalkan diri di chatnya."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "dialogs.renameBox.title": {
+  "from": "eda3170c",
+  "to": "Ganti nama Gedung"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "7cb7b5c6",
+  "to": "Hanya di Gedung yang mereka kelola"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "df38c3f9",
+  "to": "Hanya di Gedung yang mereka jangkau"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "6f845586",
+  "to": "Mengelola coworker, Gedung, dan Brain, mengundang orang"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "8b37664f",
+  "to": "Mempekerjakan coworker di Gedung mereka"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "3470afe0",
+  "to": "Kelola siapa yang menjangkau Gedung"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "cf6f5f54",
+  "to": "Buat Gedung"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "44908942",
+  "to": "Ganti nama dan hapus Gedung"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "3f0c86b7",
+  "to": "Kelola semua Gedung"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "711a64ec",
+  "to": "Lihat Gedung terbatas"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "98a18ff7",
+  "to": "Fokus Gedung 1 sampai 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "fbdf81ea",
+  "to": "Terjadi saat nama, model, soul, atau Gedungnya berubah."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "2cd15e40",
+  "to": "Hanya admin yang bisa mengubah siapa yang mengakses Gedung"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "55f4d437",
+  "to": "Hanya admin yang bisa melihat Gedung anggota lain"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "aefd1460",
+  "to": "Admin selalu punya akses ke semua Gedung"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "23f55398",
+  "to": "Admin punya akses ke semua Gedung"
+ },
+ "errors.boxAccessLost": {
+  "from": "22e17ff2",
+  "to": "Anda tidak lagi punya akses ke Gedung ini"
+ },
+ "errors.boxCreateFailed": {
+  "from": "cf41b0c0",
+  "to": "Gedung tidak dapat dibuat."
+ },
+ "errors.boxFull": {
+  "from": "a8f0cd5f",
+  "to": "Gedung itu sudah penuh. Kosongkan satu sel dulu."
+ },
+ "errors.boxManagerOnly": {
+  "from": "4c47ed24",
+  "to": "Hanya admin atau manajer Gedung ini yang bisa melakukannya"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "89b2f724",
+  "to": "Hanya admin atau manajer Gedung ini yang bisa mengubahnya"
+ },
+ "errors.boxNotFound": {
+  "from": "9ca20bf7",
+  "to": "Gedung tidak ditemukan"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "59b9ae9a",
+  "to": "Gedung ini bukan milik workspace Anda"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "8880ee0e",
+  "to": "Gedung ini masih berisi {count, plural, other {# coworker}}. Pindahkan atau hapus dulu."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "0ec40480",
+  "to": "Gedung tidak dapat dibuat."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "26e7203d",
+  "to": "Coworker ini mendapat skill dari Gedungnya atau seluruh workspace. Ubah di Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "01843a71",
+  "to": "Gagal mengubah siapa yang bisa mengakses Gedung ini"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "d4979658",
+  "to": "Gagal mengubah Gedung anggota ini"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "8f4f0c04",
+  "to": "Coworker ini sudah ada di Gedung itu"
+ },
+ "errors.createBoxFailed": {
+  "from": "6454f033",
+  "to": "Gagal membuat Gedung"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "f726e658",
+  "to": "Gagal menghapus Gedung"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "0624e09d",
+  "to": "Gagal menghapus Gedung: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "1e416771",
+  "to": "Tidak dapat mengubah tag atau Gedung"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "c39bd50e",
+  "to": "Gagal memberi akses ke Gedung ini"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "a44d9fd7",
+  "to": "Gagal memuat siapa yang bisa mengakses Gedung ini"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "4eecd1aa",
+  "to": "Gagal memuat Gedung anggota ini"
+ },
+ "errors.moveBoxFailedBecause": {
+  "from": "3d720446",
+  "to": "Gagal memindahkan Gedung: {message}"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "0d483c56",
+  "to": "Gagal mengganti nama Gedung: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "2260e552",
+  "to": "Gagal mencabut akses ke Gedung ini"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "d7164e72",
+  "to": "Salah satu coworker terpilih sudah tidak ada di Gedung ini."
+ },
+ "errors.vaultManageOnly": {
+  "from": "3f625bae",
+  "to": "Anda perlu mengelola setidaknya satu Gedung untuk menambah ke Vault"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "fd764716",
+  "to": "Coworker, Gedung, tugas rutin, dalam dua menit"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Gedung: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "e52505ae",
+  "to": "Pindahkan ke Gedung lain"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "fcfa00ce",
+  "to": "Gedung baru"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "ab051b8b",
+  "to": "Belum ada agen di Gedung ini."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "af44f719",
+  "to": "Cari agen di Gedung ini…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "712ed640",
+  "to": "Pilih Gedung…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "0bccdd01",
+  "to": "Gedung dan coworker Anda di {brand}."
+ },
+ "mobileBrain.box.empty": {
+  "from": "c58dd8a3",
+  "to": "Gedung ini kosong"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Gedung"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "0c054403",
+  "to": "lewat Gedung"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "fd764716",
+  "to": "Coworker, Gedung, tugas rutin, dalam dua menit"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "04246b4f",
+  "to": "Anda tidak mengelola Gedung coworker ini"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "d5acedbd",
+  "to": "Seluruh Gedung {name}"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "32115459",
+  "to": "Hanya admin atau manajer Gedung ini yang dapat mengubahnya."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "08d1a479",
+  "to": "Tidak dapat memuat Gedung Anda. Coba lagi sebentar lagi."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "99f981a6",
+  "to": "Workspace ini belum punya Gedung. Buat di {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "b74bc751",
+  "to": "Anda butuh Gedung yang Anda kelola untuk menambah coworker. Buat di {host}, atau minta admin."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "7ecb20aa",
+  "to": "Tidak dapat membuat Gedung"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "8e06af3f",
+  "to": "Gedung mengelompokkan coworker di papan. Semuanya berbagi mesin yang sama."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "46d9d831",
+  "to": "Beri nama Gedung"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "399e2290",
+  "to": "Buat Gedung"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "fcfa00ce",
+  "to": "Gedung baru"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "fcfa00ce",
+  "to": "Gedung baru"
+ },
+ "mobileHome.untitledBox": {
+  "from": "c4eda8c8",
+  "to": "Gedung tanpa judul"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "dc9b180e",
+  "to": "Tim di papan 3D, satu Gedung per tim atau klien."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "981a72cb",
+  "to": "Coworker tinggal di Gedung, satu per tim atau klien, dan rekan tim bekerja di sampingnya. Mereka menyala saat bekerja dan angkat tangan saat butuh Anda."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "718b44d1",
+  "to": "Tambah, instal, dan hapus coworker dan Gedung"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Gedung"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "d787747a",
+  "to": "Pilih Gedung berisi coworker"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "77945901",
+  "to": "Buat coworker di sebuah Gedung dulu, lalu kembali ke sini."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "0e433ca8",
+  "to": "Tidak dapat menyiapkan Gedung Anda"
+ },
+ "tools.labels.create_boxes": {
+  "from": "cf6f5f54",
+  "to": "Buat Gedung"
+ },
+ "tools.labels.delete_box": {
+  "from": "70902ce7",
+  "to": "Hapus Gedung"
+ },
+ "tools.labels.file_in_box": {
+  "from": "741e9043",
+  "to": "Masukkan ke Gedung"
+ },
+ "tools.labels.list_spaces": {
+  "from": "9d68ed0a",
+  "to": "Daftar Gedung"
+ },
+ "tools.labels.move_box": {
+  "from": "c183c59c",
+  "to": "Pindahkan Gedung"
+ },
+ "tools.labels.rename_box": {
+  "from": "eda3170c",
+  "to": "Ganti nama Gedung"
+ },
+ "vault.detail.boxHolders": {
+  "from": "a6d60c31",
+  "to": "{count, plural, =0 {Tak ada coworker di Gedung ini yang punya} other {{count} dari {total} punya}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "342e790a",
+  "to": "{count, plural, other {# coworker}} di Gedung yang tidak bisa Anda lihat"
+ },
+ "vault.reasons.manageAny": {
+  "from": "e13ad4c2",
+  "to": "Kelola sebuah Gedung untuk menambah ke Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "04246b4f",
+  "to": "Anda tidak mengelola Gedung coworker ini"
+ },
+ "workspaceView.list.newBox": {
+  "from": "fcfa00ce",
+  "to": "Gedung baru"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "eeba00e5",
+  "to": "Per Gedung"
+ }
+}

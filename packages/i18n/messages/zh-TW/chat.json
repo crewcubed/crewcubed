@@ -194,7 +194,8 @@
         "spend": "有支出待核准",
         "computer": "核准在 #{computer} 上執行指令",
         "computerLink": "連結您的電腦",
-        "feature": "要傳送給 {brand} 團隊的請求"
+        "feature": "要傳送給 {brand} 團隊的請求",
+        "health": "待分享的健康資料"
     },
     "pendingHitl": {
         "goTo": "{label}，前往查看"
@@ -442,7 +443,8 @@
             "budget": "你的 {brand} 點數已用完，因此 {name} 無法回答。",
             "planLimit": "這個模型的方案已達使用上限。請選擇其他模型後再問一次。",
             "sessionNotFound": "這個對話已不存在。請重新開啟後再順便提問。",
-            "failed": "{name} 無法回答。請再試一次。"
+            "failed": "{name} 無法回答。請再試一次。",
+            "noAi": "目前沒有可執行的 AI，因此 {name} 無法回答。"
         }
     },
     "quote": {
@@ -644,7 +646,8 @@
             "secret": "您拒絕分享金鑰",
             "mcp": "您略過了登入",
             "takeover": "您把瀏覽器交給了同事",
-            "feature": "請求未傳送"
+            "feature": "請求未傳送",
+            "health": "健康資料未分享"
         },
         "computer": {
             "status": {
@@ -738,6 +741,19 @@
         "notNow": "先不要",
         "linked": "{coworker, select, none {已連結為 <handle></handle>} other {已連結為 <handle></handle>，{coworker} 繼續工作}}",
         "skipped": "目前未連結"
+    },
+    "health": {
+        "title": "需要您的健康資料",
+        "askedBy": "{coworker} 需要您的健康資料",
+        "onPhone": "請在手機上的 {brand} 應用程式中回答。",
+        "notNow": "暫時不要",
+        "shared": "{coworker, select, none {已分享} other {已與 {coworker} 分享}}",
+        "kinds": {
+            "steps": "步數",
+            "sleep": "睡眠",
+            "heart": "心率",
+            "workouts": "體能訓練"
+        }
     },
     "computerJob": {
         "state": {
@@ -844,7 +860,7 @@
             "asleep": "請有人在電腦前移動滑鼠，然後再次請求",
             "paused": "有人在這台電腦上將其暫停",
             "offline": "{brand} 應用程式未在其上執行",
-            "screenRecordingOff": "請在您帳號的「桌面應用程式」分頁中開啟",
+            "screenRecordingOff": "請在「我的帳號」的「這台電腦」中開啟",
             "notShared": "請在 {brand} 桌面應用程式中開啟螢幕控制",
             "refused": "同事在此處停止了"
         },

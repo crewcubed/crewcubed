@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "請求",
-                "description": "プラン、クレジット、請求書。"
+                "description": "プラン、クレジット、請求書。",
+                "descriptionNoCredits": "プランと請求書。"
             },
             "usage": {
                 "label": "使用状況",
@@ -385,9 +386,13 @@
                 "label": "環境設定",
                 "description": "言語、テーマ、文字サイズ。"
             },
-            "email": {
-                "label": "メール",
-                "description": "コワーカーのアドレス。"
+            "thisComputer": {
+                "label": "このコンピューター",
+                "description": "今お使いのコンピューターでコワーカーが使えるもの"
+            },
+            "addons": {
+                "label": "アドオン",
+                "description": "コワーカーが仕事に使うアカウント、番号、アドレス"
             }
         },
         "signOut": "サインアウト",
@@ -421,6 +426,20 @@
         },
         "action": "ワークスペースをアップデート",
         "dismiss": "次のアップデートまで非表示"
+    },
+    "welcomeBack": {
+        "title": "お久しぶりです！",
+        "titleNamed": "{name}さん、お久しぶりです！",
+        "ready": "またお会いできてうれしいです",
+        "readyNamed": "{name}さん、またお会いできてうれしいです",
+        "stage": {
+            "machine": "ワークスペースを準備しています",
+            "data": "すべてを元の場所に戻しています",
+            "agents": "コワーカーを起こしています",
+            "ready": "すべて前回のままです",
+            "waiting": "いつもより少し時間がかかっています。自動で開きます",
+            "failed": "こちらで対応しています。少し後にもう一度お越しください"
+        }
     },
     "machineState": {
         "backup": {

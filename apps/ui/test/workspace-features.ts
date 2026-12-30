@@ -10,11 +10,11 @@ vi.mock('@/lib/workspace/features.server', () => {
     return {
         FeatureUnavailableError: class FeatureUnavailableError extends Error {},
         workspaceFeaturesOf: async () => DEFAULT_WORKSPACE_SETTINGS.features,
+        featuresOfWorkspaceRow: async () => DEFAULT_WORKSPACE_SETTINGS.features,
         featuresForActor: async () => DEFAULT_WORKSPACE_SETTINGS.features,
         staffFeaturesOf: async () => DEFAULT_WORKSPACE_SETTINGS.features,
         turnRulesFor: async () => ({ modelChoice: true, privateSetup: false }),
         assertActorFeature: open,
-        assertActorCoworkerConfig: open,
         assertToolAllowed: open,
         assertContextNeeds: open,
         assertContextFeature: open,

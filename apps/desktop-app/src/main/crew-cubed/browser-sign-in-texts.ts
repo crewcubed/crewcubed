@@ -26,4 +26,10 @@ export const BROWSER_SIGN_IN_TEXTS: Record<Locale, BrowserSignInTexts> = {
     it: { hint: 'Problemi ad accedere?', button: 'Usa il browser' },
     ru: { hint: 'Не получается войти?', button: 'Использовать браузер' },
     bg: { hint: 'Проблем с влизането?', button: 'Използвай браузъра' },
+    sr: { hint: 'Проблем са пријавом?', button: 'Користи свој прегледач' },
+    mk: { hint: 'Проблем со најавувањето?', button: 'Користи го прелистувачот' },
+    cs: { hint: 'Potíže s přihlášením?', button: 'Použít prohlížeč' },
+    pl: { hint: 'Problem z logowaniem?', button: 'Użyj przeglądarki' },
+    id: { hint: 'Kesulitan masuk?', button: 'Gunakan browser Anda' },
+    ms: { hint: 'Masalah log masuk?', button: 'Guna pelayar anda' },
 }

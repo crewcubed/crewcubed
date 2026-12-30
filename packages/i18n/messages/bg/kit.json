@@ -3,8 +3,6 @@
     "chat": {
         "actionApproval": {
             "title": "Нужно е одобрение",
-            "previous": "Предишно одобрение",
-            "next": "Следващо одобрение",
             "decline": "Не сега",
             "explain": "Обяснение",
             "approve": "Одобряване",
@@ -317,6 +315,11 @@
             "search": "Търсене в {label}…",
             "empty": "Няма съвпадение",
             "clear": "Изчистване"
+        },
+        "createBar": {
+            "cancel": "Отказ",
+            "missing": "Още е нужно: {fields}",
+            "ready": "Готово за създаване"
         },
         "unsavedChanges": {
             "unsaved": "Незапазени промени",

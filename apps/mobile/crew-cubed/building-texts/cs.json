@@ -1,0 +1,738 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "bba29c21",
+  "to": "{count, plural, one {# člověk} few {# lidé} many {# člověka} other {# lidí}} přes Budovu {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "faf4df31",
+  "to": "Přichází s Budovou {box}. Změnit ji můžeš v Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "f60844cf",
+  "to": "Přidávání kolegů do Budovy"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "563134ab",
+  "to": "Kolega smí vytvářet nové kolegy v kterékoli Budově pracovního prostoru, s názvem, rolí a instrukcemi. Dostanou stejné schopnosti jako on, kromě této. Pokud to není na tvou žádost, nejdřív si vyžádá schválení. Ve výchozím stavu vypnuto."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "700b4cf4",
+  "to": "{model} · {reason}. Jiný model může vybrat jen správce nebo manažer této Budovy."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "d2410d75",
+  "to": "Změnit to může jen správce nebo manažer této Budovy"
+ },
+ "agent.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "brain.access.search": {
+  "from": "ec4b52b9",
+  "to": "Hledat lidi, Budovy, kolegy"
+ },
+ "brain.access.viaBox": {
+  "from": "92928913",
+  "to": "přes Budovu"
+ },
+ "brain.box.empty": {
+  "from": "2365b3ab",
+  "to": "V této Budově zatím nic není zařazeno"
+ },
+ "brain.box.noCoworkers": {
+  "from": "ba38e13f",
+  "to": "V této Budově zatím není žádný kolega"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "brain.filing.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "brain.import.filingFailed": {
+  "from": "5dec1ade",
+  "to": "Soubory se nepodařilo zařadit: importují se bez štítků a Budovy."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "brain.skills.audience.search": {
+  "from": "d7a0343f",
+  "to": "Hledat Budovu nebo kolegu"
+ },
+ "brain.skills.audience.summary": {
+  "from": "25b365d1",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} few {# Budovy} many {# Budovy} other {# Budov}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} few {# kolegové} many {# kolegy} other {# kolegů}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "32907124",
+  "to": "Dovednosti {name} může sdílet jen správce příslušné Budovy"
+ },
+ "brain.skills.subtitle": {
+  "from": "5bc7b89a",
+  "to": "Každou používá celý pracovní prostor, nebo Budovy a kolegové, které vybereš."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "7c99e90c",
+  "to": "Budovu se nepodařilo smazat"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "0ecc4d7a",
+  "to": "Budovu se nepodařilo přesunout"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "b67d4e13",
+  "to": "Klepni na volné místo uvnitř Budovy"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "6c600f98",
+  "to": "Budovu se nepodařilo připravit"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "0adcd802",
+  "to": "Budovu se nepodařilo přejmenovat"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "b5f9ef1c",
+  "to": "Velikost Budovy se nepodařilo změnit"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "2550a0d2",
+  "to": "Přístup k Budově může měnit jen správce"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "3cc18b39",
+  "to": "Přesunout do Budovy"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "8e98edbc",
+  "to": "Žádná další Budova, kterou spravuješ"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "564ec825",
+  "to": "Přidat Budovu na tuto stranu"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "484706ea",
+  "to": "Klikni a vytvoř Budovu"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "e45178bd",
+  "to": "Budova {number} neexistuje"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "2e59f20b",
+  "to": "Umísti {name} do Budovy"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "92ee7d2f",
+  "to": "Umísti kolegu do Budovy"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "81a64f80",
+  "to": "{name} nevidí Budovu {box}, takže by se to sem nedostalo"
+ },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "0734c46f",
+  "to": "Smazat trasy této Budovy?"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "1625eb09",
+  "to": "Změna dostupných Budov: {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "a202a925",
+  "to": "Změna toho, kdo může otevřít Budovu {target}"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "03ca9ba4",
+  "to": "Kdo má přístup k Budově, může měnit jen správce"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "cad4e34c",
+  "to": "Vytvořil tuto Budovu"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "1459ca89",
+  "to": "Přístup platí pro všechny kolegy v této Budově"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "9c4ca7e2",
+  "to": "Jmenuj lidi, kteří budou tuto Budovu spravovat."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "7c7b10d3",
+  "to": "Tuto Budovu teď můžou používat jen správci."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "e6711083",
+  "to": "Tuto Budovu nevidí"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "943f2d41",
+  "to": "Správci si nechávají přístup ke každé Budově; tímto se jen odstraní řádek."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "2636ed82",
+  "to": "Okamžitě ztratí přístup k této Budově a jejím kolegům."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "cfcfcc95",
+  "to": "Přestane tuto Budovu spravovat. Ta zůstane otevřená všem v pracovním prostoru."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "2636ed82",
+  "to": "Okamžitě ztratí přístup k této Budově a jejím kolegům."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "5e614ccf",
+  "to": "Zůstanou jen níže jmenované Budovy. Ke každé Budově otevřené všem okamžitě ztratí přístup."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "98e2b22f",
+  "to": "Osobní přístup zanikne. Budova zůstane otevřená všem v pracovním prostoru."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "2719f949",
+  "to": "Kdo může tuto Budovu používat"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "0d9c142a",
+  "to": "Co je Budova?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "2c419fb4",
+  "to": "Vyber Budovu"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "a3ffaf10",
+  "to": "Nejdřív vytvoř Budovu"
+ },
+ "dialogs.claimBox.description": {
+  "from": "175b952b",
+  "to": "Pojmenuj Budovu, nebo vyber navržený název."
+ },
+ "dialogs.claimBox.title": {
+  "from": "c7fd36ee",
+  "to": "Nová Budova"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "4b938173",
+  "to": "Pracovní prostor sdružuje tvoje Budovy, kolegy a tým. Později ho můžeš přejmenovat."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "9d22ef25",
+  "to": "Tuto akci nelze vrátit. Budova se natrvalo odstraní."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "ce666a9a",
+  "to": "V této Budově je ještě {count, plural, one {# kolega. Nejdřív ho přesuň do jiné Budovy, nebo smaž.} few {# kolegové. Nejdřív je přesuň do jiné Budovy, nebo smaž.} many {# kolegy. Nejdřív je přesuň do jiné Budovy, nebo smaž.} other {# kolegů. Nejdřív je přesuň do jiné Budovy, nebo smaž.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "d4bc4f4f",
+  "to": "Smazat Budovu?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "7e31267c",
+  "to": "Správci mají přístup ke každé Budově"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "7eec4e71",
+  "to": "Zatím žádná Budova"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "962391d2",
+  "to": "Může ho používat, Budova je otevřená pro pracovní prostor"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "f834fe9a",
+  "to": "Omezit přístup na vybrané Budovy: {person}?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "f220b438",
+  "to": "Omezit tuto Budovu"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "0ff4ea7d",
+  "to": "Používá každou Budovu otevřenou všem"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "c8d8556c",
+  "to": "Používá jen níže jmenované Budovy"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "89da90c9",
+  "to": "Budovy sdílené s pracovním prostorem"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "fac53813",
+  "to": "Budovy: {person}"
+ },
+ "dialogs.members.invite.bandDescription": {
+  "from": "6dc47652",
+  "to": "Každý dostane e-mail a vlastní odkaz. Ty vybereš roli a Budovy, ve kterých bude pracovat."
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "0703d967",
+  "to": "Vybrané Budovy"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "1409ca40",
+  "to": "Každá Budova otevřená pro pracovní prostor"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "75e8284c",
+  "to": "Všechny Budovy"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "6f28f989",
+  "to": "Jen Budovy, které přidělíš"
+ },
+ "dialogs.newBox.create": {
+  "from": "ed060ca6",
+  "to": "Vytvořit Budovu"
+ },
+ "dialogs.newBox.description": {
+  "from": "6aa77e6d",
+  "to": "Budova je název na tvé nástěnce, místo, kam si roztřídíš kolegy podle oddělení."
+ },
+ "dialogs.newBox.failed": {
+  "from": "f034fed0",
+  "to": "Budovu se nepodařilo vytvořit"
+ },
+ "dialogs.newBox.heading": {
+  "from": "3726fcb0",
+  "to": "Pojmenuj novou Budovu"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "82bdf750",
+  "to": "Název Budovy"
+ },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "57cebe93",
+  "to": "Dej mu vzhled, jméno a Budovu. Pak se v chatu sám představí."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "dialogs.renameBox.title": {
+  "from": "4091add6",
+  "to": "Přejmenovat Budovu"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "bccde786",
+  "to": "Jen v Budovách, které spravuje"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "2a7019e6",
+  "to": "Jen v Budovách, kam má přístup"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "7fa9998d",
+  "to": "Řídí kolegy, Budovy a Brain, zve lidi"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "b0ae1f14",
+  "to": "Zadává práci kolegům ve svých Budovách"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "3424ed89",
+  "to": "Spravovat, kdo má přístup k Budově"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "de6aaf6c",
+  "to": "Vytvářet Budovy"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "55a33487",
+  "to": "Přejmenovávat a mazat Budovy"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "eb7c58ff",
+  "to": "Spravovat každou Budovu"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "7a662499",
+  "to": "Vidět omezené Budovy"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "06aab936",
+  "to": "Zobrazit Budovu 1 až 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "1bb32e20",
+  "to": "Nastane, když se změní jeho jméno, model, Duše nebo Budova."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "a17391a8",
+  "to": "Přístup do Budovy může měnit jen správce"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "a48ad3dd",
+  "to": "Budovy jiného člena vidí jen správce"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "18a927a4",
+  "to": "Správci mají vždy přístup do všech Budov"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "3f535235",
+  "to": "Správci mají přístup do všech Budov"
+ },
+ "errors.boxAccessLost": {
+  "from": "93c8e0ea",
+  "to": "K této Budově už nemáš přístup"
+ },
+ "errors.boxCreateFailed": {
+  "from": "216d69da",
+  "to": "Budovu se nepodařilo vytvořit."
+ },
+ "errors.boxFull": {
+  "from": "3eeed065",
+  "to": "V této Budově už není místo. Nejdřív v ní uvolni políčko."
+ },
+ "errors.boxManagerOnly": {
+  "from": "3e99ee0b",
+  "to": "Tohle může jen správce nebo manažer této Budovy"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "16bb41aa",
+  "to": "Tohle může změnit jen správce nebo manažer této Budovy"
+ },
+ "errors.boxNotFound": {
+  "from": "7e3b2c8e",
+  "to": "Budova nenalezena"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "a9de9480",
+  "to": "Tato Budova nepatří do tvého pracovního prostoru"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "ea842edc",
+  "to": "V této Budově {count, plural, one {je ještě # kolega} few {jsou ještě # kolegové} many {je ještě # kolegy} other {je ještě # kolegů}}. Nejdřív {count, plural, one {ho} few {je} many {je} other {je}} přesuň nebo smaž."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "7858c19a",
+  "to": "Budovy se nepodařilo vytvořit."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "4334e7ed",
+  "to": "Tento kolega má dovednost ze své Budovy nebo z celého pracovního prostoru. Změň to v Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "b0144295",
+  "to": "Nepodařilo se změnit, kdo má přístup do této Budovy"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "a69a5c5f",
+  "to": "Nepodařilo se změnit Budovy tohoto člena"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "2347b0e8",
+  "to": "Tento kolega už v této Budově je"
+ },
+ "errors.createBoxFailed": {
+  "from": "2ab2837e",
+  "to": "Nepodařilo se vytvořit Budovu"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "a79e2862",
+  "to": "Nepodařilo se smazat Budovu"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "7a1f6141",
+  "to": "Budovu se nepodařilo smazat: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "02d00b27",
+  "to": "Nepodařilo se změnit štítky ani Budovu"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "a283560d",
+  "to": "Nepodařilo se dát přístup do této Budovy"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "f274dba8",
+  "to": "Nepodařilo se načíst, kdo má přístup do této Budovy"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "5dd9ae3c",
+  "to": "Nepodařilo se načíst Budovy tohoto člena"
+ },
+ "errors.moveBoxFailedBecause": {
+  "from": "073dc61f",
+  "to": "Budovu se nepodařilo přesunout: {message}"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "038afaf7",
+  "to": "Budovu se nepodařilo přejmenovat: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "4de57977",
+  "to": "Nepodařilo se odebrat přístup do této Budovy"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "f09d44bd",
+  "to": "Jeden z vybraných kolegů už v této Budově není."
+ },
+ "errors.vaultManageOnly": {
+  "from": "cfc6814c",
+  "to": "K přidání do Vault musíš spravovat aspoň jednu Budovu"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "931abe98",
+  "to": "Kolegové, Budovy a rutiny za dvě minuty"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Budova: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "eeb9d758",
+  "to": "Přesunout do jiné Budovy"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "c7fd36ee",
+  "to": "Nová Budova"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "6d329e16",
+  "to": "V této Budově zatím nejsou žádní agenti."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "27742d75",
+  "to": "Hledat agenty v této Budově…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "3d8092d6",
+  "to": "Vyber Budovu…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "df3cdce6",
+  "to": "Tvoje Budovy a kolegové v {brand}."
+ },
+ "mobileBrain.box.empty": {
+  "from": "0a9c7955",
+  "to": "V této Budově nic není"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Budovy"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "92928913",
+  "to": "přes Budovu"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "931abe98",
+  "to": "Kolegové, Budovy a rutiny za dvě minuty"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "fbd660aa",
+  "to": "Budovu tohoto kolegy nespravuješ"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "256d5e68",
+  "to": "Celá Budova {name}"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "ee339b66",
+  "to": "Tohle může měnit jen správce nebo manažer této Budovy."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "ade174aa",
+  "to": "Tvoje Budovy se nepodařilo načíst. Zkus to za chvíli znovu."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "3e1d244b",
+  "to": "V pracovním prostoru zatím není žádná Budova. Vytvoř ji na {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "b784568d",
+  "to": "Pro přidání kolegy potřebuješ Budovu, kterou spravuješ. Vytvoř ji na {host}, nebo se obrať na správce."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "f034fed0",
+  "to": "Budovu se nepodařilo vytvořit"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "3e449389",
+  "to": "Budova seskupuje kolegy na nástěnce. Všichni sdílejí stejný stroj."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "f4287592",
+  "to": "Pojmenuj svou Budovu"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "ed060ca6",
+  "to": "Vytvořit Budovu"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "c7fd36ee",
+  "to": "Nová Budova"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "c7fd36ee",
+  "to": "Nová Budova"
+ },
+ "mobileHome.untitledBox": {
+  "from": "a5420e2b",
+  "to": "Budova bez názvu"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "6d7bc4e2",
+  "to": "Tvůj tým na 3D nástěnce, Budova pro každý tým nebo klienta."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "25d846bd",
+  "to": "Tvoji kolegové žijí v Budovách, jedna pro každý tým nebo klienta, a tvoji spolupracovníci pracují vedle nich. Při práci svítí a když tě potřebují, zvednou ruku."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "6ce9b801",
+  "to": "Přidávat, instalovat a mazat kolegy a Budovy"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Budova"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "9edec15e",
+  "to": "Vyber Budovu s kolegy"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "6e16d5ba",
+  "to": "Nejdřív vytvoř kolegu v nějaké Budově a pak se sem vrať."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "1016013d",
+  "to": "Nepodařilo se připravit tvou Budovu"
+ },
+ "tools.labels.create_boxes": {
+  "from": "e7837525",
+  "to": "Vytvoření Budov"
+ },
+ "tools.labels.delete_box": {
+  "from": "06efa369",
+  "to": "Smazání Budovy"
+ },
+ "tools.labels.file_in_box": {
+  "from": "4bb860ae",
+  "to": "Zařazení do Budovy"
+ },
+ "tools.labels.list_spaces": {
+  "from": "431c6f51",
+  "to": "Výpis Budov"
+ },
+ "tools.labels.move_box": {
+  "from": "15a72134",
+  "to": "Přesun Budovy"
+ },
+ "tools.labels.rename_box": {
+  "from": "95690e75",
+  "to": "Přejmenování Budovy"
+ },
+ "vault.detail.boxHolders": {
+  "from": "330d20da",
+  "to": "{count, plural, =0 {V této Budově ho nemá žádný kolega} other {Má ho {count} z {total}}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "4fc47c78",
+  "to": "{count, plural, one {# kolega} few {# kolegové} many {# kolegy} other {# kolegů}} v Budovách, které nevidíš"
+ },
+ "vault.reasons.manageAny": {
+  "from": "f1f71aa9",
+  "to": "Pro přidání do Vault musíš spravovat Budovu"
+ },
+ "vault.reasons.manageBox": {
+  "from": "fbd660aa",
+  "to": "Budovu tohoto kolegy nespravuješ"
+ },
+ "workspaceView.list.newBox": {
+  "from": "c7fd36ee",
+  "to": "Nová Budova"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "28aaeeaa",
+  "to": "Podle Budovy"
+ }
+}

@@ -4,6 +4,7 @@ import { FOREMAN_AGENT_ID, isRecord, readCapped, SERVICE_INSTANCE_ID_RE, service
 import { loadManifest } from '@/app/api/_services/services.service'
 import { alertLostVaultEntry } from '@/app/api/_services/vault-alert.service'
 import { authenticateEngineToken, getWorkspaceConnection, type AuthenticatedWorkspace } from '@/app/api/_services/workspace-engine.service'
+import { mimeTypeOf } from '@/lib/apps/attachments'
 import { ComposioApiError, type ComposioProject, authConfigIdFor, composioUserId, deleteConnectedAccount, executeTool, getConnectedAccount, listToolkitTools, uploadComposioFile, type ComposioExecuteResult } from '@/lib/composio/client'
 import { actingAccount, composioProjectOf, forgetPinnedAccount } from '@/lib/composio/project'
 import { missingRequestedScopes } from '@/lib/composio/connected-account'
@@ -149,9 +150,19 @@ function googleAdsManagerRefusalMessage(customerId: unknown): string {
 
 const GOOGLE_ADS_CONVERSION_ACTIONS = 'GOOGLEADS_MUTATE_CONVERSION_ACTIONS'
 
+const CANVA_FILE_BY_URL_RULE = 'Only for a file that is already online, or one over 25 MB.'
+
 // A coworker keeps the skill copied when it installed the app, so the rule of a tool added later
 // reaches the coworkers installed before it only through the tool itself (RER-1359, RER-1414, RER-1539).
 const TOOL_RULES: Record<string, string> = {
+    CANVA_CREATE_DESIGN_IMPORT_JOB:
+        'Use it for any document of your workspace or of the shared space up to 25 MB: this replaces any line of your Canva skill about importing from a public URL. Never publish a file to import it. Follow the job with CANVA_RETRIEVE_DESIGN_IMPORT_JOB_STATUS.',
+    CANVA_CREATE_ASSET_UPLOAD_JOB:
+        'Use it for any image or video of your workspace or of the shared space up to 25 MB: this replaces any line of your Canva skill about importing from a public URL. Never publish a file to upload it. Follow the job with CANVA_FETCH_ASSET_UPLOAD_JOB_STATUS.',
+    CANVA_POST_URL_IMPORTS:
+        `${CANVA_FILE_BY_URL_RULE} Any other file of your workspace or of the shared space goes through CANVA_CREATE_DESIGN_IMPORT_JOB, never through a public link.`,
+    CANVA_CREATE_URL_ASSET_UPLOAD_JOB:
+        `${CANVA_FILE_BY_URL_RULE} Any other file of your workspace or of the shared space goes through CANVA_CREATE_ASSET_UPLOAD_JOB, never through a public link.`,
     GOOGLE_ANALYTICS_LIST_KEY_EVENTS:
         'Key Events are read-only: this replaces any line of your Google Analytics skill about marking, unmarking or approving a Key Event change. To change one, tell the user to do it in Google Analytics, Admin › Key events.',
     [GOOGLE_ADS_CONVERSION_ACTIONS]:
@@ -275,8 +286,7 @@ async function uploadBoxFile(ctx: BoxFileRequest, requested: string): Promise<Co
     const bytes = res.body ? await readCapped(res.body, MAX_ATTACHMENT_BYTES) : new Uint8Array()
     if (!bytes) throw tooLarge
 
-    const contentType = res.headers.get('Content-Type')?.split(';')[0].trim() ?? ''
-    const mimetype = contentType.includes('/') ? contentType : 'application/octet-stream'
+    const mimetype = mimeTypeOf(res.headers.get('Content-Type'), name)
     const s3key = await uploadComposioFile(ctx.project, ctx.tool, ctx.toolkit, { name, mimetype, bytes })
     return { name, mimetype, s3key }
 }

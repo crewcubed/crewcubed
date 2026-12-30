@@ -1,0 +1,738 @@
+{
+ "agent.accessSummary.peopleViaBox": {
+  "from": "95f532c5",
+  "to": "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}} przez Budynek {box}"
+ },
+ "agent.agentPanelSkills.removeFromBox": {
+  "from": "4a1cc4b8",
+  "to": "Pochodzi z Budynku {box}. Zmienisz to w Brain."
+ },
+ "agent.agentPanelTools.capabilities.createAgent.blurb": {
+  "from": "c8eee9b7",
+  "to": "Dodawanie coworkerów do Budynku"
+ },
+ "agent.agentPanelTools.capabilities.createAgent.help": {
+  "from": "ccd81b98",
+  "to": "Pozwala coworkerowi tworzyć nowych coworkerów w dowolnym Budynku w workspace, z imieniem, rolą i instrukcjami. Dostają możliwości tego coworkera poza tą jedną. Jeśli to nie twoja prośba, najpierw pyta o zgodę. Domyślnie wyłączone."
+ },
+ "agent.modelSelector.refusedLocked": {
+  "from": "a20b4653",
+  "to": "{model} · {reason}. Inny model może wybrać tylko administrator lub zarządzający tym Budynkiem."
+ },
+ "agent.modelsShared.boxManageReason": {
+  "from": "aa76e428",
+  "to": "Może to zmienić tylko administrator lub zarządzający tym Budynkiem"
+ },
+ "agent.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "brain.access.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "brain.access.search": {
+  "from": "f239281d",
+  "to": "Szukaj osób, Budynków, coworkerów"
+ },
+ "brain.access.viaBox": {
+  "from": "d49158d5",
+  "to": "przez Budynek"
+ },
+ "brain.box.empty": {
+  "from": "cc82b4c0",
+  "to": "W tym Budynku nie ma jeszcze żadnych elementów"
+ },
+ "brain.box.noCoworkers": {
+  "from": "12f1e94f",
+  "to": "Brak coworkerów w tym Budynku"
+ },
+ "brain.crumbs.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "brain.filing.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "brain.filing.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "brain.import.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "brain.import.filingFailed": {
+  "from": "0bc3508b",
+  "to": "Nie udało się skatalogować plików: zaimportowano je bez tagów i Budynku."
+ },
+ "brain.sidebar.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "brain.skills.audience.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "brain.skills.audience.search": {
+  "from": "6aba34ca",
+  "to": "Szukaj Budynku lub coworkera"
+ },
+ "brain.skills.audience.summary": {
+  "from": "c0c623e5",
+  "to": "{boxCount, plural, =0 {} one {{boxName}} few {# Budynki} many {# Budynków} other {# Budynku}}{both, select, yes { · } other {}}{coworkerCount, plural, =0 {} one {{coworkerName}} few {# coworkerzy} many {# coworkerów} other {# coworkera}}"
+ },
+ "brain.skills.shareLocked": {
+  "from": "df120f21",
+  "to": "Umiejętności coworkera {name} może udostępniać tylko osoba zarządzająca jego Budynkiem"
+ },
+ "brain.skills.subtitle": {
+  "from": "c83079a0",
+  "to": "Z każdej korzysta cały workspace albo wybrane przez ciebie Budynki i coworkerzy."
+ },
+ "builder.boardToasts.deleteBoxFailed": {
+  "from": "9622092f",
+  "to": "Nie udało się usunąć Budynku"
+ },
+ "builder.boardToasts.moveBoxFailed": {
+  "from": "45776271",
+  "to": "Nie udało się przenieść Budynku"
+ },
+ "builder.boardToasts.placeOutsideBox": {
+  "from": "281d61d5",
+  "to": "Dotknij wolnego miejsca w Budynku"
+ },
+ "builder.boardToasts.prepareBoxFailed": {
+  "from": "e72ad0a7",
+  "to": "Nie udało się przygotować Budynku"
+ },
+ "builder.boardToasts.renameBoxFailed": {
+  "from": "5c2c68d8",
+  "to": "Nie udało się zmienić nazwy Budynku"
+ },
+ "builder.boardToasts.resizeBoxFailed": {
+  "from": "221025a8",
+  "to": "Nie udało się zmienić rozmiaru Budynku"
+ },
+ "builder.contextMenu.boxAccessAdminOnly": {
+  "from": "13d71f2a",
+  "to": "Tylko administrator może zmienić dostęp do Budynku"
+ },
+ "builder.contextMenu.moveToBox": {
+  "from": "c7935a49",
+  "to": "Przenieś do Budynku"
+ },
+ "builder.contextMenu.noOtherBox": {
+  "from": "433e0393",
+  "to": "Brak innego twojego Budynku"
+ },
+ "builder.contextMenu.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "builder.isoBoard.addBoxOnSide": {
+  "from": "d62ad2dc",
+  "to": "Dodaj Budynek z tej strony"
+ },
+ "builder.isoBoard.createBox": {
+  "from": "cbaf1473",
+  "to": "Kliknij, aby utworzyć Budynek"
+ },
+ "builder.isoBoard.keys.noBox": {
+  "from": "50501093",
+  "to": "Brak Budynku {number}"
+ },
+ "builder.toolbar.placementPrompt": {
+  "from": "3f1e62b4",
+  "to": "Umieść w Budynku: {name}"
+ },
+ "builder.toolbar.placementPromptDefault": {
+  "from": "43254f14",
+  "to": "Umieść coworkera w Budynku"
+ },
+ "chat.mentions.cantSeeReason": {
+  "from": "d6de28a1",
+  "to": "{name} nie widzi Budynku {box}, więc tego nie dostanie"
+ },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "68f5933a",
+  "to": "Usunąć trasy tego Budynku?"
+ },
+ "dialogs.auditLog.actions.boxAccessChanged": {
+  "from": "dfa4f88c",
+  "to": "Zmieniono dostępne Budynki dla: {target}"
+ },
+ "dialogs.auditLog.actions.boxVisibilityChanged": {
+  "from": "45a01f5d",
+  "to": "Zmieniono, kto może otworzyć Budynek: {target}"
+ },
+ "dialogs.auditLog.filters.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "dialogs.boxAccess.adminOnly": {
+  "from": "3448b011",
+  "to": "Dostęp do Budynku zmienia tylko administrator"
+ },
+ "dialogs.boxAccess.createdBox": {
+  "from": "8687f187",
+  "to": "Twórca tego Budynku"
+ },
+ "dialogs.boxAccess.description": {
+  "from": "7ce450f0",
+  "to": "Dostęp dotyczy każdego coworkera w tym Budynku"
+ },
+ "dialogs.boxAccess.emptyOpen": {
+  "from": "11d276d4",
+  "to": "Wskaż osoby, które mają zarządzać tym Budynkiem."
+ },
+ "dialogs.boxAccess.emptyRestricted": {
+  "from": "38789ffd",
+  "to": "Budynek na razie tylko dla adminów."
+ },
+ "dialogs.boxAccess.levels.none.description": {
+  "from": "95f78536",
+  "to": "Nie widzi tego Budynku"
+ },
+ "dialogs.boxAccess.outcome.admin": {
+  "from": "aaaae2db",
+  "to": "Administratorzy mają dostęp do każdego Budynku; to tylko usuwa wpis."
+ },
+ "dialogs.boxAccess.outcome.level": {
+  "from": "e57ed89e",
+  "to": "Dostęp do tego Budynku i jego coworkerów zniknie od razu."
+ },
+ "dialogs.boxAccess.outcome.manage": {
+  "from": "90d856f8",
+  "to": "Zarządzanie tym Budynkiem się kończy. Nadal jest otwarty dla wszystkich w workspace."
+ },
+ "dialogs.boxAccess.outcome.restricted": {
+  "from": "e57ed89e",
+  "to": "Dostęp do tego Budynku i jego coworkerów zniknie od razu."
+ },
+ "dialogs.boxAccess.outcome.scope": {
+  "from": "49608747",
+  "to": "Zostaną tylko Budynki wskazane poniżej. Dostęp do Budynków otwartych dla wszystkich zniknie od razu."
+ },
+ "dialogs.boxAccess.outcome.use": {
+  "from": "fa244f1a",
+  "to": "Osobisty dostęp znika. Budynek nadal jest otwarty dla wszystkich w workspace."
+ },
+ "dialogs.boxAccess.unnamedBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "dialogs.boxAccess.visibilityField": {
+  "from": "22301a12",
+  "to": "Kto może korzystać z tego Budynku"
+ },
+ "dialogs.boxExplainer.title": {
+  "from": "81273fde",
+  "to": "Czym jest Budynek?"
+ },
+ "dialogs.boxPicker.title": {
+  "from": "04372266",
+  "to": "Wybierz Budynek"
+ },
+ "dialogs.claimBox.boxFirst.heading": {
+  "from": "4852cf7b",
+  "to": "Najpierw utwórz Budynek"
+ },
+ "dialogs.claimBox.description": {
+  "from": "d5cc5739",
+  "to": "Nazwij Budynek lub wybierz sugerowaną nazwę."
+ },
+ "dialogs.claimBox.title": {
+  "from": "5cece9bb",
+  "to": "Nowy Budynek"
+ },
+ "dialogs.createWorkspace.steps.name.description": {
+  "from": "0e8d81ad",
+  "to": "Workspace grupuje twoje Budynki, coworkerów i zespół. Nazwę możesz zmienić później."
+ },
+ "dialogs.deleteBox.description": {
+  "from": "dc82d851",
+  "to": "Tego działania nie można cofnąć. Budynek zostanie trwale usunięty."
+ },
+ "dialogs.deleteBox.holdsCoworkers": {
+  "from": "4d1f2105",
+  "to": "W tym Budynku {count, plural, one {jest jeszcze # coworker. Najpierw przenieś go do innego Budynku lub usuń.} few {są jeszcze # coworkerzy. Najpierw przenieś ich do innego Budynku lub usuń.} many {jest jeszcze # coworkerów. Najpierw przenieś ich do innego Budynku lub usuń.} other {jest jeszcze # coworkera. Najpierw przenieś ich do innego Budynku lub usuń.}}"
+ },
+ "dialogs.deleteBox.title": {
+  "from": "cd6af9d4",
+  "to": "Usunąć Budynek?"
+ },
+ "dialogs.members.boxes.adminsSeeAll": {
+  "from": "89151722",
+  "to": "Administratorzy mają dostęp do każdego Budynku"
+ },
+ "dialogs.members.boxes.empty": {
+  "from": "645bbfb4",
+  "to": "Brak Budynków"
+ },
+ "dialogs.members.boxes.everyone.description": {
+  "from": "476462ec",
+  "to": "Ma dostęp, bo Budynek jest otwarty dla workspace"
+ },
+ "dialogs.members.boxes.group": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "dialogs.members.boxes.limit.title": {
+  "from": "d0481235",
+  "to": "Ograniczyć do wskazanych Budynków: {person}?"
+ },
+ "dialogs.members.boxes.restrictBox": {
+  "from": "34e80424",
+  "to": "Ogranicz ten Budynek"
+ },
+ "dialogs.members.boxes.sharedAll": {
+  "from": "57a3c525",
+  "to": "Wszystkie otwarte Budynki"
+ },
+ "dialogs.members.boxes.sharedAssigned": {
+  "from": "627c891a",
+  "to": "Korzysta tylko z Budynków wskazanych poniżej"
+ },
+ "dialogs.members.boxes.sharedField": {
+  "from": "5265e2b1",
+  "to": "Budynki udostępnione w workspace"
+ },
+ "dialogs.members.boxes.title": {
+  "from": "fac53813",
+  "to": "Budynki: {person}"
+ },
+ "dialogs.members.invite.bandDescription": {
+  "from": "b94027d2",
+  "to": "Każda osoba dostaje e-mail i własny link. Ty wybierasz rolę i Budynki, w których pracuje."
+ },
+ "dialogs.members.invite.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "dialogs.members.namedBoxes": {
+  "from": "9b4f68ae",
+  "to": "Wskazane Budynki"
+ },
+ "dialogs.members.scope.all.description": {
+  "from": "bc97d9cb",
+  "to": "Każdy Budynek otwarty dla workspace"
+ },
+ "dialogs.members.scope.all.label": {
+  "from": "025274d9",
+  "to": "Wszystkie Budynki"
+ },
+ "dialogs.members.scope.assigned.description": {
+  "from": "a7f022c4",
+  "to": "Tylko te Budynki, które przydzielisz"
+ },
+ "dialogs.newBox.create": {
+  "from": "ff70a1d3",
+  "to": "Utwórz Budynek"
+ },
+ "dialogs.newBox.description": {
+  "from": "10a2e506",
+  "to": "Budynek to nazwa na tablicy, miejsce na coworkerów według działów."
+ },
+ "dialogs.newBox.failed": {
+  "from": "56b16743",
+  "to": "Nie udało się utworzyć Budynku"
+ },
+ "dialogs.newBox.heading": {
+  "from": "32928122",
+  "to": "Nazwij nowy Budynek"
+ },
+ "dialogs.newBox.nameLabel": {
+  "from": "34e1f2a7",
+  "to": "Nazwa Budynku"
+ },
+ "dialogs.newCoworker.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "dialogs.newCoworker.description": {
+  "from": "bcdf7d1b",
+  "to": "Daj mu wygląd, nazwę i Budynek. Potem przedstawi się w swoim czacie."
+ },
+ "dialogs.renameBox.placeholder": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "dialogs.renameBox.title": {
+  "from": "92eee812",
+  "to": "Zmień nazwę Budynku"
+ },
+ "dialogs.roles.boxScope.manage": {
+  "from": "5ed8b8d8",
+  "to": "Tylko w Budynkach, którymi zarządza"
+ },
+ "dialogs.roles.boxScope.use": {
+  "from": "b4e46bc6",
+  "to": "Tylko w Budynkach, do których ma dostęp"
+ },
+ "dialogs.roles.defaults.manager.summary": {
+  "from": "ba80df53",
+  "to": "Prowadzi coworkerów, Budynki i Brain, zaprasza ludzi"
+ },
+ "dialogs.roles.defaults.member.summary": {
+  "from": "5fe0594a",
+  "to": "Zleca pracę coworkerom ze swoich Budynków"
+ },
+ "dialogs.roles.groups.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "dialogs.roles.permissions.boxes.access": {
+  "from": "5024fc6b",
+  "to": "Zarządzanie dostępem do Budynku"
+ },
+ "dialogs.roles.permissions.boxes.create": {
+  "from": "2fde6a5d",
+  "to": "Tworzenie Budynków"
+ },
+ "dialogs.roles.permissions.boxes.delete": {
+  "from": "00701774",
+  "to": "Zmiana nazw i usuwanie Budynków"
+ },
+ "dialogs.roles.permissions.boxes.manageAll": {
+  "from": "a8aedb07",
+  "to": "Zarządzanie każdym Budynkiem"
+ },
+ "dialogs.roles.permissions.boxes.seeAll": {
+  "from": "f4a81f9e",
+  "to": "Widok ograniczonych Budynków"
+ },
+ "dialogs.shortcuts.actions.fitBox": {
+  "from": "6de090bc",
+  "to": "Dopasuj Budynek od 1 do 9"
+ },
+ "dialogs.webhooks.events.summaries.coworker_updated": {
+  "from": "59289103",
+  "to": "Gdy zmienia się jego nazwa, model, dusza lub Budynek."
+ },
+ "errors.adminOnlyBoxAccess": {
+  "from": "2274a9b4",
+  "to": "Tylko admin może zmienić dostęp do Budynku"
+ },
+ "errors.adminOnlyMemberBoxes": {
+  "from": "593a9cdb",
+  "to": "Tylko administrator widzi Budynki innego członka"
+ },
+ "errors.adminsAlwaysReachBoxes": {
+  "from": "cc390e2e",
+  "to": "Administratorzy zawsze mają dostęp do każdego Budynku"
+ },
+ "errors.adminsReachEveryBox": {
+  "from": "89151722",
+  "to": "Administratorzy mają dostęp do każdego Budynku"
+ },
+ "errors.boxAccessLost": {
+  "from": "14cd89d0",
+  "to": "Nie masz już dostępu do tego Budynku"
+ },
+ "errors.boxCreateFailed": {
+  "from": "e645d097",
+  "to": "Nie udało się utworzyć Budynku."
+ },
+ "errors.boxFull": {
+  "from": "fd498244",
+  "to": "W tym Budynku nie ma miejsca. Najpierw zwolnij komórkę."
+ },
+ "errors.boxManagerOnly": {
+  "from": "800ac03d",
+  "to": "Może to zrobić tylko administrator lub menedżer tego Budynku"
+ },
+ "errors.boxManagerOnlyChange": {
+  "from": "e0ad29cb",
+  "to": "Może to zmienić tylko admin lub menedżer tego Budynku"
+ },
+ "errors.boxNotFound": {
+  "from": "84c9d961",
+  "to": "Nie znaleziono Budynku"
+ },
+ "errors.boxNotInWorkspace": {
+  "from": "18c2960f",
+  "to": "Ten Budynek nie należy do twojego workspace"
+ },
+ "errors.boxStillHoldsCoworkers": {
+  "from": "1d45f459",
+  "to": "W tym Budynku wciąż {count, plural, one {jest # coworker} few {są # coworkerzy} many {jest # coworkerów} other {jest # coworkera}}. Najpierw {count, plural, one {go} few {ich} many {ich} other {ich}} przenieś lub usuń."
+ },
+ "errors.boxesCreateFailed": {
+  "from": "f4c33967",
+  "to": "Nie udało się utworzyć Budynków."
+ },
+ "errors.brainSkillComesWithBox": {
+  "from": "cee23685",
+  "to": "Ten coworker ma tę umiejętność ze swojego Budynku lub całego workspace. Zmień to w Brain."
+ },
+ "errors.changeBoxAccessFailed": {
+  "from": "8bcf3075",
+  "to": "Nie udało się zmienić dostępu do tego Budynku"
+ },
+ "errors.changeMemberBoxesFailed": {
+  "from": "421ac96a",
+  "to": "Nie udało się zmienić Budynków tego członka"
+ },
+ "errors.coworkerAlreadyInBox": {
+  "from": "bc685865",
+  "to": "Ten coworker już jest w tym Budynku"
+ },
+ "errors.createBoxFailed": {
+  "from": "56b16743",
+  "to": "Nie udało się utworzyć Budynku"
+ },
+ "errors.deleteBoxFailed": {
+  "from": "9622092f",
+  "to": "Nie udało się usunąć Budynku"
+ },
+ "errors.deleteBoxFailedBecause": {
+  "from": "a096dc0c",
+  "to": "Nie udało się usunąć Budynku: {message}"
+ },
+ "errors.fileBrainItemFailed": {
+  "from": "8264a17d",
+  "to": "Nie udało się zmienić tagów ani Budynku"
+ },
+ "errors.grantBoxAccessFailed": {
+  "from": "f71a06ca",
+  "to": "Nie udało się dać dostępu do tego Budynku"
+ },
+ "errors.loadBoxAccessFailed": {
+  "from": "1f6963d4",
+  "to": "Nie udało się wczytać, kto ma dostęp do tego Budynku"
+ },
+ "errors.loadMemberBoxesFailed": {
+  "from": "857c379c",
+  "to": "Nie udało się wczytać Budynków tego członka"
+ },
+ "errors.moveBoxFailedBecause": {
+  "from": "18a092a6",
+  "to": "Nie udało się przenieść Budynku: {message}"
+ },
+ "errors.renameBoxFailedBecause": {
+  "from": "68ad8c1d",
+  "to": "Nie udało się zmienić nazwy Budynku: {message}"
+ },
+ "errors.revokeBoxAccessFailed": {
+  "from": "ad0befb8",
+  "to": "Nie udało się odebrać dostępu do tego Budynku"
+ },
+ "errors.selectedCoworkerLeftBox": {
+  "from": "832c87bd",
+  "to": "Jednego z wybranych coworkerów nie ma już w tym Budynku."
+ },
+ "errors.vaultManageOnly": {
+  "from": "6528efe2",
+  "to": "Aby dodawać do Vault, musisz zarządzać co najmniej jednym Budynkiem"
+ },
+ "foreman.teamEmptyState.guide.description": {
+  "from": "e04eedcd",
+  "to": "Coworkerzy, Budynki i rutyny w dwie minuty"
+ },
+ "kit.isoGrid.boxAria": {
+  "from": "4de0da0d",
+  "to": "Budynek: {name}"
+ },
+ "kit.isoGrid.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "layout.controlCenter.agent.move": {
+  "from": "2f357aa9",
+  "to": "Przenieś do innego Budynku"
+ },
+ "layout.controlCenter.commands.new_box": {
+  "from": "5cece9bb",
+  "to": "Nowy Budynek"
+ },
+ "layout.controlCenter.empty.box": {
+  "from": "2485144c",
+  "to": "W tym Budynku nie ma jeszcze agentów."
+ },
+ "layout.controlCenter.headings.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "layout.controlCenter.placeholder.box": {
+  "from": "e2bfd824",
+  "to": "Szukaj agentów w tym Budynku…"
+ },
+ "layout.controlCenter.placeholder.move": {
+  "from": "e2988ac0",
+  "to": "Wybierz Budynek…"
+ },
+ "layout.controlCenter.unnamedBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "layout.dashboard.metaDescription": {
+  "from": "3cb2bf0b",
+  "to": "Twoje Budynki i coworkerzy w {brand}."
+ },
+ "mobileBrain.box.empty": {
+  "from": "27d41596",
+  "to": "Ten Budynek jest pusty"
+ },
+ "mobileBrain.boxes": {
+  "from": "2348ae92",
+  "to": "Budynki"
+ },
+ "mobileBrain.page.access.viaBox": {
+  "from": "d49158d5",
+  "to": "przez Budynek"
+ },
+ "mobileBrain.page.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "mobileBrain.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "mobileChat.empty.team.guide.description": {
+  "from": "e04eedcd",
+  "to": "Coworkerzy, Budynki i rutyny w dwie minuty"
+ },
+ "mobileCommon.vault.manageBox": {
+  "from": "59588726",
+  "to": "Nie zarządzasz Budynkiem tego coworkera"
+ },
+ "mobileConnectors.access.wholeBox": {
+  "from": "923c8c72",
+  "to": "Cały Budynek {name}"
+ },
+ "mobileCoworker.access.boxManage": {
+  "from": "486dcc81",
+  "to": "Zmienić to może tylko administrator lub menedżer tego Budynku."
+ },
+ "mobileCoworker.access.boxesFailed": {
+  "from": "919de6ea",
+  "to": "Nie udało się wczytać Budynków. Spróbuj ponownie za chwilę."
+ },
+ "mobileCoworker.access.noBoxYet": {
+  "from": "df5c5ade",
+  "to": "Ten workspace nie ma jeszcze Budynku. Utwórz go na {host}."
+ },
+ "mobileCoworker.access.noManagedBox": {
+  "from": "dac52823",
+  "to": "Aby dodać coworkera, potrzebujesz Budynku, którym zarządzasz. Utwórz go na {host} lub poproś administratora."
+ },
+ "mobileCoworker.create.boxLabel": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "mobileCoworker.profile.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "mobileHome.boxes.create.failed": {
+  "from": "56b16743",
+  "to": "Nie udało się utworzyć Budynku"
+ },
+ "mobileHome.boxes.create.hint": {
+  "from": "3920c12b",
+  "to": "Budynek grupuje coworkerów na tablicy. Wszyscy korzystają z tej samej maszyny."
+ },
+ "mobileHome.boxes.create.stage": {
+  "from": "0ca099e5",
+  "to": "Nazwij Budynek"
+ },
+ "mobileHome.boxes.create.submit": {
+  "from": "ff70a1d3",
+  "to": "Utwórz Budynek"
+ },
+ "mobileHome.boxes.create.title": {
+  "from": "5cece9bb",
+  "to": "Nowy Budynek"
+ },
+ "mobileHome.boxes.newBox": {
+  "from": "5cece9bb",
+  "to": "Nowy Budynek"
+ },
+ "mobileHome.untitledBox": {
+  "from": "8f265742",
+  "to": "Budynek bez nazwy"
+ },
+ "onboarding.view.options.board.line": {
+  "from": "07ee52dc",
+  "to": "Zespół na tablicy 3D, Budynek dla każdego zespołu lub klienta."
+ },
+ "onboarding.view.panel.board.line": {
+  "from": "b24a8ea9",
+  "to": "Coworkerzy mieszkają w Budynkach, po jednym na zespół lub klienta, a obok nich pracują ludzie z zespołu. Świecą, gdy pracują, i podnoszą rękę, gdy czekają na ciebie."
+ },
+ "organization.access.features.createCoworkers.description": {
+  "from": "5bad9a49",
+  "to": "Dodawanie, instalacja i usuwanie coworkerów i Budynków"
+ },
+ "templates.capture.select.box": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "templates.capture.select.boxFallback": {
+  "from": "d5cb7ed2",
+  "to": "Budynek"
+ },
+ "templates.capture.select.boxPlaceholder": {
+  "from": "b08069fd",
+  "to": "Wybierz Budynek z coworkerami"
+ },
+ "templates.capture.select.emptyDescription": {
+  "from": "a83ee803",
+  "to": "Najpierw utwórz coworkera w Budynku, a potem tu wróć."
+ },
+ "templates.installFeedback.prepareBoxFailed": {
+  "from": "e72ad0a7",
+  "to": "Nie udało się przygotować Budynku"
+ },
+ "tools.labels.create_boxes": {
+  "from": "28afbe63",
+  "to": "Utwórz Budynki"
+ },
+ "tools.labels.delete_box": {
+  "from": "e5ac21e9",
+  "to": "Usuń Budynek"
+ },
+ "tools.labels.file_in_box": {
+  "from": "f8a07411",
+  "to": "Włóż do Budynku"
+ },
+ "tools.labels.list_spaces": {
+  "from": "1abde5d5",
+  "to": "Lista Budynków"
+ },
+ "tools.labels.move_box": {
+  "from": "4736b3be",
+  "to": "Przenieś Budynek"
+ },
+ "tools.labels.rename_box": {
+  "from": "92eee812",
+  "to": "Zmień nazwę Budynku"
+ },
+ "vault.detail.boxHolders": {
+  "from": "a7068c6a",
+  "to": "{count, plural, =0 {Nie ma go żaden coworker z tego Budynku} other {Ma go {count} z {total}}}"
+ },
+ "vault.detail.hiddenCoworkers": {
+  "from": "50916ddb",
+  "to": "{count, plural, one {# coworker} few {# coworkerzy} many {# coworkerów} other {# coworkera}} w niewidocznych dla ciebie Budynkach"
+ },
+ "vault.reasons.manageAny": {
+  "from": "c566ff6d",
+  "to": "Zarządzaj Budynkiem, aby dodawać do Vault"
+ },
+ "vault.reasons.manageBox": {
+  "from": "59588726",
+  "to": "Nie zarządzasz Budynkiem tego coworkera"
+ },
+ "workspaceView.list.newBox": {
+  "from": "5cece9bb",
+  "to": "Nowy Budynek"
+ },
+ "workspaceView.phone.byBox": {
+  "from": "0aff949e",
+  "to": "Według Budynku"
+ }
+}

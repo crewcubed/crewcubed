@@ -339,7 +339,8 @@
             },
             "billing": {
                 "label": "Abrechnung",
-                "description": "Tarif, Guthaben und Rechnungen."
+                "description": "Tarif, Guthaben und Rechnungen.",
+                "descriptionNoCredits": "Tarif und Rechnungen."
             },
             "usage": {
                 "label": "Verbrauch",
@@ -385,9 +386,13 @@
                 "label": "Präferenzen",
                 "description": "Sprache, Design und Textgröße."
             },
-            "email": {
-                "label": "E-Mail",
-                "description": "Adressen deiner Coworker."
+            "thisComputer": {
+                "label": "Dieser Computer",
+                "description": "Was Coworker auf dem Gerät nutzen dürfen, an dem du sitzt"
+            },
+            "addons": {
+                "label": "Add-ons",
+                "description": "Konten, Nummern und Adressen, mit denen deine Coworker arbeiten"
             }
         },
         "signOut": "Abmelden",
@@ -421,6 +426,20 @@
         },
         "action": "Workspace aktualisieren",
         "dismiss": "Bis zum nächsten Update ausblenden"
+    },
+    "welcomeBack": {
+        "title": "Lange nicht gesehen!",
+        "titleNamed": "Lange nicht gesehen, {name}!",
+        "ready": "Schön, dich wiederzusehen",
+        "readyNamed": "Schön, dich wiederzusehen, {name}",
+        "stage": {
+            "machine": "Dein Workspace wird vorbereitet",
+            "data": "Alles kommt wieder an seinen Platz",
+            "agents": "Deine Coworker werden geweckt",
+            "ready": "Alles ist, wie du es verlassen hast",
+            "waiting": "Dauert etwas länger als sonst, öffnet sich von selbst",
+            "failed": "Wir helfen gerade nach, schau gleich wieder vorbei"
+        }
     },
     "machineState": {
         "backup": {

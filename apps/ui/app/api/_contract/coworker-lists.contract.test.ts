@@ -23,7 +23,7 @@ describe('a coworker in the mobile app', () => {
     it('lists the threads of its General a page at a time, newest first, General left out', async () => {
         const { GET } = await import('@/app/api/v1/agents/[id]/threads/route')
         expect(await expectContract(mobileApi.listGeneralThreads, await callRoute(GET, mobileApi.listGeneralThreads, { params: { id: SCOUT } }))).toEqual({
-            threads: [{ id: THREAD, title: 'Bakeries in Lyon', status: 'awaiting_question', source: 'dashboard', createdAt: '2026-11-18T09:00:00.000Z', updatedAt: '2026-11-18T09:30:00.000Z', originAgentId: null, originAgentName: null, automationName: null, outcome: null, firstMessage: 'Find bakeries in Lyon' }],
+            threads: [{ id: THREAD, title: 'Bakeries in Lyon', status: 'awaiting_question', source: 'dashboard', createdAt: '2026-11-18T09:00:00.000Z', updatedAt: '2026-11-18T09:30:00.000Z', originAgentId: null, originAgentName: null, automationName: null, outcome: null, firstMessage: 'Find bakeries in Lyon', unseen: false }],
             before: null,
         })
         const older = await callRoute(GET, mobileApi.listGeneralThreads, { params: { id: SCOUT }, query: { before: '2026-11-18T08:00:00.000Z' } })
@@ -184,7 +184,7 @@ describe('a coworker in the mobile app', () => {
         it('reads one trigger, with no cron', async () => {
             const { GET } = await import('@/app/api/v1/agents/[id]/routines/[kind]/[slug]/route')
             const res = await callRoute(GET, mobileApi.getAgentRoutine, { params: { id: SCOUT, kind: 'trigger', slug: 'new-lead' } })
-            expect(await expectContract(mobileApi.getAgentRoutine, res)).toMatchObject({ kind: 'trigger', cron: null, body: 'Qualify the lead in the payload.' })
+            expect(await expectContract(mobileApi.getAgentRoutine, res)).toMatchObject({ kind: 'trigger', cron: null, body: 'Qualify the lead in the payload.', addon: null })
         })
 
         it('answers a routine the engine does not have as missing', async () => {
@@ -201,6 +201,25 @@ describe('a coworker in the mobile app', () => {
             const body = { name: 'Daily leads', cron: '30 8 * * 1-5', body: 'List 5 new bakeries in Lyon.' }
             expect(await expectContract(mobileApi.setAgentRoutineEnabled, await callRoute(PATCH, mobileApi.setAgentRoutineEnabled, { params: { id: SCOUT, kind: 'schedule', slug: 'weekly-leads' }, body }))).toBeUndefined()
             expect(engine.updateSchedule).toHaveBeenCalledWith(expect.anything(), 'scout', 'weekly-leads', body)
+        })
+
+        it('gives a scheduled task a date, or a rhythm every few weeks', async () => {
+            engine.updateSchedule.mockResolvedValue(schedules[0])
+            const { PATCH } = await import('@/app/api/v1/agents/[id]/routines/[kind]/[slug]/route')
+            for (const body of [{ runAt: '2027-01-04T14:00:00.000Z' }, { cron: '0 9 * * 1,3', everyWeeks: 2 }]) {
+                expect(await expectContract(mobileApi.setAgentRoutineEnabled, await callRoute(PATCH, mobileApi.setAgentRoutineEnabled, { params: { id: SCOUT, kind: 'schedule', slug: 'weekly-leads' }, body }))).toBeUndefined()
+                expect(engine.updateSchedule).toHaveBeenLastCalledWith(expect.anything(), 'scout', 'weekly-leads', body)
+            }
+        })
+
+        it('refuses weeks to an engine that would run them every week, and a time to a trigger', async () => {
+            engine.supportsScheduleWeeks.mockResolvedValue(false)
+            const { PATCH } = await import('@/app/api/v1/agents/[id]/routines/[kind]/[slug]/route')
+            const weeks = await callRoute(PATCH, mobileApi.setAgentRoutineEnabled, { params: { id: SCOUT, kind: 'schedule', slug: 'weekly-leads' }, body: { cron: '0 9 * * 1', everyWeeks: 2 } })
+            expect(weeks.status).toBe(409)
+            expect(engine.updateSchedule).not.toHaveBeenCalled()
+            const trigger = await callRoute(PATCH, mobileApi.setAgentRoutineEnabled, { params: { id: SCOUT, kind: 'trigger', slug: 'new-lead' }, body: { runAt: '2027-01-04T14:00:00.000Z' } })
+            expect(trigger.status).toBe(400)
         })
 
         it('deletes a scheduled task', async () => {

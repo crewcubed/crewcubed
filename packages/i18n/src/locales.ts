@@ -22,6 +22,12 @@ export const SUPPORTED_LOCALES = {
     it: 'stable',
     ru: 'stable',
     bg: 'stable',
+    sr: 'stable',
+    mk: 'stable',
+    cs: 'stable',
+    pl: 'stable',
+    id: 'stable',
+    ms: 'stable',
 } as const satisfies Record<string, LocaleStatus>
 
 export type Locale = keyof typeof SUPPORTED_LOCALES
@@ -65,8 +71,8 @@ export function stableLocales(): Locale[] {
     return LOCALES.filter(locale => SUPPORTED_LOCALES[locale] === 'stable')
 }
 
-// Older Android and Java systems still report Hebrew under its withdrawn code.
-const LEGACY_LANGUAGE_CODES: Record<string, Locale> = { iw: 'he' }
+// Older Android and Java systems still report Hebrew and Indonesian under their withdrawn codes.
+const LEGACY_LANGUAGE_CODES: Record<string, Locale> = { iw: 'he', in: 'id' }
 
 const TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo']
 
@@ -116,24 +122,29 @@ export function resolveLocale({ userLocale, cookie, acceptLanguage }: { userLoca
     return parseAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE
 }
 
-// The two Chinese packs are named by their script, so they read apart in a list.
-const CHINESE_NATIVE_NAMES: Partial<Record<Locale, string>> = { zh: '简体中文', 'zh-TW': '繁體中文 (台灣)' }
+// Where the platform's own name is not the one to show: the two Chinese packs are named by their script,
+// so they read apart in a list, and Indonesian and Malay take their full name (the platform says
+// "Indonesia", which reads as the country, and "Melayu"). Chrome
+// has no name of its own for Macedonian.
+const GIVEN_NATIVE_NAMES: Partial<Record<Locale, string>> = { zh: '简体中文', 'zh-TW': '繁體中文 (台灣)', mk: 'Македонски', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu' }
 
 // Each language is shown in its own words ("Français", "Español"), so whoever cannot read the
 // current one still finds theirs.
 export function localeNativeName(locale: Locale): string {
-    const chinese = CHINESE_NATIVE_NAMES[locale]
-    if (chinese) return chinese
+    const given = GIVEN_NATIVE_NAMES[locale]
+    if (given) return given
     const name = new Intl.DisplayNames([locale], { type: 'language' }).of(locale) ?? locale
     return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
 }
 
+// Named with their script, so a model answers in the characters of the pack.
+const SCRIPT_TAGS: Partial<Record<string, string>> = { zh: 'zh-Hans', sr: 'sr-Cyrl' }
+
 // The language as the prompts of a model name it ("French"), whatever the language of the reader.
-// Chinese is named with its script, so a model answers in the characters of the pack.
 export function languageName(locale: string): string {
     if (locale === 'zh-TW') return 'Traditional Chinese (Taiwan)'
     try {
-        return new Intl.DisplayNames(['en'], { type: 'language' }).of(locale === 'zh' ? 'zh-Hans' : locale) ?? locale
+        return new Intl.DisplayNames(['en'], { type: 'language' }).of(SCRIPT_TAGS[locale] ?? locale) ?? locale
     } catch {
         return locale
     }
