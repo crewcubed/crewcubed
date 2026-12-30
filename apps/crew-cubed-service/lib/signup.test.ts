@@ -274,7 +274,7 @@ describe('sign-ups made by the service', () => {
         expect(JSON.parse(JSON.parse(w.kv.get('workspace-pairs:v1')!)[ID])).toEqual({ personal: 40 })
         expect(w.mails).toMatchObject([{ to: ['sam@fade.test'], subject: 'Butler is ready for you' }])
         expect(w.mails[0]!.html).toContain('The Lees is ready. Butler runs it, and he has a few questions for you.')
-        expect(w.mails[0]!.html).toContain('<b>3. Say hi to Butler</b>')
+        expect(w.mails[0]!.html).toContain('3. Say hi to Butler')
         expect(w.mails[0]!.html).not.toMatch(/Chief|app\.crewcubed\.com|rerun/i)
         expect(JSON.stringify(w.workspaces[0]!.schedules)).not.toContain('Chief')
     })

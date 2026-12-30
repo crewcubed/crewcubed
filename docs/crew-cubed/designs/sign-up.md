@@ -38,7 +38,7 @@ own sweep, every 15 minutes: takes up any row an event missed or a failure left
 
 It needs `ORG_KEY_BILLING` and `UPGRADES_ALERT_WORKSPACE` (`upgrades.md`): without them Jason hears nothing.
 
-The code is `lib/signup.ts`, `lib/signup-email.ts` and `signUpDeps` in `lib/router.ts`. The welcome email's wording is Jason's (2026-12-27); one line of it follows what the customer picked, and it names the plan's credits only when
+The code is `lib/signup.ts`, `lib/signup-email.ts` and `signUpDeps` in `lib/router.ts`. How every customer email looks is `lib/email-look.ts`, with its pictures in `public/email`. The welcome email's wording is Jason's (2026-12-27); one line of it follows what the customer picked, and it names the plan's credits only when
 `PLAN_MONTHLY_CREDITS` gives them.
 
 ## The start page
