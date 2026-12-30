@@ -1,6 +1,7 @@
 // [CREW-CUBED] The Depts. picked in an invitation (docs/crew-cubed/invite-depts.md).
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { homeWordsScript } from '../src/main/crew-cubed/home-words-script'
 import { inviteDeptsScript } from '../src/main/crew-cubed/invite-depts-script'
 
 const DEPTS = [{ id: 's', name: 'Sales' }, { id: 'h', name: 'HR' }]
@@ -22,6 +23,7 @@ function page({ scope = 'assigned', view = { admin: true, depts: DEPTS, picks: [
     const draw = new Function(`
         const soon = () => drawInviteDepts()
         const propsUp = (node, test) => { const props = node.__reactFiber$x?.memoizedProps; return props && test(props) ? props : null }
+        ${homeWordsScript()}
         ${inviteDeptsScript()}
         return drawInviteDepts`)() as () => void
     draw()

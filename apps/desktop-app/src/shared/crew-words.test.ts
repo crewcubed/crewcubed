@@ -56,7 +56,7 @@ describe('the template library of each kind of workspace', () => {
         expect(ownLibraryTemplates(all, {}, {}).map(each => [each.title, each.category])).toEqual([['Core Crew', 'core-crew'], ['Core Crew · Barbershops', 'core-crew'], ['Inbox Helper', 'other']])
     })
 
-    it('lists the Home Crews in a Personal workspace and no Core Crew', () => {
-        expect(ownLibraryTemplates(all, {}, {}, true).map(each => [each.title, each.category])).toEqual([['Home Crew', 'core-crew'], ['Home Crew · Travel', 'core-crew'], ['Inbox Helper', 'other']])
+    it('lists only the Home Crews in a Personal workspace', () => {
+        expect(ownLibraryTemplates(all, {}, {}, true).map(each => [each.title, each.category])).toEqual([['Home Crew', 'core-crew'], ['Home Crew · Travel', 'core-crew']])
     })
 })

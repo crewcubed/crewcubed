@@ -6,14 +6,14 @@
 
 type CatalogueTemplate = { id: string; slug: string; title: string; category: string }
 
-// `home`: a Personal workspace, where the Home Crews take the Core Crews' place and no Core Crew is listed; a Work
+// `home`: a Personal workspace, where only the Home Crews are listed, as on the phone; a Work
 // workspace lists no Home Crew (docs/crew-cubed/crew-home-plan.md).
 export function ownLibraryTemplates<T extends CatalogueTemplate>(templates: T[], copies: Record<string, string>, unlistedCategories: Record<string, string>, home = false): T[] {
     const copied = new Set(Object.values(copies))
     const originalCategory = new Map(templates.filter((template) => copied.has(template.slug)).map((template) => [template.slug, template.category]))
     const crewOf = (title: string) => (/^core crew(\s*·|$)/i.test(title) ? 'work' : /^home crew(\s*·|$)/i.test(title) ? 'home' : null)
     return templates
-        .filter((template) => !copied.has(template.slug) && crewOf(template.title) !== (home ? 'work' : 'home'))
+        .filter((template) => !copied.has(template.slug) && (home ? crewOf(template.title) === 'home' : crewOf(template.title) !== 'home'))
         .map((template) => {
             // The Core Crews have a tab of their own: a category the library does not know keeps them off every
             // shelf, "Other" included (Jason, 2026-12-16), and the tab's search still finds them.
