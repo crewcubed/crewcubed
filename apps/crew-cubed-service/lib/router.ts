@@ -7,6 +7,7 @@ import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, CLOSING_OPERATIONS, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
 import { copyLink } from './copy-link.js'
+import { collabKeyIsSet, collabPerson, requireCollabKey, type Kept } from './collab-person.js'
 import { screenPage } from './chief-screens.js'
 import { sharePage } from './share-page.js'
 import { readCustomCubes, saveCustomCube, takeOffCustomCube } from './custom-cubes.js'
@@ -88,6 +89,8 @@ export type ServiceEnv = {
     // The signing secret of the organization's webhook for `workspace.ready` and `workspace.setup_failed`.
     HUB_EVENTS_SECRET?: string
     SERVICE_ORIGIN?: string
+    // Crew Collab's own key, for its one question (lib/collab-person.ts). Unset, the question does not exist.
+    COLLAB_PERSON_KEY?: string
 }
 
 const NOT_SET_UP = 'Crew Cubed is not set up yet.'
@@ -282,6 +285,21 @@ async function answerRequest(env: ServiceEnv, send: typeof fetch, { workspaceId,
     return answer === 'decline' ? declineRequest(store, ctx, person, id) : approveRequest(store, ctx, approvedClient(config), person, id)
 }
 
+// One memory per running service, and one per made-up hub in the tests.
+const keptByHub = new WeakMap<typeof fetch, Kept>()
+
+const unknownEndpoint = () => Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
+
+// It only reads, so `writes` does not pause it.
+async function collabQuestion(req: Request, env: ServiceEnv, send: typeof fetch): Promise<Response> {
+    if (!collabKeyIsSet(env.COLLAB_PERSON_KEY)) return unknownEndpoint()
+    requireCollabKey(req, env.COLLAB_PERSON_KEY)
+    if (env.SERVICE_PAUSED === 'all' || !env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
+    const kept = keptByHub.get(send) ?? new Map()
+    keptByHub.set(send, kept)
+    return jsonResponse(await collabPerson(orgClient({ origin: env.HUB_ORIGIN, orgKey: env.ORG_KEY_APP, fetch: send }), kept, await req.json().catch(() => null)))
+}
+
 // Vercel puts the visitor's address first in x-forwarded-for.
 const addressOf = (req: Request): string => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
 
@@ -306,6 +324,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/upgrades/sweep') return await sweep(req, env, send)
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/guide/sweep') return await guideSweep(req, env, send)
         if ((req.method === 'POST' || req.method === 'GET') && requested === '/v1/chief/links/sweep') return await chiefLinkSweep(req, env, send)
+        if (req.method === 'POST' && requested === '/v1/collab/person') return await collabQuestion(req, env, send)
         const paused = env.SERVICE_PAUSED ?? 'off'
         if (paused === 'all' || (paused === 'writes' && req.method !== 'GET')) throw new ServiceError('servicePaused', 'Crew Cubed is updating this part of the app. Try again in a few minutes.')
         if (!env.HUB_ORIGIN || !env.ORG_KEY_APP) throw new ServiceError('servicePaused', NOT_SET_UP)
@@ -438,7 +457,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         if (copy && req.method === 'POST') return jsonResponse(await copyLink(caller, session, decodeURIComponent(copy)))
         const accounts = path.match(/^\/v1\/crew-members\/([^/]+)\/accounts$/)?.[1]
         if (accounts && req.method === 'POST') return jsonResponse(await lendAccount(org, caller, decodeURIComponent(accounts), body))
-        return Response.json({ error: { code: 'badInput', message: 'Unknown endpoint.' } }, { status: 404 })
+        return unknownEndpoint()
     } catch (err) {
         return errorResponse(err)
     }
