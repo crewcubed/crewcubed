@@ -50,4 +50,15 @@ describe('WhatsNewCarousel', () => {
         expect(screen.getByLabelText('Done')).toBeTruthy()
         expect(screen.queryByText('Skip')).toBeNull()
     })
+
+    // [CREW-CUBED] docs/crew-cubed/whats-new.md
+    it('says our words over our own cubes, never the picture of the hub', async () => {
+        const entry = whatsNewEntry('telegram', { title: 'Talk to your coworkers on Telegram', body: 'Give a whole Box of Rerun a bot.', portraitUrl: 'https://hub.test/theirs.png' })
+        await render(<WhatsNewCarousel entries={[entry]} onDone={jest.fn()} />)
+        expect(screen.getByText('Talk to your Crew Members on Telegram')).toBeTruthy()
+        expect(screen.getByText('Give a whole Dept. of Crew Cubed a bot.')).toBeTruthy()
+        expect(JSON.stringify(screen.toJSON())).not.toContain('theirs.png')
+        await fireEvent(screen.getByTestId('news-scene', { includeHiddenElements: true }), 'layout', { nativeEvent: { layout: { width: 280, height: 336 } } })
+        expect(JSON.stringify(screen.toJSON())).toContain('faye')
+    })
 })
