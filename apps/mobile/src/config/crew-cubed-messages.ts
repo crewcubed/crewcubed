@@ -304,7 +304,7 @@ const WORKSPACE_NAME_TEXTS = {
 
 const OTHER_WORKSPACE_TEXTS = {
     kinds: { personal: 'Personal', work: 'Work' },
-    menu: { turnOn: 'Turn On {kind}', included: 'Included in your plan', making: 'Setting Up {kind}…' },
+    menu: { turnOn: 'Add {kind}', included: 'Free Upgrade', making: 'Setting Up {kind}…' },
     ask: {
         title: 'Turn on your {kind} workspace?',
         personal: 'A second workspace for your home and personal life, kept apart from work. It is included in your plan and gets its own monthly credits. {lead} leads your crew there.',

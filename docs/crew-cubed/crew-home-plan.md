@@ -213,7 +213,7 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
 - **Not when.** The plan has ended, the sign-up is still setting up, or no plan pays for the workspace.
 - **A short email.** The apps tell the person when it is ready, and one short email does too. An email that cannot go out
   never holds the workspace back; Jason is told.
-- **Where.** Phone: a line under the workspaces in the workspace menu ("Turn On Personal", then "Setting Up
+- **Where.** Phone: a line under the workspaces in the workspace menu ("Add Personal", Free Upgrade, then "Setting Up
   Personal…"), a confirmation first, and a notice with "Open It" when it is ready. Desktop: the same row
   under the list of workspaces, tagged Free Upgrade (`other-workspace-row-script.ts`, Jason, 2026-12-30), and a line in
   the File menu that turns gray once the plan has both. Once it is made, the notice and the row open it.
