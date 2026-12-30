@@ -17,12 +17,11 @@ import { useHolidaySeason, useHolidayThemeChoice } from '@/components/festive/ho
 import { hqSeasonOn } from '@rerun/contracts' // [CREW-CUBED] Seasonal themes
 import { askToDeleteAccount, askToLeaveServer, signOutClosingSheet, supportAction } from '@/components/home/account-actions'
 import { useGroupMode, type GroupMode } from '@/components/home/useGroupMode'
-import { workspaceLabel } from '@/components/home/workspace-logos'
 import { useInTab } from '@/components/layout/InTab'
 import { AppText } from '@/components/ui/AppText'
 import { EdgeFade } from '@/components/ui/EdgeFade'
 import { SheetHeader } from '@/components/ui/SheetHeader'
-import { AccountPhoto, BillingRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
+import { AccountLine, AccountPhoto, BillingRow, WorkspaceRow } from '@/components/settings/CrewCubedPreferences' // [CREW-CUBED] Preferences
 import { SERVICE_ORIGIN } from '@/config/crew-cubed-service' // [CREW-CUBED] Upgrades
 import { Card, Rows, Separator, SettingsRow, SwitchRow } from '@/components/ui/GroupedList'
 import { LICENSES_URL, PHONE_ALIAS_SUFFIX } from '@/config/brand'
@@ -124,7 +123,7 @@ export function PreferencesSheet() {
             <SheetHeader title={t('title')} onClose={inTab ? undefined : () => router.back()} />
 
             <Card>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg }}>
+                <AccountLine label={t('workspace')} /* [CREW-CUBED] Preferences */>
                     <AccountPhoto user={user} size={AVATAR_SIZE} /* [CREW-CUBED] Preferences */ />
                     <View style={{ flex: 1 }}>
                         <AppText variant="headline" numberOfLines={1} style={{ fontSize: 17 }}>
@@ -136,9 +135,9 @@ export function PreferencesSheet() {
                             </AppText>
                         ) : null}
                     </View>
-                </View>
+                </AccountLine>
                 <Separator />
-                <SettingsRow icon="building" label={t('workspace')} value={workspaceLabel(me?.workspace)} />
+                <WorkspaceRow label={t('workspace')} /* [CREW-CUBED] Preferences */ />
                 <Separator />
                 {subscription && !SERVICE_ORIGIN /* [CREW-CUBED] Upgrades: Crew Cubed sells its own */ && (
                     <>

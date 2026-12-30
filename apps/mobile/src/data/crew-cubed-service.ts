@@ -51,6 +51,8 @@ function origin(): string {
 
 export const renameWorkspace = (caller: ServiceCaller, name: string): Promise<RenamedWorkspace> => callService(origin(), caller, '/v1/workspace', renamedWorkspaceSchema, { method: 'PATCH', body: { name } })
 
+export const changeWorkspacePicture = (caller: ServiceCaller, image: string): Promise<void> => callService(origin(), caller, '/v1/workspace/picture', null, { method: 'PUT', body: { image } })
+
 export const readTimeZone = (caller: ServiceCaller): Promise<CrewTimeZoneView> => callService(origin(), caller, '/v1/workspace/time-zone', crewTimeZoneViewSchema)
 
 export const changeTimeZone = (caller: ServiceCaller, timeZone: string): Promise<CrewTimeZone> => callService(origin(), caller, '/v1/workspace/time-zone', crewTimeZoneSchema, { method: 'PUT', body: { timeZone } })
