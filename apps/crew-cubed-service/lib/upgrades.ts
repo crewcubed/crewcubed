@@ -9,6 +9,7 @@ import {
     sameUpgradeChoice,
     UPGRADE_MACHINE_SIZES,
     UPGRADE_PRO_APPS,
+    isIncludedApp,
     upgradeChoiceSchema,
     type UpgradeChoice,
     type UpgradeMachineSize,
@@ -131,7 +132,7 @@ export async function offerOf(deps: UpgradeDeps): Promise<UpgradeOffer> {
     )
     return {
         currency: [...priced.values()][0]?.currency ?? 'usd',
-        proApps: UPGRADE_PRO_APPS.map(app => ({ app, unitCents: null })),
+        proApps: UPGRADE_PRO_APPS.filter(app => !isIncludedApp(app)).map(app => ({ app, unitCents: null })),
         machines: UPGRADE_MACHINE_SIZES.map(size => {
             const { vcpus, memoryGib, diskGib } = MACHINE_SPECS[size]
             const unitCents = !isPaidSize(size) ? 0 : deps.billingOrg ? (priced.get(size)?.cents ?? null) : null

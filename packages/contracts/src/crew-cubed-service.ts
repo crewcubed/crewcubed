@@ -244,12 +244,15 @@ export type SignInTarget = z.infer<typeof signInTargetSchema>
 export const lendAccountSchema = z.object({ entryId: z.string().min(1) })
 
 // The paid apps whose accounts the phone lends, by catalogue slug (Rerun's APP_INFO in
-// apps/ui/lib/apps/catalog.ts). Slack Pro is left out: its accounts cannot be lent (`assertLendable`).
+// apps/ui/lib/apps/catalog.ts). Slack is left out: its accounts cannot be lent (`assertLendable`).
 export const CREW_CUBED_LENDABLE_PAID_APPS: Readonly<Record<string, string>> = { 'linkedin-pro': 'linkedin', 'whatsapp-pro': 'whatsapp' }
 // Upgrades (docs/crew-cubed/upgrades.md): a bigger machine and AI credits, paid on Stripe by the workspace;
-// Pro app places (WhatsApp, LinkedIn, Slack) are shown and not sold until the hub can set them. Prices are read from Stripe, never written here.
+// Pro app places (WhatsApp, LinkedIn) are shown and not sold until the hub can set them. Prices are read from Stripe, never written here.
 export const UPGRADE_PRO_APPS = ['whatsapp', 'linkedin', 'slack'] as const
 export type UpgradeProApp = (typeof UPGRADE_PRO_APPS)[number]
+// Slack and Telegram come with every workspace, with no places to buy (Rerun, 2026-12-30). `slack` stays in the choice
+// that shipped apps send and in the offer they read; nothing lists it for sale.
+export const isIncludedApp = (app: UpgradeProApp): app is 'slack' => app === 'slack'
 export const UPGRADE_MACHINE_SIZES = ['small', 'medium', 'large'] as const
 export type UpgradeMachineSize = (typeof UPGRADE_MACHINE_SIZES)[number]
 export const UPGRADE_MAX_PLACES = 100

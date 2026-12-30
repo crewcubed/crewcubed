@@ -2,7 +2,7 @@
 //
 // Settings → Upgrades (docs/crew-cubed/upgrades.md): the machine size a workspace pays Crew Cubed for, and
 // changing it, and packs of AI credits (admins). Pro app places show but are not sold until the hub can set them. The desktop app's Upgrades window shows the same.
-import { NO_UPGRADES, sameUpgradeChoice, UPGRADE_MAX_PLACES, upgradeMonthlyCents, type UpgradeChoice, type UpgradeProApp, type UpgradesView } from '@rerun/contracts'
+import { isIncludedApp, NO_UPGRADES, sameUpgradeChoice, UPGRADE_MAX_PLACES, upgradeMonthlyCents, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, AppState, Pressable, View } from 'react-native'
@@ -221,8 +221,9 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
             </AppText>
             <Section title={t('proApps')}>
                 {view.offer.proApps.map((line, index) => {
-                    const name = t(line.app)
-                    const app: UpgradeProApp = line.app
+                    const { app } = line
+                    if (isIncludedApp(app)) return null
+                    const name = t(app)
                     return (
                         <View key={app}>
                             {index > 0 && <Separator />}
@@ -238,6 +239,17 @@ export function UpgradesScreen({ actions = ACTIONS }: { actions?: UpgradesAction
                         </View>
                     )
                 })}
+                {(['slack', 'telegram'] as const).map(app => (
+                    <View key={app}>
+                        <Separator />
+                        <View testID={`included-${app}`} style={{ justifyContent: 'center', paddingHorizontal: spacing.lg, minHeight: 64 }}>
+                            <AppText variant="body">{t(app)}</AppText>
+                            <AppText variant="footnote" tone="muted">
+                                {t('included')}
+                            </AppText>
+                        </View>
+                    </View>
+                ))}
             </Section>
 
             <Section title={t('credits')}>

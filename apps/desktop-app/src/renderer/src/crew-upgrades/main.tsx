@@ -1,7 +1,7 @@
 // [CREW-CUBED] Upgrades. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // The Upgrades window: the same choices, prices, credit packs and notices as the phone's Settings → Upgrades.
-import { NO_UPGRADES, sameUpgradeChoice, upgradeMonthlyCents, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
+import { isIncludedApp, NO_UPGRADES, sameUpgradeChoice, upgradeMonthlyCents, type UpgradeChoice, type UpgradesView } from '@rerun/contracts'
 import { formatNumber, longDate } from '@rerun/i18n/format'
 import { StrictMode, useCallback, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -172,11 +172,19 @@ function Upgrades() {
             <section>
                 <h2>{t('proApps')}</h2>
                 <div className="upgrades-card">
-                    {view.offer.proApps.map(line => (
+                    {view.offer.proApps.filter(line => !isIncludedApp(line.app)).map(line => (
                         <div key={line.app} className="upgrades-row">
                             <span className="upgrades-row-main">
                                 <span>{t(line.app)}</span>
                                 <span>{t('notForSale')}</span>
+                            </span>
+                        </div>
+                    ))}
+                    {(['slack', 'telegram'] as const).map(app => (
+                        <div key={app} className="upgrades-row">
+                            <span className="upgrades-row-main">
+                                <span>{t(app)}</span>
+                                <span>{t('included')}</span>
                             </span>
                         </div>
                     ))}
