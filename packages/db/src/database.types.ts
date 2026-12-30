@@ -5335,6 +5335,7 @@ export type Database = {
           error_message: string | null
           expires_at: string | null
           id: string
+          object_erased_at: string | null
           object_key: string
           raw_bytes: number | null
           reactivation_approved_at: string | null
@@ -5350,6 +5351,7 @@ export type Database = {
           source_host_id: string | null
           source_host_name: string
           status: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys: string[] | null
           workspace_id: number
         }
         Insert: {
@@ -5361,6 +5363,7 @@ export type Database = {
           error_message?: string | null
           expires_at?: string | null
           id?: string
+          object_erased_at?: string | null
           object_key: string
           raw_bytes?: number | null
           reactivation_approved_at?: string | null
@@ -5376,6 +5379,7 @@ export type Database = {
           source_host_id?: string | null
           source_host_name: string
           status?: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys?: string[] | null
           workspace_id: number
         }
         Update: {
@@ -5387,6 +5391,7 @@ export type Database = {
           error_message?: string | null
           expires_at?: string | null
           id?: string
+          object_erased_at?: string | null
           object_key?: string
           raw_bytes?: number | null
           reactivation_approved_at?: string | null
@@ -5402,6 +5407,7 @@ export type Database = {
           source_host_id?: string | null
           source_host_name?: string
           status?: Database["public"]["Enums"]["workspace_archive_status"]
+          trigger_keys?: string[] | null
           workspace_id?: number
         }
         Relationships: [
@@ -5610,6 +5616,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "workspace_getting_started_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_held_signals: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          sealed: string
+          workspace_id: number
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          sealed: string
+          workspace_id: number
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          sealed?: string
+          workspace_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_held_signals_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -5892,6 +5936,7 @@ export type Database = {
         Row: {
           addons_current_period_end: string | null
           ai_data: Json | null
+          asleep_at: string | null
           attribution: Json | null
           billing_provider: string | null
           boxes_archived_at: string | null
@@ -5957,10 +6002,12 @@ export type Database = {
           trial_more_time_at: string | null
           trial_started_at: string | null
           waitlisted_at: string | null
+          wake_requested_at: string | null
         }
         Insert: {
           addons_current_period_end?: string | null
           ai_data?: Json | null
+          asleep_at?: string | null
           attribution?: Json | null
           billing_provider?: string | null
           boxes_archived_at?: string | null
@@ -6026,10 +6073,12 @@ export type Database = {
           trial_more_time_at?: string | null
           trial_started_at?: string | null
           waitlisted_at?: string | null
+          wake_requested_at?: string | null
         }
         Update: {
           addons_current_period_end?: string | null
           ai_data?: Json | null
+          asleep_at?: string | null
           attribution?: Json | null
           billing_provider?: string | null
           boxes_archived_at?: string | null
@@ -6095,6 +6144,7 @@ export type Database = {
           trial_more_time_at?: string | null
           trial_started_at?: string | null
           waitlisted_at?: string | null
+          wake_requested_at?: string | null
         }
         Relationships: [
           {
@@ -6442,6 +6492,13 @@ export type Database = {
           p_workspace_id: number
         }
         Returns: string
+      }
+      workspaces_last_activity: {
+        Args: { p_workspace_ids: number[] }
+        Returns: {
+          last_activity_at: string
+          workspace_id: number
+        }[]
       }
 
     }
