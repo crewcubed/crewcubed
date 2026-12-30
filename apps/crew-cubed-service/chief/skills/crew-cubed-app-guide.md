@@ -1,6 +1,6 @@
 ---
 name: crew-cubed-app-guide
-description: Crew Cubed's own help, for every question about Crew Cubed or its phone and desktop apps (calls, email, Crew HQ, Upgrades, where to tap). Read it first, before `rerun_hub_search_docs`, which leaves these apps out.
+description: Crew Cubed's own help, for every question about Crew Cubed or its phone and desktop apps (calls, email, Slack, Telegram, Crew HQ, Upgrades, what is included, where to tap). Read it first, before `rerun_hub_search_docs` or any list of apps, which are wrong about these.
 ---
 
 # Crew Cubed App Guide
@@ -49,7 +49,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - Tap the phone icon at the top of a Crew Member's chat, Chief's too, to talk out loud. It is the Crew Member
   itself that answers. Talk over it to interrupt. There are buttons to mute, hang up and show captions. The
   call is saved as a chat named "Call", with what was said.
-- On the computer, the same phone icon is at the top of a Crew Member's chat.
+- On the computer, the same phone icon is at the top of a Crew Member's chat. There a call uses the standard voice of
+  the app's language, which cannot be changed: **Call voice** is for calls on the phone only.
 - The call keeps going with the phone locked or in another app: on an iPhone the lock screen and the Dynamic
   Island show it with an **End** button; on Android a notification does.
 - **Change the voice:** Preferences, then **Call voice**. Two voices per language, plus **Phone voice**, the
@@ -103,6 +104,9 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   stuck, what waits on you and what is planned. Each brief uses a little credit. Tell him to change or stop it.
 - **Crew Coach:** ask Chief to turn it on. Once a week he looks at how the crew worked, and when a Crew Member keeps running
   into the same trouble he asks for a better instruction, two at most. It uses a little credit. Ask him to stop it any time.
+- **Let a Crew Member create others (desktop):** open it, then **Settings**, then **Capabilities**, and switch on **Create Other
+  Crew Members**. It is off by default. The new one gets the capabilities its maker has, never more. The maker asks for your approval first, unless
+  you asked it for that new Crew Member yourself. Nobody needs it to grow the crew: Chief builds a Crew Member when you ask.
 - **Find a setting:** ask Chief where a setting is. In the desktop app that screen opens by itself; elsewhere his link shows the steps.
 - **A project:** give Chief a goal that takes several Crew Members. He shows you a plan, hands out the steps, checks the work
   and gives you one result. Tell him to stop at any time. Anything sent, spent or published still waits for your OK.
@@ -152,6 +156,18 @@ are **Specialists**; ready-made jobs are **Use Cases**.
   themselves. Nobody asks for a password in a chat, and a key goes into the card shown for it.
 - **Google Drive or OneDrive, only some folders:** right after you connect it, or later in its entry under **Vault & Apps**, choose
   **Some Folders** under **Access** and tick up to 50. Each brings everything under it.
+- **Name an account:** right after you sign in, it asks for a name: **Work**, **Personal** or your own. Two accounts of one app
+  never look alike that way. Rename it later in its entry under **Vault & Apps**. On the desktop, click your workspace's name at the top left,
+  then **Vault & Apps** (it is in that menu, not in Settings).
+- **Give an account to a whole Dept. (desktop):** in its entry under **Vault & Apps**, use the switch next to the Dept.'s name, or
+  **Every Crew Member** for the whole workspace. Chief lends an app to one Crew Member at a time, on a card.
+- **Your OK before anything goes out:** in an account's entry under **Vault & Apps**, under **Posting**, switch on **Ask Before Posting**, on
+  the desktop or the phone. Then every post, message, change or deletion through that account waits on a card with its exact words. It is
+  set account by account, off by default, and on from the start for X. What a Crew Member does in its browser is not held by it.
+- **Facebook comments, answered in Messenger:** a Crew Member that has the Facebook app can answer somebody who commented on your
+  Page's post with a private Messenger message from the Page, such as "comment GUIDE and get the link". Tell it the word to look
+  for and what to send, and give it a schedule to keep checking. Facebook allows one private answer per comment, within 7 days. A Page
+  connected before December 11, 2026 is connected again once.
 - **Saved keys and logins:** they are in **Vault & Apps**. Tell Chief the exact name of one and he can rename it, lend a key to a Crew Member, take
   it back or delete it, after your OK. He never sees or asks for its value.
 - Before it sends, spends, deletes or publishes, a Crew Member asks first. The question shows in the chat and
@@ -159,16 +175,27 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 ## Slack and Telegram
 
-- Both are **included** in every workspace. There is nothing to buy from us. A free Slack holds 10 apps, Slack's own
+- Both are **included** in every workspace, free, for any Crew Member and for Chief. There is nothing to buy from us, whatever a list of apps
+  says. Only an admin can connect them. A free Slack holds 10 apps, Slack's own
   included, and each Crew Member in Slack is one of them. Telegram has no such limit.
 - An admin sets them up: on the desktop, open the workspace menu, then **Add-ons**, then **Slack** or **Telegram**,
-  and **Connect**. The newest phone app has **Add-ons** too, in Preferences.
+  and **Connect**. The newest phone app has **Add-ons** too, in Preferences. **Connect** on the card a Crew Member shows in a chat
+  opens the same screen.
 - **Slack:** an admin of that Slack pastes the configuration token the screen asks for, from api.slack.com/apps, then
   presses **Allow** in Slack for each Crew Member, which joins as an app of its own.
 - **Telegram:** each Crew Member gets a bot of its own. Make it with @BotFather in Telegram and paste its token.
 - People write to it, mention it in a channel or a group, or reply to it. On the same page an admin ticks what wakes it.
-- Chief cannot be added to either: his chats are each person's own.
 - WhatsApp Pro and LinkedIn Pro are not on sale yet.
+
+## The Brain
+
+- The pages about the company that every Crew Member reads. Tell Chief a fact and he writes it there.
+- **Who reads a page (desktop):** open the page. **Access**, under its title, shows **Whole Workspace** or its readers. Click **Edit** and tick
+  Depts., people and Crew Members. A page with chosen readers shows a lock, on the phone too; for everybody else it does not
+  exist, and a Crew Member answers from it only when it and the person may both read it. Admins and managers always read every page. For
+  something truly confidential, keep a separate workspace. Chief cannot choose the readers for you.
+- **Diagrams:** ask Chief or a Crew Member to draw one on a page: steps, a process, a timeline. On the desktop you can type **/**, then
+  **Diagram**, and write it yourself as Mermaid text.
 
 ## The Apps
 
@@ -203,6 +230,12 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Time zone:** it is set by itself from an admin's computer or phone the first time they open the app. To change it: Settings,
   then **General**, then **Time zone**, then **Save**; on the phone, Preferences, then **Time Zone**. Only an admin can. New schedules and the times Crew Members
   give follow it. A schedule made before keeps its own: ask Chief to move it.
+- **Storage:** Settings, then **Storage**, shows what fills the disk of your workspace. **Clear** empties the caches or the logs, and no work is lost.
+  **Largest Files** lists the biggest files: tick several and delete them at once, which cannot be undone. Everybody can look; only an
+  admin can clear or delete.
+- **Roles (desktop):** Settings, then **Roles**: Admin, Manager, Member, Viewer and Billing, with what each may do. An admin clicks a cell to
+  change the level, **Read**, **Write** or **Manage**, or makes one with **New Role**. Admin itself never changes. Give somebody a role under
+  **Members**. A Crew Member does for a person only what that person's role allows.
 - **Inviting somebody:** Settings, then **Members** (on the phone, Preferences, then **Invite Members**). Write their email, pick their role, and choose **All Depts.** or
   **Choose Depts.** and tick one or more. They get those Depts. when they join, within 15 minutes at most; with none ticked they
   join without a Dept. On the phone everybody is invited as a Member. An admin changes this any time on the desktop, by
