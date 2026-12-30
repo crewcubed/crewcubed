@@ -1,4 +1,4 @@
-import { CUBE_NAMES, HOME_CUBE_NAMES } from '@rerun/contracts'
+import { CUBE_NAMES } from '@rerun/contracts'
 import { hashedBuddyLook } from '@rerun/ui/iso-grid/buddy-look'
 import { describe, expect, it } from 'vitest'
 import { hqFaceOf, hqFacesFrom, hqInputFrom, hqLimbArt } from '../src/renderer/src/crew-blocks/hq/adapt'

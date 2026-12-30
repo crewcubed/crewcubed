@@ -11,7 +11,7 @@ const { join } = require('node:path') as { join(...parts: string[]): string }
 // closes (crew-cubed-web-connect.tsx, WebConnectHost). A sync with Rerun can move these lines, hence the check.
 describe('the sign-in host inside a native sheet', () => {
     it.each([
-        ['connect.tsx', '<ConnectSheet '],
+        ['connect.tsx', '<ConnectSheet'],
         ['entry.tsx', '</ScrollView>'],
     ])('comes after the content of %s', (file, content) => {
         const source = readFileSync(join(__dirname, '../app/connectors', file), 'utf8')

@@ -171,6 +171,9 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Look and motion (desktop):** in Preferences, **Font** (Default, System or Serif) and **Reduce motion**. In the
   desktop app's own settings, **Reduce motion on battery**, and **Animate in the background**, which keeps the Crew
   moving while you work in another app.
+- **Open Preferences (desktop, Mac):** press ⌘, or choose **Crew Cubed**, then **Settings…** in the menu bar.
+- **Screen control (desktop):** a Crew Member can use one window of your computer once you turn it on in **Preferences**,
+  under **This computer**. It works on Mac, Windows and Linux.
 - **Link to a message (desktop):** right-click it, then **Copy app link**. The link opens the desktop app on that message.
 - **Microphone (desktop):** click your name at the bottom left, then **Preferences**, then **Microphone**, to pick the one your voice
   is recorded from.
