@@ -171,6 +171,10 @@
   "from": "76775b8b",
   "to": "{name} não vê o Prédio {box}, então não receberia isto"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "ecfee8c9",
+  "to": "Excluir as rotas deste Prédio?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "7cb476fa",
   "to": "Mudou os Prédios que {target} pode acessar"

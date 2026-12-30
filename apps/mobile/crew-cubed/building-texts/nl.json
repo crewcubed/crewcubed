@@ -171,6 +171,10 @@
   "from": "40488045",
   "to": "{name} ziet het Gebouw {box} niet en zou dit dus niet krijgen"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "5d8e435f",
+  "to": "Routes van dit Gebouw verwijderen?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "8e2b845b",
   "to": "Heeft gewijzigd tot welke Gebouwen {target} toegang heeft"

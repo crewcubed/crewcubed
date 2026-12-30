@@ -171,6 +171,10 @@
   "from": "6dfae7f2",
   "to": "{name}, {box} Binasına erişemiyor; bu bildirim ulaşmaz"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "df763aef",
+  "to": "Bu Binanın rotaları silinsin mi?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "22c38df2",
   "to": "{target} için erişilebilen Binalar değiştirildi"

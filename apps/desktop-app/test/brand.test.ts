@@ -13,6 +13,20 @@ const ICONS = join(import.meta.dirname, '../resources/crew-cubed/icons/stable')
 // What Rerun's own build-config.ts makes of a build, once crew-cubed-build-env.ts filled in the variables.
 const built = (env: NodeJS.ProcessEnv) => buildSettings(crewCubedBuildEnv(env))
 
+describe('the screen helper', () => {
+    const source = (path: string) => readFileSync(join(import.meta.dirname, '..', path), 'utf8')
+
+    it('has one name where it is built, packaged and started, on every system', () => {
+        expect(source('src/main/remote-computer/screen/helper.ts')).toContain("'crew-cubed-screen-helper.exe' : 'crew-cubed-screen-helper'")
+        const packaged = source('electron-builder.config.ts')
+        expect(packaged).toContain("from: 'native/mac/build/crew-cubed-screen-helper'")
+        expect(packaged).toContain("filter: ['crew-cubed-screen-helper.exe']")
+        expect(packaged).toContain("filter: ['crew-cubed-screen-helper']")
+        expect(packaged).not.toContain('rerun-screen-helper')
+        expect(source('scripts/build-native.mjs')).toContain("join(crate, 'build', 'crew-cubed-screen-helper')")
+    })
+})
+
 describe('Crew Cubed build defaults, through Rerun\'s build variables', () => {
     it('is one of Crew Cubed\'s three apps, by its channel', () => {
         expect(built({}).identity).toEqual(CREW_CUBED_IDENTITIES.stable)

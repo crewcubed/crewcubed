@@ -171,6 +171,10 @@
   "from": "10ae174b",
   "to": "{name}は{box} ビルを見られないため、通知は届きません"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "dd27119c",
+  "to": "このビルのルートを削除しますか？"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "1845b671",
   "to": "{target}がアクセスできるビルを変更しました"

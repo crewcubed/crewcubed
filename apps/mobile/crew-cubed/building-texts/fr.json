@@ -171,6 +171,10 @@
   "from": "cb8c037d",
   "to": "{name} ne voit pas le Bâtiment {box} : la mention ne lui parviendrait pas"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "c82b4b6e",
+  "to": "Supprimer les routes de ce Bâtiment ?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "2dca2cda",
   "to": "A modifié les Bâtiments accessibles à {target}"

@@ -171,6 +171,10 @@
   "from": "709c499c",
   "to": "{name} не видит Здание «{box}», поэтому не получит это"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "734bc8c9",
+  "to": "Удалить маршруты этого Здания?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "9e0c32f0",
   "to": "Изменил(а) Здания, доступные для {target}"

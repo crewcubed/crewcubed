@@ -171,6 +171,10 @@
   "from": "c48dc49b",
   "to": "אין גישה לבניין {box} עבור {name}, ולכן זה לא יגיע"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "2c552ef3",
+  "to": "למחוק את הנתיבים של הבניין הזה?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "f1bc8a00",
   "to": "שינה לאילו בניינים של {target} יש גישה"

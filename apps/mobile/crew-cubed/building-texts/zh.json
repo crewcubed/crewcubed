@@ -171,6 +171,10 @@
   "from": "74c92cd4",
   "to": "{name} 无法查看 {box} 大楼，因此不会收到这条提及"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "61ea6d9b",
+  "to": "删除此大楼的路由？"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "ce97998c",
   "to": "更改了 {target} 可访问的大楼"

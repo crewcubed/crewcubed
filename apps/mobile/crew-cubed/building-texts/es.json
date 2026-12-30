@@ -171,6 +171,10 @@
   "from": "dd9f47ee",
   "to": "{name} no ve el Edificio {box}, así que no le llegaría"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "23ef4a6a",
+  "to": "¿Eliminar las rutas de este Edificio?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "c1851d3f",
   "to": "Cambió los Edificios a los que {target} tiene acceso"

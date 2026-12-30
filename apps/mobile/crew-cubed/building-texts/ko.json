@@ -171,6 +171,10 @@
   "from": "c5a6aa54",
   "to": "{name}님은 {box} 건물을 볼 수 없어서 이 알림을 받지 못해요"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "8af418ca",
+  "to": "이 건물의 라우트를 삭제할까요?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "9204a7cc",
   "to": "접근 가능한 건물 변경 (대상: {target})"

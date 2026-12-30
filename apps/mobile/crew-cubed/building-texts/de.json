@@ -171,6 +171,10 @@
   "from": "6aa84152",
   "to": "{name} sieht das Gebäude {box} nicht und würde das nicht bekommen"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "84e0644b",
+  "to": "Routen dieses Gebäudes löschen?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "2c692c2a",
   "to": "Hat geändert, auf welche Gebäude {target} zugreifen kann"

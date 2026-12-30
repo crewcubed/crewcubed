@@ -171,6 +171,10 @@
   "from": "0781e94c",
   "to": "{name} nu vede Clădirea {box}, așa că nu ar primi mențiunea"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "25152b91",
+  "to": "Ștergeți rutele acestei Clădiri?"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "d08a52e8",
   "to": "A schimbat Clădirile la care are acces {target}"

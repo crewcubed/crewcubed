@@ -171,6 +171,10 @@
   "from": "5827b4eb",
   "to": "لا يمكن لـ {name} رؤية مبنى {box}، لذا لن يصله هذا"
  },
+ "connections.panel.boxRoutes.resetTitle": {
+  "from": "b7874f7f",
+  "to": "حذف مسارات هذا المبنى؟"
+ },
  "dialogs.auditLog.actions.boxAccessChanged": {
   "from": "01f66f7f",
   "to": "غيّر المباني التي يمكن لـ {target} الوصول إليها"
