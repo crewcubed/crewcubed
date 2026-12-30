@@ -1,6 +1,7 @@
+import { personsTimeZone } from '@rerun/contracts'
 import { describe, expect, it } from 'vitest'
 
-import { giveCheckInZone, personsZone } from './check-in-zone.js'
+import { giveCheckInZone } from './check-in-zone.js'
 import type { OrgCall } from './hub.js'
 
 const LA = 'America/Los_Angeles'
@@ -99,7 +100,7 @@ describe("the time zone of Chief's check-in", () => {
 
     it.each([null, '', 'UTC', 'Etc/GMT+8', 'GMT', '+08:00', 'Mars/Olympus', 'x'.repeat(200)])('asks nothing for %s', async sent => {
         const w = world()
-        expect(personsZone(sent)).toBeNull()
+        expect(personsTimeZone(sent)).toBeNull()
         expect(await w.give(sent)).toBe('noZone')
         expect(w.reads).toEqual([])
         expect(w.store.size).toBe(0)
