@@ -115,12 +115,13 @@ ${barHoleScript()}
         for (let node = walker.nextNode(); node; node = walker.nextNode()) renameText(node)
     }
 
+    // The board sits over the page and under its menus (z-50 in the kit).
     // A menu the hub opens beside its trigger stops 6px short of its place, on a transform that cuts off its sub-menu
     // ("Move to Dept."). Settled, it keeps that place without the transform.
     const sideMenu = (x) => '[role="menu"][style*="opacity: 1; transform: translateX(' + x + ');"] { transform: none !important; left: ' + x + ' }'
     const style = document.createElement('style')
     style.textContent = sideMenu('-6px') + sideMenu('6px') + '@keyframes crew-cubed-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }'
-        + '#' + BOARD_ID + ' { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; overflow: hidden }'
+        + '#' + BOARD_ID + ' { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden }'
         + '#' + BOARD_ID + ' img { position: absolute; animation: crew-cubed-bob 3.2s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(20, 20, 60, 0.14)) }'
         + '@media (prefers-reduced-motion: reduce) { #' + BOARD_ID + ' img { animation: none } }'
         + '[data-crew-cubed-boxes] { display: flex; flex-direction: column }'

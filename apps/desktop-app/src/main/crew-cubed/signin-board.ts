@@ -7,8 +7,8 @@ import quinn from '../../../resources/crew-cubed/signin/quinn.webp?inline'
 
 // [CREW-CUBED] Our cube agents around the hosted sign-in form, the same six the phone app's sign-in
 // shows (apps/mobile/src/components/auth/AuthBoard.tsx). The page is Rerun Cloud's and its layout is
-// not ours to rely on, so nothing of it is touched: the cubes sit on a layer of their own above it, in
-// the side margins only, and never take a click.
+// not ours to rely on, so nothing of it is touched: the cubes sit on a layer of their own above it and
+// under its menus, in the side margins only, and never take a click.
 
 export const SIGN_IN_PATHS = /^\/(auth|invite|login|sign-in|signin)(\/|$)/
 

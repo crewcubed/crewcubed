@@ -67,6 +67,17 @@ try {
     check(!overForm, 'no cube covers the email field')
     await page.screenshot({ path: join(outDir, 'sign-in-1440.png') })
 
+    const layer = await page.evaluate(() => Number(getComputedStyle(document.getElementById('crew-cubed-sign-in-board')).zIndex))
+    check(layer > 10 && layer < 50, `the cubes stay over the page and under its menus (${layer})`)
+    const corner = page.locator('button[aria-haspopup="menu"]').first()
+    if (await corner.count()) {
+        await corner.click()
+        await page.waitForSelector('[role="menu"]')
+        await page.waitForTimeout(600)
+        await page.screenshot({ path: join(outDir, 'sign-in-menu.png') })
+        await page.keyboard.press('Escape')
+    }
+
     await window.evaluate((w) => w.setSize(900, 800))
     await page.waitForTimeout(800)
     check(await cubes(page) === 0, 'no cubes in a narrow window')
