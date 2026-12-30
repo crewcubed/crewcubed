@@ -19,10 +19,11 @@ const SNAPSHOT_TIMEOUT_MS = 120_000
 
 const answerSchema = z.union([z.object({ ok: z.literal(true), url: z.string() }), z.object({ ok: z.literal(false), error: z.string() })])
 
+// The hub took one `agentId` until 2026-12-29 and takes `agentIds` since: each ignores the other's field.
 export async function copyLink(caller: Caller, hub: HubSession, crewMemberId: string): Promise<CrewMemberCopyLink> {
     if (!z.string().uuid().safeParse(crewMemberId).success) throw new ServiceError('crewMemberNotFound', 'This Crew Member is not in your workspace.')
     const answer = answerSchema.safeParse(
-        await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'createAgentShare', [{ agentId: crewMemberId, include: NOTHING_EXTRA }], { timeoutMs: SNAPSHOT_TIMEOUT_MS }),
+        await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, 'createAgentShare', [{ agentId: crewMemberId, agentIds: [crewMemberId], include: NOTHING_EXTRA }], { timeoutMs: SNAPSHOT_TIMEOUT_MS }),
     )
     if (!answer.success) throw hubChanged('createAgentShareAction answered without `ok`')
     if (!answer.data.ok) throw new ServiceError('noBoxAccess', answer.data.error)

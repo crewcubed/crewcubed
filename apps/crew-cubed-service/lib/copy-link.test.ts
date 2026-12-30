@@ -39,7 +39,7 @@ describe("a Crew Member's copy link from the phone", () => {
     it("asks the hub for the desktop's link, with the person's session and nothing but the setup", async () => {
         const hub = fakeHub({ ok: true, url: 'https://app.crewcubed.com/?share=abc', warnings: [], reused: true })
         expect(await copyLink(hub)).toEqual({ status: 200, body: { url: 'https://app.crewcubed.com/?share=abc' } })
-        expect(hub.posts).toEqual([{ body: [{ agentId: SCOTT, include: { memories: false, database: false, files: false } }], auth: 'Bearer user-token', action: SHARE_ACTION_ID }])
+        expect(hub.posts).toEqual([{ body: [{ agentId: SCOTT, agentIds: [SCOTT], include: { memories: false, database: false, files: false } }], auth: 'Bearer user-token', action: SHARE_ACTION_ID }])
     })
 
     it("passes on the hub's refusal in its own words", async () => {
