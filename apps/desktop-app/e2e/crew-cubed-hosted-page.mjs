@@ -165,6 +165,21 @@ try {
         return [...list.children].sort((a, b) => Number(getComputedStyle(a).order) - Number(getComputedStyle(b).order) || a.offsetTop - b.offsetTop).map((child) => child.textContent.split(' ')[0]).join(',') + '|' + [...list.children].sort((a, b) => a.offsetTop - b.offsetTop).map((child) => child.querySelector('button')?.textContent ?? 'head').join(',')
     })
     check(order.endsWith('|head,Crew HQ,Website,Sales'), `Crew HQ is drawn first in the by-Box list (${order})`)
+    // A menu beside its trigger, as the hub leaves it once it has settled: its sub-menu can be reached.
+    const sideMenu = await page.evaluate(async () => {
+        const place = document.createElement('div')
+        place.style.cssText = 'position:fixed;left:200px;top:100px;z-index:2147483001'
+        place.innerHTML = '<div role="menu" style="position: relative; overflow: hidden; opacity: 1; transform: translateX(-6px);"><div style="width:120px;height:80px">Move to Dept.</div><div style="position:fixed;left:330px;top:120px"><button type="button" style="width:80px;height:30px">Sales</button></div></div>'
+        const menu = place.firstElementChild
+        document.body.append(place)
+        await new Promise((done) => setTimeout(done, 100))
+        const button = place.querySelector('button')
+        const box = button.getBoundingClientRect()
+        const said = { left: menu.getBoundingClientRect().left, reached: button.contains(document.elementFromPoint(box.x + 40, box.y + 15)) }
+        place.remove()
+        return said
+    })
+    check(sideMenu.reached && sideMenu.left === 194, `a menu beside its trigger does not cut off its sub-menu (${JSON.stringify(sideMenu)})`)
     // The library's menu, with the highlight the page puts before its first tab, in a Work and in a Personal workspace.
     const library = await page.evaluate(async () => {
         document.documentElement.lang = 'en'
