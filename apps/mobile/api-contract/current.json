@@ -15590,6 +15590,9 @@
                                                         "createCoworkers": {
                                                             "type": "boolean"
                                                         },
+                                                        "credits": {
+                                                            "type": "boolean"
+                                                        },
                                                         "inviteMembers": {
                                                             "type": "boolean"
                                                         },
@@ -15623,6 +15626,7 @@
                                                     },
                                                     "required": [
                                                         "billing",
+                                                        "credits",
                                                         "aiProviders",
                                                         "modelPicker",
                                                         "inviteMembers",
@@ -26004,6 +26008,9 @@
                                                         "createCoworkers": {
                                                             "type": "boolean"
                                                         },
+                                                        "credits": {
+                                                            "type": "boolean"
+                                                        },
                                                         "inviteMembers": {
                                                             "type": "boolean"
                                                         },
@@ -26037,6 +26044,7 @@
                                                     },
                                                     "required": [
                                                         "billing",
+                                                        "credits",
                                                         "aiProviders",
                                                         "modelPicker",
                                                         "inviteMembers",
@@ -31327,6 +31335,9 @@
                                                     "createCoworkers": {
                                                         "type": "boolean"
                                                     },
+                                                    "credits": {
+                                                        "type": "boolean"
+                                                    },
                                                     "inviteMembers": {
                                                         "type": "boolean"
                                                     },
@@ -31360,6 +31371,7 @@
                                                 },
                                                 "required": [
                                                     "billing",
+                                                    "credits",
                                                     "aiProviders",
                                                     "modelPicker",
                                                     "inviteMembers",
