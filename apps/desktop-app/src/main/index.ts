@@ -15,6 +15,7 @@ import { installMenu } from './menu'
 import { registerCrewBlocks } from './crew-blocks/register' // [CREW-CUBED] Blocks
 import { registerCrewShell } from './crew-cubed/local-shell/register' // [CREW-CUBED] local shell pages
 import { registerCrewUpgrades } from './crew-cubed/upgrades' // [CREW-CUBED] Upgrades
+import { registerCubeMaker } from './crew-cubed/cube-maker' // [CREW-CUBED] custom cubes
 import { openSharedCopy, registerCrewSharedCopy } from './crew-cubed/shared-copy' // [CREW-CUBED] share links
 import { registerInviteDepts } from './crew-cubed/invite-depts' // [CREW-CUBED] invite depts
 import { registerCrewRequests } from './crew-cubed/chief-requests' // [CREW-CUBED] Chief asks an admin
@@ -158,6 +159,7 @@ function start(): void {
     registerCrewShell() // [CREW-CUBED] local shell pages
     registerCrewUpgrades() // [CREW-CUBED] Upgrades
     registerCrewSharedCopy() // [CREW-CUBED] share links
+    registerCubeMaker() // [CREW-CUBED] custom cubes
     registerInviteDepts() // [CREW-CUBED] invite depts
     registerCrewRequests() // [CREW-CUBED] Chief asks an admin
     registerCrewTimeZone() // [CREW-CUBED]

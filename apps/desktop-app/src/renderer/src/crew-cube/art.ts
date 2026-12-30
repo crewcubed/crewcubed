@@ -3,7 +3,7 @@
 //
 // Crew HQ gets a body and four limbs, the same five pictures as a cube of ours, so nothing in the rig knows the
 // difference. The editor gets the whole cube.
-import { CUBE_PART_BOXES, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, type CubeLayer, type CustomCube } from '@rerun/contracts'
+import { CUBE_PART_BOXES, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, type CubeLayer, type CubePart, type CustomCube } from '@rerun/contracts'
 
 const FILES = import.meta.glob<string>('./parts/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -20,6 +20,8 @@ function picture(name: string): Promise<HTMLImageElement> {
     loaded.catch(() => pictures.delete(name))
     return loaded
 }
+
+export const cubePartUrl = (part: CubePart): string => FILES[`./parts/${part}.webp`] ?? ''
 
 // Every part, so a tap in the editor shows at once.
 export const loadCubeParts = (): Promise<unknown> => Promise.all(Object.keys(FILES).map(path => picture(path.slice('./parts/'.length, -'.webp'.length))))

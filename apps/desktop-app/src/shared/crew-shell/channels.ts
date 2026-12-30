@@ -119,6 +119,8 @@ export const CREW_CUBED_PAGE_IPC = {
     // The Depts. picked for somebody invited (invite-depts-script.ts).
     inviteDepts: 'crew-cubed:page:invite-depts',
     saveInviteDepts: 'crew-cubed:page:save-invite-depts',
+    // A cube of the customer's own, from the picture picker (make-cube-script.ts).
+    makeCube: 'crew-cubed:page:make-cube',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
@@ -135,4 +137,5 @@ export type CrewCubedPageApi = {
     ourShareLink: (rerunToken: string) => Promise<string | null>
     inviteDepts: () => Promise<InviteDepts | null>
     saveInviteDepts: (email: string, deptIds: string[]) => Promise<{ ok: boolean; message: string | null }>
+    makeCube: (agentId: string) => void
 }
