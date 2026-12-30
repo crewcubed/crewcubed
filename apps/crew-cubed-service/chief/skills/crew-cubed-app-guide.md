@@ -184,6 +184,8 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 
 - **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
   name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
+- **Workspace name and picture:** Settings, then **General**; on the phone, Preferences, then **Workspace** (or your own line at the
+  top). Only an admin can. Everyone in the workspace sees them.
 - **Time zone:** it is set by itself from an admin's computer or phone the first time they open the app. To change it: Settings,
   then **General**, then **Time zone**, then **Save**; on the phone, Preferences, then **Time Zone**. Only an admin can. New schedules and the times Crew Members
   give follow it. A schedule made before keeps its own: ask Chief to move it.

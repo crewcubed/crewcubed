@@ -25,6 +25,6 @@ describe('Crew Cubed texts', () => {
     it.each(LOCALES)('stay whole in the %s pack, in a group or directly under their screen', locale => {
         const messages = messagesFor(locale)
         expect(splitTexts(messages as unknown as Texts)).toEqual([])
-        expect(messages.mobileWorkspaceName.menu).toBe('Rename')
+        expect(messages.mobileWorkspaceName.title).toBe('Workspace')
     })
 })

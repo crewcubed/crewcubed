@@ -3,16 +3,20 @@
 // Notifications, Storage and Upgrades right under "AI Providers", in bold. Jason 2026-12-27: Billing under Upgrades.
 import type { Me, Provider } from '@rerun/contracts'
 import { Image } from 'expo-image'
-import { useRef, useState } from 'react'
+import { router } from 'expo-router'
+import { useRef, useState, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useTranslations } from 'use-intl'
 
 import { useAuth } from '@/auth/AuthProvider'
 import { initialsOf } from '@/components/home/account-actions'
+import { WorkspaceLogo } from '@/components/home/WorkspaceLogo'
+import { workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
 import { Icon } from '@/components/ui/Icon'
 import { GROUPED_ROW_HEIGHT, Separator, SettingsRow } from '@/components/ui/GroupedList'
 import { ProviderLogo } from '@/components/ui/ProviderLogo'
+import { SERVICE_ORIGIN } from '@/config/crew-cubed-service'
 import { planBillingUrl } from '@/data/crew-cubed-service'
 import { useAiConnections } from '@/data/useAiConnections'
 import { openBillingPage } from '@/lib/crew-cubed-billing'
@@ -40,6 +44,29 @@ export function AccountPhoto({ user, size }: { user: Me['user'] | undefined; siz
             )}
         </View>
     )
+}
+
+// The workspace's name and picture open from the account's own line and from the workspace's (Jason, 2026-12-30), for an admin.
+const openWorkspace = () => router.push('/settings/workspace')
+const mayEdit = (me: Me | null | undefined) => Boolean(SERVICE_ORIGIN) && me?.workspace.role === 'admin'
+
+export function AccountLine({ label, children }: { label: string; children: ReactNode }) {
+    const theme = useTheme()
+    const { me } = useAuth()
+    const style = { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg } as const
+    if (!mayEdit(me)) return <View style={style}>{children}</View>
+    return (
+        <Pressable testID="row-account" onPress={openWorkspace} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [style, { backgroundColor: pressed ? theme.muted : 'transparent' }]}>
+            {children}
+            <Icon name="chevron-right" size={17} color={theme.mutedForeground} />
+        </Pressable>
+    )
+}
+
+export function WorkspaceRow({ label }: { label: string }) {
+    const { me } = useAuth()
+    const editable = mayEdit(me)
+    return <SettingsRow testID="row-workspace" icon="building" label={label} valueIcon={<WorkspaceLogo workspace={me?.workspace} />} value={workspaceLabel(me?.workspace)} accessory={editable ? 'chevron' : undefined} onPress={editable ? openWorkspace : undefined} />
 }
 
 function StrongLabel({ children }: { children: string }) {

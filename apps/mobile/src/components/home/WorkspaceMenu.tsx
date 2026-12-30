@@ -7,7 +7,6 @@ import { fetchWorkspaces } from '@/api/account'
 import { useAuth } from '@/auth/AuthProvider'
 import { useBrandWordmark } from '@/components/home/BrandWordmark'
 import { OtherWorkspaceItem } from '@/components/home/OtherWorkspaceItem'
-import { RenameWorkspaceItem } from '@/components/home/RenameWorkspaceItem'
 import { WorkspaceLogo } from '@/components/home/WorkspaceLogo'
 import { useWorkspaceLogoFiles, workspaceInitials, workspaceLabel } from '@/components/home/workspace-logos'
 import { AppText } from '@/components/ui/AppText'
@@ -36,7 +35,6 @@ export function WorkspaceSubmenu() {
             <WorkspaceToggles current={me?.workspace} workspaces={workspaces} onSwitch={switchWorkspace} />
             {/* [CREW-CUBED] The plan's other workspace, where there is one to turn on. */}
             <OtherWorkspaceItem onReady={reload} />
-            <RenameWorkspaceItem onRenamed={reload} />
         </SubMenu>
     )
 }
@@ -47,7 +45,7 @@ export function useWorkspaces(): WorkspaceSummary[] {
     return useWorkspaceList().workspaces
 }
 
-function useWorkspaceList(): { workspaces: WorkspaceSummary[]; reload: () => void } {
+export function useWorkspaceList(): { workspaces: WorkspaceSummary[]; reload: () => void } {
     const { me, session } = useAuth()
     const accessToken = session?.access_token
     const userId = session?.user.id
@@ -93,7 +91,6 @@ function WorkspaceMenuView({ current, workspaces, onSwitch, onMade }: WorkspaceS
             <WorkspaceToggles current={current} workspaces={workspaces} onSwitch={onSwitch} />
             {/* [CREW-CUBED] The plan's other workspace, where there is one to turn on. */}
             <OtherWorkspaceItem onReady={onMade} />
-            <RenameWorkspaceItem onRenamed={onMade} />
         </NativeMenu>
     )
 }

@@ -13,6 +13,7 @@ import { readCustomCubes, saveCustomCube, takeOffCustomCube } from './custom-cub
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, renameWorkspace, saveAsTemplate, switchCrewMember } from './handlers.js'
+import { changeWorkspacePicture } from './workspace-picture.js'
 import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
 import { sendWaitingInvites } from './invite-email.js'
 import { forStripeMode, upstashCommands, type KvCommand } from './kv.js'
@@ -416,6 +417,7 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         // [CREW-CUBED] Connecting apps from the phone (docs/crew-cubed/connect-apps.md).
         const signIn = path.match(/^\/v1\/crew-members\/([^/]+)\/sign-in\/([^/]+)$/)
         const session = { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }
+        if (path === '/v1/workspace/picture' && req.method === 'PUT') return jsonResponse(await changeWorkspacePicture(caller, session, body))
         if (path === '/v1/workspace/time-zone' && req.method === 'GET') return jsonResponse(await readTimeZone(org, caller, session))
         if (path === '/v1/workspace/time-zone' && req.method === 'PUT') return jsonResponse(await changeTimeZone(caller, session, body))
         if (signIn && req.method === 'GET') return jsonResponse(await signInTarget(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))

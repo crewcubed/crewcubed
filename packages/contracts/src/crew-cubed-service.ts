@@ -124,6 +124,9 @@ export type CoreCrewCatalog = z.infer<typeof coreCrewCatalogSchema>
 export const renameWorkspaceSchema = z.object({ name: z.string().trim().min(1).max(60) })
 export const renamedWorkspaceSchema = z.object({ id: z.number(), name: z.string() })
 export type RenamedWorkspace = z.infer<typeof renamedWorkspaceSchema>
+// A picture in base64; Vercel takes 4.5 MB for the whole request.
+export const WORKSPACE_PICTURE_MAX = 4_000_000
+export const changeWorkspacePictureSchema = z.object({ image: z.base64().min(1).max(WORKSPACE_PICTURE_MAX) })
 // The time zone the whole crew goes by. `zones` is what an admin may pick from.
 export const crewTimeZoneSchema = z.object({ timeZone: z.string().max(64).refine(zone => validTimeZone(zone) !== undefined, 'Unknown time zone') })
 export type CrewTimeZone = z.infer<typeof crewTimeZoneSchema>
@@ -366,6 +369,7 @@ export const crewCubedServiceApi = {
     otherWorkspace: endpoint({ method: 'GET', path: '/v1/workspaces/other', response: crewCubedOtherWorkspaceSchema, admin: false }),
     startOtherWorkspace: endpoint({ method: 'POST', path: '/v1/workspaces/other', body: crewCubedOtherWorkspaceStartSchema, response: crewCubedOtherWorkspaceSchema, admin: true }),
     renameWorkspace: endpoint({ method: 'PATCH', path: '/v1/workspace', body: renameWorkspaceSchema, response: renamedWorkspaceSchema, admin: true }),
+    changeWorkspacePicture: endpoint({ method: 'PUT', path: '/v1/workspace/picture', body: changeWorkspacePictureSchema, response: 'none', admin: true }),
     readTimeZone: endpoint({ method: 'GET', path: '/v1/workspace/time-zone', response: crewTimeZoneViewSchema, admin: false }),
     changeTimeZone: endpoint({ method: 'PUT', path: '/v1/workspace/time-zone', body: crewTimeZoneSchema, response: crewTimeZoneSchema, admin: true }),
     installTemplate: endpoint({ method: 'POST', path: '/v1/templates/install', body: installCoreTemplateSchema, response: installedCoreTemplateSchema, admin: true }),
