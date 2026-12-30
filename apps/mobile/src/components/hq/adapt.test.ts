@@ -3,7 +3,7 @@ import { CUBE_NAMES, lookWearingCube } from '@rerun/contracts'
 
 import { CUBES, cubeOf } from '@/components/buddy/cubes'
 
-import { hqFaceOf } from './adapt'
+import { hqFaceOf, hqFacesFrom, type HqBoard } from './adapt'
 import bodies from './art/cube-bodies.json'
 import { HQ_BODY_ART } from './art/bodies'
 import { HQ_LIMB_ART } from './art/limbs'
@@ -76,7 +76,13 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         const kept = { id: 'up-3', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/uploads/old.jpg' }
         const image = { id: 'lib-mascot', url: 'https://x.supabase.co/storage/v1/object/public/org/abc/mascot-7.webp' }
         const face = hqFaceOf({ id: 'a1', look: { ...look, image, upload: kept } }, API)
-        expect(face).toEqual({ source: image.url, kind: 'cube', body: bodies.fallback, colour: '#2563eb', limbs: null })
+        expect(face).toEqual({ source: image.url, kind: 'cube', body: bodies.fallback, colour: '#2563eb', limbs: null, asDrawn: true })
+    })
+
+    it('draws Butler as himself before the names of the library pictures are known', () => {
+        const image = { id: 'lib-9', url: 'https://x.supabase.co/storage/v1/object/public/coworker-images/org/library/9930f16b.webp' }
+        const board = { coworkers: [{ id: 'b1', name: 'Butler', look: { ...look, color: '#00b862', image } }], boxes: [], chiefOfStaff: null, workspaceName: null, healthy: true } as unknown as HqBoard
+        expect(hqFacesFrom(board, API).get('b1')).toMatchObject({ source: HQ_BODY_ART.butler, limbs: HQ_LIMB_ART.butler })
     })
 
     it('draws a Crew Member with no picture as its hashed cube', () => {

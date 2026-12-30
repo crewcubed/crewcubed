@@ -59,14 +59,17 @@ const HUB_PAGE = `<!doctype html><title>hub</title><body style="margin:0;display
 
 // `hub.current` and `hub.overview` are read on every request, so a caller swaps them between reads.
 export async function startFakeHub(initial = LOADS.A) {
-    const hub = { current: initial, overview: [], pictures: new Map(), base: '', close: () => server.close() }
+    const hub = { current: initial, overview: [], pictures: new Map(), pictureDelayMs: 0, picturesAsked: 0, base: '', close: () => server.close() }
     const server = createServer((request, response) => {
         const url = request.url ?? ''
         const json = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body))
         const cube = /^\/coworker-images\/cube-([a-z0-9-]+)\.png$/.exec(url)?.[1]
         if (cube && CUBE_NAMES.some((name) => name.toLowerCase() === cube)) return void response.writeHead(200, { 'content-type': 'image/png' }).end(readFileSync(join(DESKTOP_DIR, 'resources/crew-cubed/cubes', `${cube}.png`)))
         const sent = hub.pictures.get(url)
-        if (sent) return void response.writeHead(200, { 'content-type': 'image/png' }).end(sent)
+        if (sent) {
+            hub.picturesAsked++
+            return void setTimeout(() => response.writeHead(200, { 'content-type': 'image/png' }).end(sent), hub.pictureDelayMs)
+        }
         if (url.startsWith('/coworker-images/')) return void response.writeHead(200, { 'content-type': 'image/png', 'content-length': picture.length }).end(picture)
         if (url === '/api/desktop/config') return json({ app: 'rerun', apiVersion: 1, minShellVersion: '0.0.0' })
         if (url === '/api/v1/workspaces') return json([{ id: 7, name: 'Acme', slug: 'acme' }])

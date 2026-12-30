@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 const CODE = '1.happy.-.-.-.2b8cf0'
 const ADAPT: string = '../src/renderer/src/crew-blocks/hq/adapt'
 const { hqFacesFrom } = (await import(ADAPT)) as { hqFacesFrom: (snapshot: object, libraryCubes: Map<string, number>, customCubes: Map<string, object>) => Map<string, object> }
-const wearing = (customCube: string) => ({ chief: { agentId: 'c1', status: 'idle' }, agents: [{ id: 'c1', look: null, pictureUrl: 'data:x', pictureTile: 'data:x', pictureKind: 'cutout', cube: null, customCube }] })
+const wearing = (customCube: string) => ({ chief: { agentId: 'c1', status: 'idle' }, agents: [{ id: 'c1', name: 'Ann', look: null, pictureUrl: 'data:x', pictureTile: 'data:x', pictureKind: 'cutout', cube: null, customCube }] })
 const art = { body: 'body', armL: 'al', armR: 'ar', legL: 'll', legR: 'lr' }
 
 describe('a custom cube in Crew HQ', () => {

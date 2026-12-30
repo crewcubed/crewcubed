@@ -110,6 +110,7 @@ function Body({ face }: { face: HqFace | null }) {
         )
     if (face.whole) return <Image pointerEvents="none" source={face.source} contentFit="contain" style={styles.whole} accessibilityIgnoresInvertColors />
     const { l, r, t } = face.body
+    if (face.asDrawn) return <Image pointerEvents="none" source={{ uri: face.source as string }} contentFit="contain" cachePolicy="memory-disk" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
     const clip = { top: (t / 100) * S, right: ((r + 1) / 100) * S, bottom: 0.23 * S, left: ((l + 1) / 100) * S }
     return (
         <View pointerEvents="none" style={[styles.clip, clip]}>
@@ -144,12 +145,13 @@ export function Figure({ rig, face, colour, armInset, greyed, cap, id }: { rig: 
     const art = face?.limbs
     const sides = face && (art || face.custom) ? face.body : undefined
     const handInset = armInset.r - 14 - (sides ? CUBE_HAND_REACH : 0)
-    const leftArm = <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} limb="armL" art={art?.armL} sides={sides} custom={face?.custom} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
-    const rightArm = <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} limb="armR" art={art?.armR} sides={sides} custom={face?.custom} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
+    const jointed = !face?.asDrawn
+    const leftArm = jointed && <Limb angle={limbs.leftArm} swing={limbs.swingLeftArm} colour={colour} limb="armL" art={art?.armL} sides={sides} custom={face?.custom} style={[styles.arm, { left: ((armInset.l - 4) / 100) * S }]} />
+    const rightArm = jointed && <Limb angle={limbs.rightArm} swing={limbs.swingRightArm} colour={colour} limb="armR" art={art?.armR} sides={sides} custom={face?.custom} style={[styles.arm, { right: ((armInset.r - 4) / 100) * S }]} />
     return (
         <>
-            <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} limb="legL" art={art?.legL} sides={sides} style={[styles.leg, { left: 0.26 * S }, faded]} />
-            <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} limb="legR" art={art?.legR} sides={sides} style={[styles.leg, { right: 0.26 * S }, faded]} />
+            {jointed && <Limb angle={limbs.leftLeg} swing={limbs.swingLeftLeg} colour={colour} limb="legL" art={art?.legL} sides={sides} style={[styles.leg, { left: 0.26 * S }, faded]} />}
+            {jointed && <Limb angle={limbs.rightLeg} swing={limbs.swingRightLeg} colour={colour} limb="legR" art={art?.legR} sides={sides} style={[styles.leg, { right: 0.26 * S }, faded]} />}
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.torso, faded, torso]}>
                 {sides ? rightArm : leftArm}
                 <Body face={face} />
