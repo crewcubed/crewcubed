@@ -19,6 +19,7 @@ import { registerCrewUpgrades } from './crew-cubed/upgrades' // [CREW-CUBED] Upg
 import { registerCubeMaker } from './crew-cubed/cube-maker' // [CREW-CUBED] custom cubes
 import { openSharedCopy, registerCrewSharedCopy } from './crew-cubed/shared-copy' // [CREW-CUBED] share links
 import { registerInviteDepts } from './crew-cubed/invite-depts' // [CREW-CUBED] invite depts
+import { registerOtherWorkspace } from './crew-cubed/other-workspace' // [CREW-CUBED] The plan's other workspace
 import { registerCrewRequests } from './crew-cubed/chief-requests' // [CREW-CUBED] Chief asks an admin
 import { onMessagesChange } from './messages'
 import { partitionFor, serverOrigin } from './server'
@@ -178,6 +179,7 @@ function start(): void {
     registerCrewSharedCopy() // [CREW-CUBED] share links
     registerCubeMaker() // [CREW-CUBED] custom cubes
     registerInviteDepts() // [CREW-CUBED] invite depts
+    registerOtherWorkspace() // [CREW-CUBED] The plan's other workspace
     registerCrewRequests() // [CREW-CUBED] Chief asks an admin
     // Before the menu and the tray: both print the shortcuts.
     const settings = desktopSettings()

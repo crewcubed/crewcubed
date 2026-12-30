@@ -9,6 +9,7 @@ import { upgradesNavScript } from './upgrades-nav-script'
 import { shareLinkScript } from './share-link-script'
 import { updateCheckScript } from './update-check-script'
 import { makeCubeScript } from './make-cube-script'
+import { otherWorkspaceRowScript } from './other-workspace-row-script'
 import { lookPictureScript } from './look-picture-script'
 import { rewindScript } from './rewind-script'
 import { inviteDeptsScript } from './invite-depts-script'
@@ -205,6 +206,7 @@ ${faceMenuScript()}
 ${updateCheckScript()}
 ${lookPictureScript()}
 ${makeCubeScript()}
+${otherWorkspaceRowScript()}
 ${whatsNewScript()}
 ${rewindScript()}
 ${inviteDeptsScript()}
@@ -226,6 +228,7 @@ ${openAskedScreenScript()}
         watchUpdateChecks()
         watchLookPictures()
         drawMakeCube()
+        drawOtherWorkspace()
         drawWhatsNew()
         drawRewind()
         drawInviteDepts()
