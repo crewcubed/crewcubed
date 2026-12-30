@@ -25,6 +25,12 @@ export async function sessionOf(req: Request, hubOrigin: string, send: typeof fe
     return { workspaceId, userId: me.data.user.id, admin: me.data.workspace.role === 'admin', workspace: me.data.workspace.name ?? '', email: me.data.user.email }
 }
 
+// Whatever the person was invited to at our address becomes theirs, as when they sign in. Safe to repeat.
+export async function joinInvited(req: Request, hubOrigin: string, workspaceId: number, send: typeof fetch = fetch): Promise<boolean> {
+    const res = await send(new URL('/api/v1/bootstrap', hubOrigin), { method: 'POST', headers: { authorization: `Bearer ${bearerOf(req)}`, [CREW_CUBED_SERVICE_HEADERS.workspace]: String(workspaceId) }, signal: AbortSignal.timeout(10_000) })
+    return res.ok
+}
+
 export async function callerOf(req: Request, hubOrigin: string, org: OrgCall, send: typeof fetch = fetch): Promise<Caller> {
     const { workspaceId, userId, admin } = await sessionOf(req, hubOrigin, send)
     await activeWorkspace(org, workspaceId)

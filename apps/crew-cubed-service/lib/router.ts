@@ -2,7 +2,7 @@
 import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
 
 import { giveCheckInZone } from './check-in-zone.js'
-import { activeWorkspace, bearerOf, callerOf, requireAdmin, sessionOf, type Caller } from './identity.js'
+import { activeWorkspace, bearerOf, callerOf, joinInvited, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, CLOSING_OPERATIONS, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
 import { getPins, storePins, upstashStore } from './pins.js'
@@ -27,7 +27,7 @@ import { approvalBudget } from './chief-limits.js'
 import { upstash } from './redis.js'
 import { kindOf, type WorkspaceKind } from './workspace-kind.js'
 import { advanceSignUp, noteSignUp, sweepSignUps, workspaceSetUp, type SignUpDeps } from './signup.js'
-import { advanceOtherWorkspace, otherWorkspace, otherWorkspaceSetUp, startOtherWorkspace, sweepOtherWorkspaces } from './other-workspace.js'
+import { advanceOtherWorkspace, joinReady, otherWorkspace, otherWorkspaceSetUp, startOtherWorkspace, sweepOtherWorkspaces } from './other-workspace.js'
 import { resendMail } from './signup-email.js'
 import { refreshEmailPage } from './crew-email.js'
 import { billingPortal, changeUpgrades, handleStripeEvent, loadRecord, sweepUpgrades, upgradesView, type UpgradeDeps, type UpgradePrices } from './upgrades.js'
@@ -340,7 +340,11 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
                     return null
                 }
             })()
-            if (req.method === 'GET') return jsonResponse(session.admin ? await otherWorkspace(deps, who) : { state: 'unavailable' })
+            if (req.method === 'GET') {
+                const shown = session.admin ? await otherWorkspace(deps, who) : { state: 'unavailable' as const }
+                if (deps) await joinReady(deps, session.userId, shown, () => joinInvited(req, env.HUB_ORIGIN as string, session.workspaceId, send))
+                return jsonResponse(shown)
+            }
             requireAdmin(session)
             const { answer, checkoutId } = await startOtherWorkspace(deps, who, body)
             if (deps && checkoutId) later(advanceOtherWorkspace(deps, checkoutId).catch(err => console.error('[crew-cubed-service] other workspace: not started', err instanceof Error ? err.message : 'unknown')))
