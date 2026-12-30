@@ -246,7 +246,9 @@ Code: `apps/crew-cubed-service/lib/plan-credits.ts`.
   It loads the pay page with `?go=1`, which the service answers with a 303 straight to Stripe's checkout, so
   the desktop shows no extra step. Stripe's pages (`*.stripe.com`, 3-D Secure included) stay in it; when
   Stripe sends the person back to the return address, the window closes itself and Upgrades reads again.
-  Links Stripe opens in a new window (terms, privacy) go to the browser. Files (`apps/desktop-app`):
+  Links Stripe opens in a new window (terms, privacy) go to the browser.
+  Every window that opens over the app is `fullscreenable: false`: over a full-screen app, macOS would give
+  it the whole screen and leave the app without its window buttons once it closed (Jason, 2026-12-30). Files (`apps/desktop-app`):
   `src/main/crew-cubed/upgrades.ts`, `upgrades-model.ts` and `upgrades-nav-script.ts`,
   `src/preload/crew-upgrades.ts`, `src/shared/crew-upgrades/`, `src/renderer/crew-upgrades.html` and
   `src/renderer/src/crew-upgrades/`; tests in `test/crew-cubed-upgrades.test.ts`. Its words are the
