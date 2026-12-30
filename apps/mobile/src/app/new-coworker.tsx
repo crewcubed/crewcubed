@@ -1,4 +1,4 @@
-import { bestEffort, HASHED_CUBES, localPartFromName, lookWearingCube, settledLocalPart, type Box, type CheckCoworkerAddress } from '@rerun/contracts'
+import { bestEffort, HASHED_CUBES, localPartFromName, lookWearingCube, randomCustomCube, settledLocalPart, type Box, type CheckCoworkerAddress, type CustomCube } from '@rerun/contracts'
 import { router, useLocalSearchParams } from 'expo-router'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Keyboard, type KeyboardEvent, Platform, ScrollView, type ScrollViewInstance, View } from 'react-native'
@@ -13,6 +13,7 @@ import { CoworkerAddressField, useAddressAvailability } from '@/components/cowor
 import { BoxPills } from '@/components/coworker/BoxPills'
 import { triedCube } from '@/components/buddy/cubes' // [CREW-CUBED] cube agents
 import { hashedLook } from '@/components/coworker/CoworkerLookEditor'
+import { CubeMaker } from '@/components/coworker/CubeMaker' // [CREW-CUBED] custom cubes
 import { CubePicker } from '@/components/coworker/CubePicker' // [CREW-CUBED] cube agents
 import { SheetChrome } from '@/components/layout/SheetChrome'
 import { AppText } from '@/components/ui/AppText'
@@ -20,6 +21,7 @@ import { PillButton } from '@/components/ui/PillButton'
 import { SheetHeader } from '@/components/ui/SheetHeader'
 import { TextField } from '@/components/ui/TextField'
 import { webHost } from '@/config/environment'
+import { saveCustomCube } from '@/data/custom-cubes' // [CREW-CUBED] custom cubes
 import { loadHub } from '@/data/hub-store'
 import { boardKey } from '@/data/useBoard'
 import * as Haptics from '@/lib/haptics'
@@ -64,12 +66,16 @@ export default function NewCoworker() {
     const tAccess = useTranslations('mobileCoworker.access')
     const tCommon = useTranslations('mobileCommon')
     const tLook = useTranslations('mobileCoworker.look') // [CREW-CUBED] cube agents
+    const tMaker = useTranslations('mobileCubeMaker.maker') // [CREW-CUBED] custom cubes
     const [boxes, setBoxes] = useState<Box[] | null>(null)
     const [boxId, setBoxId] = useState<string | null>(preselected ?? null)
     const [name, setName] = useState('')
     // The coworker does not exist yet: its look is read from an id drawn now, and sent as it is shown.
     const [previewId] = useState(() => `new-${Math.random().toString(36).slice(2)}`)
     const [cube, setCube] = useState(() => Math.floor(Math.random() * HASHED_CUBES)) // [CREW-CUBED] never starts on Chief's cube
+    // [CREW-CUBED] A cube of the customer's own, put on once the coworker exists; `making` while it is being made.
+    const [own, setOwn] = useState<CustomCube | null>(null)
+    const [making, setMaking] = useState<CustomCube | null>(null)
     const [creating, setCreating] = useState(false)
     const [failed, setFailed] = useState(false)
     // Undefined while it is read, Create waiting for it. Null when the install sends no mail, or when it
@@ -119,6 +125,11 @@ export default function NewCoworker() {
         setCreating(true)
         try {
             const created = await createCoworker(caller, { name: trimmed, look: worn, spaceId: boxId, intro: true, ...(domain ? { emailLocalPart: localPart } : {}) })
+            if (own)
+                await saveCustomCube(caller, created.agentId, own).catch(err => {
+                        console.warn('[mobile.newCoworker] the custom cube was not saved', err)
+                        Alert.alert(tMaker('saveFailed'), tMaker('savedLater'))
+                    })
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
             // The looks of the app are read from the board: read again, the chat shows the one picked.
             bestEffort(loadHub(boardKey(caller.workspaceId), () => fetchBoard(caller), undefined, { again: true }), 'mobile.newCoworker.reloadBoard')
@@ -128,6 +139,25 @@ export default function NewCoworker() {
             Alert.alert(t('failed'), err instanceof Error ? err.message : tCommon('errors.tryAgainShortly'))
         }
     }
+
+    if (making)
+        return (
+            <>
+                <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+                    <SheetHeader title={tMaker('title')} onBack={() => setMaking(null)} />
+                    <CubeMaker
+                        cube={making}
+                        onChange={setMaking}
+                        onSave={() => {
+                            setOwn(making)
+                            setMaking(null)
+                        }}
+                        saveLabel={tMaker('use')}
+                    />
+                </ScrollView>
+                <SheetChrome />
+            </>
+        )
 
     // A form sheet lays out its scroll view itself: wrapped in a view, it is laid out at no height.
     return (
@@ -146,11 +176,19 @@ export default function NewCoworker() {
                     <>
                         {/* [CREW-CUBED] cube agents: the one it wears, then the ones to pick from */}
                         <View pointerEvents={creating ? 'none' : 'auto'} style={{ alignItems: 'center', gap: spacing.md, opacity: creating ? 0.5 : 1 }}>
-                            <AgentBuddy agentId={previewId} look={triedCube(cube)} size={typing ? 56 : 96} mood={trimmed ? 'idle' : 'asleep'} />
+                            <AgentBuddy agentId={previewId} look={own ? { customCube: own } : triedCube(cube)} size={typing ? 56 : 96} mood={trimmed ? 'idle' : 'asleep'} />
                             <AppText variant="callout" tone="muted" style={{ textAlign: 'center' }}>
                                 {tLook('pickCube')}
                             </AppText>
-                            <CubePicker picked={cube} onPick={setCube} disabled={creating} />
+                            <CubePicker
+                                picked={own ? null : cube}
+                                onPick={index => {
+                                    setOwn(null)
+                                    setCube(index)
+                                }}
+                                onMake={() => setMaking(own ?? randomCustomCube())}
+                                disabled={creating}
+                            />
                         </View>
                         <TextField id="coworker-name" label={t('nameLabel')} value={name} onChangeText={setName} placeholder={t('namePlaceholder')} maxLength={NAME_MAX} disabled={creating} onSubmit={() => void create()} />
                         {showsAddress && domain && <CoworkerAddressField value={typedLocalPart ?? localPart} onChange={setTypedLocalPart} domain={domain} availability={availability} disabled={creating} onSubmit={() => void create()} />}
