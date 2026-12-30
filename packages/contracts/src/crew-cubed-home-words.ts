@@ -12,6 +12,7 @@ const HOME_WORDS: readonly [RegExp, string][] = [
     [/\bCrew HQ\b/g, LEAD_DEPTS.butler],
     [/\bCore Crews\b/g, 'Home Crews'],
     [/\bCore Crew\b/g, 'Home Crew'],
+    [/\bnobody on your team\b/g, 'nobody in your home'],
 ]
 
 // A Dept. is a Wing in a home (Jason, 2026-12-27: grand, as in a mansion). "Dept." carries its own full stop, which also

@@ -33,6 +33,12 @@ describe('Crew HQ list on the phone', () => {
         expect(list.depts.get('box-3')).toEqual({ label: "Chief's Office", hubName: 'Crew HQ' })
     })
 
+    it("calls the rest of Butler's Wing by its own name", () => {
+        const { boxes, coworkers } = board(true)
+        const list = hqPhoneListFrom({ ...hqInputFrom({ workspaceName: 'The Lees', boxes, coworkers, chiefOfStaff: { running: false }, healthy: true }), setId: 'mansion' }, words)
+        expect(list.sections.slice(0, 2).map(section => section.label)).toEqual(["Chief's Office", 'Crew HQ'])
+    })
+
     it("renames Chief's Dept. in Home's sections only", () => {
         const { boxes, coworkers } = board(true)
         const named = withChiefsOffice(boxes, coworkers, true, "Chief's Office")

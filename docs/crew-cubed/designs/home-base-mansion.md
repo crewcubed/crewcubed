@@ -17,7 +17,7 @@ Base is a second set, `mansion`, shown where Butler leads (`hqSetIdFor`). Phone 
 | Floor | What is drawn |
 |---|---|
 | Family's floor | A landing of closed double doors. The family is never drawn; the crew goes in and out at the doors |
-| Butler's floor | Butler's small office with a writing desk, the rest of his Wing, the tea room |
+| Butler's floor | Butler's small office with a writing desk, the rest of his Wing under its own name (Home Base), the tea room |
 | Wing floors | Up to four Wings and a tea room to a floor, each named Wing with its own wall and furniture: Kitchen, Money, Calendar, Shopping, Entertainment, Wellness, Travel, Upkeep, Pets, Study, Career, Safety, Paperwork, Family, Occasions |
 | Basement | The crew's living room (television, sofa, popcorn cart) and their quarters, with a bed each. No door out |
 

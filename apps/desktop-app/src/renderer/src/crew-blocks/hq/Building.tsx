@@ -123,7 +123,7 @@ export function Building({ snapshot, list, strings, chiefPicture, hidden, behind
         const art = room.kind === 'dept' ? (wing ? WING_WALLS[wing] : DEPT_WALLS[walls.get(room) ?? 0]) : ((wings && MANSION_ROOM_ART[room.kind]) ?? ROOM_ART[room.kind])
         const named = (text: string) => ({ sign: { text, deptId: room.deptId }, groupLabel: counted(strings, text, statuses), memberIds, lit, art })
         if (room.kind === 'dept') return named(list.depts.get(room.deptId ?? '')?.label ?? strings.unnamedBox)
-        if (room.kind === 'executive') return named(wings ? (list.depts.get(room.deptId ?? '')?.label ?? strings.executiveSuite) : strings.executiveSuite)
+        if (room.kind === 'executive') return named(wings ? (list.depts.get(room.deptId ?? '')?.hubName ?? strings.executiveSuite) : strings.executiveSuite)
         if (room.kind === 'chiefs-desk') return named(strings.chiefsOffice)
         return { sign: null, groupLabel: null, memberIds: [], art, lit: room.kind !== 'lobby' && room.kind !== 'breakroom' && !!plane.chief && statusOf.get(plane.chief.id) === 'working' }
     }
