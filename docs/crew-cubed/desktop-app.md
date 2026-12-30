@@ -199,6 +199,8 @@ The server picker page still opens if the configured server is not a Crew Cubed 
 - **Specialists** (`core-crews-nav-script.ts`): in the library, the hub's list of templates (Rerun:
   "Coworkers", after our rename "Crew Members") reads "Specialists" on its tab, its heading and its count,
   as on the phone. English only; other languages keep their own word.
+- **Move to Dept.** (`hosted-page-script.ts`, 2026-12-29): a menu the hub opens beside its trigger settles on a leftover
+  `translateX(-6px)`, which cut off its sub-menu, so no Dept. could be picked. A style rule keeps the menu in place without it.
 - **What's new** (`whats-new-script.ts`): in the hub's What's new dialog (the one that links to a
   `/changelog` page) every "Rerun" reads "Crew Cubed" and the "See all updates" link is hidden.
 
