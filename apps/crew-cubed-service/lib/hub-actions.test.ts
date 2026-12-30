@@ -51,6 +51,15 @@ describe("Rerun's side still matches what the service calls", () => {
         expect(pictures.match(/assertPermissionOnAgent\(agentId, 'coworkers\.edit'\)/g)).toHaveLength(2)
     })
 
+    it('saves the name and time zone of a workspace as Settings, General does', () => {
+        const source = rerunFile(HUB_ACTIONS.updateWorkspace.source)
+        expect(source.startsWith("'use server'")).toBe(true)
+        expect(source).toMatch(/export async function updateWorkspaceAction\(formData: FormData\): Promise<ActionResult>/)
+        expect(source).toContain("requirePermission('workspace.settings', 'adminOnlySettings')")
+        expect(source.match(/formData\.get\('(\w+)'\)/g)).toEqual(expect.arrayContaining(["formData.get('name')", "formData.get('timezone')"]))
+        expect(source).toMatch(/if \(timezone\) await applyAgentTimezone/)
+    })
+
     it("reads the person's bearer token and workspace header in a server action, as for an API route", () => {
         const server = rerunFile('apps/ui/supabase/server.ts')
         expect(server).toMatch(/export async function getRequestAccessToken[\s\S]*?get\('authorization'\)/)

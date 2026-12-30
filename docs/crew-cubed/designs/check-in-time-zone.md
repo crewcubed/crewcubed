@@ -10,34 +10,32 @@ does not move it: a schedule keeps the zone it was made with, and only an admin 
 
 ## What happens now
 
+Nobody is asked (Jason, 2026-12-30: "If we pull it from the device we don't need a pop-up at all, just the settings so they
+can change it on desktop or mobile"). A question in the desktop app, shipped in 0.19.10, is gone.
+
 1. Both apps send the device's time zone in `x-time-zone` (`CREW_CUBED_SERVICE_HEADERS.timeZone`) when they read the pins,
-   which they do as they open.
-2. For an admin, `lib/check-in-zone.ts` runs after the answer: when Chief's "Daily check-in" repeats and has no time zone, it
-   gets the workspace's own when an admin set it in Settings, else the device's, through `upsert_schedule` with `timezone` alone. New and existing workspaces are fixed the same way.
-   Somebody of our own team is an admin of a customer's workspace while inside it, but is not in its list of members: theirs is
-   never used.
-3. One that has a zone, `UTC` included, is never changed. No other schedule is touched.
-4. A device on UTC, or a zone that is not one, asks for nothing.
-5. `chiefzone:v1:<workspace>` in our store holds one look an hour, and thirty days once it has a zone.
+   which they do as they open. Apps installed before this change send it too.
+2. For an admin, `lib/crew-zone.ts` runs after the answer. It reads the zone the hub wrote on the lead, Chief or Butler. With
+   none, the device's becomes the workspace's, saved as the form of Settings, General does (`updateWorkspaceAction`, with the
+   person's own session), so the whole crew takes it, Crew Members hired later included. Somebody of our own team is an admin
+   of a customer's workspace while inside it, but is not in its list of members: theirs is never used.
+3. Then Chief's "Daily check-in": when it repeats and has no zone, it takes the workspace's through `upsert_schedule` with
+   `timezone` alone.
+4. A zone that is set, `UTC` included, is never changed by a device. It belongs to the workspace, not to a person: it does not
+   follow somebody who travels, nor flip between two admins. No other schedule is touched.
+5. A device on UTC, or a zone that is not one, sets nothing.
+6. `crewzone:v1:<workspace>` in our store holds one look an hour, and thirty days once both have a zone.
 
-When 9 AM has passed that day in the new zone, the workspace makes up for it with one run at once.
+When 9 AM has passed that day in the new zone, the workspace makes up for the check-in with one run at once.
 
-## The whole crew
+## Changing it
 
-Without a zone of its own a workspace puts every Crew Member on UTC: a 9:00 AM reminder set by one of them comes at 1:00 AM
-in Los Angeles. The hub takes a workspace's zone from one place, the form of Settings, General, which gives it to the whole
-crew, Crew Members hired later included. So the desktop app asks (`crew-cubed/time-zone.ts`, Jason, 2026-12-29):
+An admin only, in either app. Schedules already made keep their zone.
 
-1. When a workspace with a lead opens, it reads the zone the hub wrote on the lead, and the person's own line among the
-   members. It asks only when there is no zone and the person is an admin who is really a member: our own team is listed
-   without a role. A computer on UTC asks nothing.
-2. "Set your crew to Los Angeles time?", **Use Los Angeles Time** or **Not Now**. It waits while Settings or a dialog is open.
-   Asked at most once every seven days in a workspace, on one computer (`crew-cubed-time-zone.json`).
-3. On yes it opens General, picks the zone in the page's own form and saves (`time-zone-script.ts`), then reads the zone
-   again. Once the hub has it, Settings close. If not, General stays open with a note to pick it by hand.
-
-Schedules already made keep their zone, as when an admin sets it by hand. The phone has no such question yet: the hub's
-mobile API cannot set the zone.
+- **Desktop:** Settings, General, Time zone, Save: the hub's own form.
+- **Phone:** Preferences, Time Zone (`TimeZoneScreen.tsx`). The one in use and the phone's own are one tap away, any other is
+  found by its city. The hub's mobile API cannot set a zone, so the phone asks our service: `GET` and `PUT
+  /v1/workspace/time-zone`. The list comes with the answer, since the phone's JavaScript has none.
 
 ## Chief
 

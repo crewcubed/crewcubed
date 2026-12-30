@@ -68,12 +68,12 @@ describe('the Crew Cubed service', () => {
         ['a member', 'member', { 'x-time-zone': 'America/New_York' }, {}, false],
         ['an app that sends no time zone', 'admin', {}, {}, false],
         ['paused changes', 'admin', { 'x-time-zone': 'America/New_York' }, { SERVICE_PAUSED: 'writes' }, false],
-    ])("looks at the time zone of Chief's check-in for %s: %s", async (_, role, headers, env, looks) => {
+    ])("looks at the crew's time zone for %s: %s", async (_, role, headers, env, looks) => {
         const hub = fakeHub({ role })
         const work: Promise<unknown>[] = []
         await handle(req('GET', '/v1/pins', undefined, { authorization: 'Bearer user-token', 'x-workspace-id': '7', ...headers }), { ...ENV, ...env }, hub.send, job => work.push(job))
         await Promise.all(work)
-        expect(hub.calls.some(call => Array.isArray(call.body) && String(call.body[1]).startsWith('chiefzone:'))).toBe(looks)
+        expect(hub.calls.some(call => Array.isArray(call.body) && String(call.body[1]).startsWith('crewzone:'))).toBe(looks)
     })
 
     it('lists only the templates every workspace may install', async () => {

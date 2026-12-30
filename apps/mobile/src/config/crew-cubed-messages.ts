@@ -309,7 +309,17 @@ const OTHER_WORKSPACE_TEXTS = {
     ready: { title: 'Your {kind} workspace is ready', body: '{lead} is waiting for you in {dept}.', open: 'Open It', later: 'Later' },
 }
 
-type CrewCubedTexts = TranslatedTexts & { mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileCubeMaker: typeof CUBE_MAKER_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
+// The crew's time zone (docs/crew-cubed/designs/check-in-time-zone.md), in English until translated.
+const TIME_ZONE_TEXTS = {
+    title: 'Time Zone',
+    body: 'Your whole crew goes by this time zone. Reminders and schedules you already have keep their times.',
+    search: 'Search for a city',
+    device: "This phone's time zone",
+    none: 'No time zone matches. Try a bigger city nearby.',
+    failed: "Couldn't change the time zone",
+}
+
+type CrewCubedTexts = TranslatedTexts & { mobileTimeZone: typeof TIME_ZONE_TEXTS; mobileTemplates: typeof TEMPLATE_TEXTS; mobileHq: typeof CREW_HQ_EN; mobileUpgrades: typeof UPGRADES_TEXTS; mobileInvite: typeof INVITE_TEXTS; mobileSharedCopy: typeof SHARED_COPY_TEXTS; mobileCubeMaker: typeof CUBE_MAKER_TEXTS; mobileChiefRequests: typeof CHIEF_REQUEST_TEXTS; mobileOtherWorkspace: typeof OTHER_WORKSPACE_TEXTS; mobileWorkspaceName: typeof WORKSPACE_NAME_TEXTS }
 
 export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
     en: { mobileCoworker: { look: { cubeHint: "Tap a cube to put it on. A photo uploaded on the web still shows in its place.", pickCube: "Pick a cube", saveFailed: "Couldn't save the cube. Try again." }, shareLink: { failed: "Couldn't make the share link" } }, mobileSettings: { preferences: { licenses: 'Licenses', holidayTheme: 'Seasonal themes' } }, mobileProviders: { oauth: { useBrowser: "Trouble signing in? Use your browser" } } },
@@ -335,7 +345,7 @@ export const CREW_CUBED_MESSAGES: Record<Locale, TranslatedTexts> = {
 
 // A pack with the Crew Cubed texts of its language added, typed so `t()` knows their keys.
 export function withCrewCubedTexts<T extends object>(locale: Locale, pack: T): T & CrewCubedTexts {
-    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileCubeMaker: CUBE_MAKER_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
+    const extra: CrewCubedTexts = { ...CREW_CUBED_MESSAGES[locale], mobileTimeZone: TIME_ZONE_TEXTS, mobileTemplates: TEMPLATE_TEXTS, mobileHq: CREW_HQ_EN, mobileUpgrades: UPGRADES_TEXTS, mobileInvite: INVITE_TEXTS, mobileSharedCopy: SHARED_COPY_TEXTS, mobileCubeMaker: CUBE_MAKER_TEXTS, mobileChiefRequests: CHIEF_REQUEST_TEXTS, mobileOtherWorkspace: OTHER_WORKSPACE_TEXTS, mobileWorkspaceName: WORKSPACE_NAME_TEXTS }
     const merged = { ...pack } as Record<string, unknown>
     for (const [namespace, groups] of Object.entries(extra)) {
         const current = (merged[namespace] ?? {}) as Record<string, unknown>

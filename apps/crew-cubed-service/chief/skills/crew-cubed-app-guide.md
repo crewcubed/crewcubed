@@ -178,13 +178,14 @@ are **Specialists**; ready-made jobs are **Use Cases**.
 - **Microphone (desktop):** click your name at the bottom left, then **Preferences**, then **Microphone**, to pick the one your voice
   is recorded from.
 - **Phone Preferences** hold: your workspace, AI Providers, Notifications, Storage, Upgrades, Billing, Invite Members, Appearance,
-  Crew (Recent or By Dept.), Language, Call voice, Support and Sign out.
+  Crew (Recent or By Dept.), Language, Time Zone (admins), Call voice, Support and Sign out.
 
 ## Settings on the Desktop
 
 - **The workspace** (General, Privacy, Members, Roles, Usage, Storage, Notifications, Audit Log): click your workspace's
   name at the top left, then **Settings**. **Members** and **Vault & Apps** are in that menu too.
-- **Time zone:** Settings, then **General**, then **Time zone**, then **Save**. Only an admin can. New schedules and the times Crew Members
+- **Time zone:** it is set by itself from an admin's computer or phone the first time they open the app. To change it: Settings,
+  then **General**, then **Time zone**, then **Save**; on the phone, Preferences, then **Time Zone**. Only an admin can. New schedules and the times Crew Members
   give follow it. A schedule made before keeps its own: ask Chief to move it.
 - **Inviting somebody:** Settings, then **Members** (on the phone, Preferences, then **Invite Members**). Write their email, pick their role, and choose **All Depts.** or
   **Choose Depts.** and tick one or more. They get those Depts. when they join, within 15 minutes at most; with none ticked they

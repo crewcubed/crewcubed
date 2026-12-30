@@ -1,7 +1,7 @@
 // One entry for every /v1 call: who is calling, then the endpoint. The service can be paused without a deploy.
 import { CREW_CUBED_SERVICE_HEADERS } from '@rerun/contracts'
 
-import { giveCheckInZone } from './check-in-zone.js'
+import { changeTimeZone, giveCrewZone, readTimeZone } from './crew-zone.js'
 import { activeWorkspace, bearerOf, callerOf, joinInvited, requireAdmin, sessionOf, type Caller } from './identity.js'
 import { errorResponse, jsonResponse, ServiceError } from './errors.js'
 import { approvedClient, BILLING_OPERATIONS, chiefClient, CLOSING_OPERATIONS, orgClient, signUpClient, type HubConfig, type OrgCall } from './hub.js'
@@ -393,9 +393,9 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
             const kv = upstashCommands({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN, fetch: send }, 'unreachable')
             if (caller.admin && paused === 'off')
                 later(
-                    giveCheckInZone(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }, req.headers.get(CREW_CUBED_SERVICE_HEADERS.timeZone))
-                        .then(outcome => outcome !== 'notNow' && outcome !== 'noZone' && console.log('[crew-cubed-service] check-in time zone', caller.workspaceId, outcome))
-                        .catch(err => console.error('[crew-cubed-service] check-in time zone not given', caller.workspaceId, err instanceof Error ? err.message : err)),
+                    giveCrewZone(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }, req.headers.get(CREW_CUBED_SERVICE_HEADERS.timeZone))
+                        .then(outcome => outcome !== 'notNow' && outcome !== 'noZone' && console.log('[crew-cubed-service] crew time zone', caller.workspaceId, outcome))
+                        .catch(err => console.error('[crew-cubed-service] crew time zone not given', caller.workspaceId, err instanceof Error ? err.message : err)),
                 )
             const rollout = rolloutOf(env)
             if (rollout === null || rollout.has(caller.workspaceId)) {
@@ -416,6 +416,8 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
         // [CREW-CUBED] Connecting apps from the phone (docs/crew-cubed/connect-apps.md).
         const signIn = path.match(/^\/v1\/crew-members\/([^/]+)\/sign-in\/([^/]+)$/)
         const session = { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }
+        if (path === '/v1/workspace/time-zone' && req.method === 'GET') return jsonResponse(await readTimeZone(org, caller, session))
+        if (path === '/v1/workspace/time-zone' && req.method === 'PUT') return jsonResponse(await changeTimeZone(caller, session, body))
         if (signIn && req.method === 'GET') return jsonResponse(await signInTarget(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
         if (signIn && req.method === 'POST') return jsonResponse(await markSignedIn(org, caller, session, decodeURIComponent(signIn[1] as string), decodeURIComponent(signIn[2] as string)))
         const vaultSignedIn = path.match(/^\/v1\/vault\/([^/]+)\/signed-in$/)?.[1]
