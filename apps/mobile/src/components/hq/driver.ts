@@ -112,7 +112,8 @@ export function phoneDriver({ cast, view, onFolder, onDeskItem, now = Date.now }
             } else if (!ride && rig.limbs && (!id.startsWith('extra:') || WALKERS.has(id))) {
                 const iterations = Math.max(1, Math.round(ms / STRIDE_MS))
                 const limbs = rig.limbs
-                for (const angle of [limbs.leftLeg, limbs.rightLeg, limbs.leftArm]) angle.set(0)
+                // The body too: somebody who leaves a chair without standing up first would walk lowered, on shorter legs.
+                for (const value of [limbs.leftLeg, limbs.rightLeg, limbs.leftArm, limbs.drop, limbs.tilt]) value.set(0)
                 swing(limbs.swingLeftLeg, WALK_SWING, iterations)
                 swing(limbs.swingRightLeg, -WALK_SWING, iterations)
                 swing(limbs.swingLeftArm, -ARM_SWING, iterations)

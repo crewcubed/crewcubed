@@ -59,6 +59,18 @@ try {
     check('each body is drawn at its full size, so the arms and legs meet it', drawn.every((one) => Math.abs(one.scale - 1.5) < 0.02), drawn.filter((one) => Math.abs(one.scale - 1.5) >= 0.02).map((one) => [one.id, one.scale]))
     check('each has its own two arms and two legs', drawn.every((one) => one.limbs === 4), drawn.filter((one) => one.limbs !== 4))
     await page.screenshot({ path: join(outDir, 'home-cubes.png') })
+    // Every walk of the whole run: the body stands upright over the legs, or they would look shorter than the others'.
+    await page.evaluate(() => {
+        window.walks = { steps: 0, lowered: {} }
+        setInterval(() => {
+            for (const one of document.querySelectorAll('.hq-character')) {
+                if (!one.querySelector('.hq-leg-l')?.getAnimations().length) continue
+                window.walks.steps++
+                const torso = one.querySelector('.hq-torso').style.transform
+                if (torso !== 'translateY(0%) rotateX(0deg)') window.walks.lowered[one.dataset.agent] = torso
+            }
+        }, 100)
+    })
     await page.evaluate(() => window.crewHqDebug?.play('water-cooler'))
     await page.waitForTimeout(4000)
     await page.screenshot({ path: join(outDir, 'walking.png') })
@@ -92,6 +104,8 @@ try {
         await page.waitForTimeout(9000)
         await page.screenshot({ path: join(outDir, 'tv-night.png') })
     }
+    const walks = await page.evaluate(() => window.walks)
+    check('everybody walks upright, on legs of one length', walks.steps > 50 && Object.keys(walks.lowered).length === 0, walks)
     const plane = await page.$('.hq-plane')
     await plane?.screenshot({ path: join(outDir, 'home-cubes-plane.png') })
 } finally {
