@@ -8,7 +8,7 @@
 import { hqBeds, hqFixtureKey, hqPoseFor, type HqPlane, type HqProp, type HqRect, type HqSkyPhase, type HqStatus } from '@rerun/contracts'
 import { Image } from 'expo-image'
 import { memo, use, useEffect } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, type ViewStyle } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 
 import { AppText } from '@/components/ui/AppText'
@@ -51,6 +51,15 @@ function Hanging({ item, fixture, style }: { item: HqFurniture; fixture: string;
     )
 }
 
+// On Android an Image takes the taps meant for who sits behind it, whatever its own pointerEvents says.
+function Picture({ source, style }: { source: number; style: ViewStyle }) {
+    return (
+        <View pointerEvents="none" style={style}>
+            <Image source={source} contentFit="fill" style={StyleSheet.absoluteFill} />
+        </View>
+    )
+}
+
 function Furniture({ plane }: { plane: HqPlane }) {
     const home = plane.floors.some(floor => floor.kind === 'family')
     return plane.floors.flatMap((floor, index) =>
@@ -61,7 +70,7 @@ function Furniture({ plane }: { plane: HqPlane }) {
                 const at = { position: 'absolute' as const, left: spot.x + item.dx - item.width / 2, top: floor.floorLine - item.height - (item.rise ?? 0), width: item.width, height: item.height, zIndex: item.front ? 7 : 2 }
                 const key = `${index}-${room.x}-${order}`
                 if (item.hangs) return [<Hanging key={key} item={item} fixture={hqFixtureKey(index, item.spot)} style={at} />]
-                return [<Image key={key} source={item.source} contentFit="fill" style={at} pointerEvents="none" />]
+                return [<Picture key={key} source={item.source} style={at} />]
             })
         )
     )
@@ -69,7 +78,7 @@ function Furniture({ plane }: { plane: HqPlane }) {
 
 function Beds({ plane }: { plane: HqPlane }) {
     return plane.floors.flatMap(floor =>
-        floor.rooms.flatMap(room => (room.beds ?? []).map(bed => <Image key={`bed-${bed.index}`} source={BED_ART} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: bed.x - BED_WIDTH / 2, top: bed.y - BED_HEIGHT, width: BED_WIDTH, height: BED_HEIGHT, zIndex: 4 }} />))
+        floor.rooms.flatMap(room => (room.beds ?? []).map(bed => <Picture key={`bed-${bed.index}`} source={BED_ART} style={{ position: 'absolute', left: bed.x - BED_WIDTH / 2, top: bed.y - BED_HEIGHT, width: BED_WIDTH, height: BED_HEIGHT, zIndex: 4 }} />))
     )
 }
 
@@ -82,8 +91,8 @@ function Desks({ plane, seated, rooms }: { plane: HqPlane; seated: ReadonlyMap<s
                 const key = `${room.x}-${desk.index}-${desk.y}`
                 if (room.kind === 'chiefs-desk' && !home)
                     return [
-                        <Image key={`${key}-chair`} source={DESK_ART.chiefChair} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: desk.x - CHIEF_CHAIR_WIDTH / 2, top: desk.y - CHIEF_CHAIR_HEIGHT - 4, width: CHIEF_CHAIR_WIDTH, height: CHIEF_CHAIR_HEIGHT, zIndex: 2 }} />,
-                        <Image key={key} source={DESK_ART.chiefDesk} contentFit="fill" pointerEvents="none" style={{ position: 'absolute', left: desk.x - CHIEF_DESK_WIDTH / 2, top: desk.y - CHIEF_DESK_HEIGHT + 2, width: CHIEF_DESK_WIDTH, height: CHIEF_DESK_HEIGHT, zIndex: 4 }} />,
+                        <Picture key={`${key}-chair`} source={DESK_ART.chiefChair} style={{ position: 'absolute', left: desk.x - CHIEF_CHAIR_WIDTH / 2, top: desk.y - CHIEF_CHAIR_HEIGHT - 4, width: CHIEF_CHAIR_WIDTH, height: CHIEF_CHAIR_HEIGHT, zIndex: 2 }} />,
+                        <Picture key={key} source={DESK_ART.chiefDesk} style={{ position: 'absolute', left: desk.x - CHIEF_DESK_WIDTH / 2, top: desk.y - CHIEF_DESK_HEIGHT + 2, width: CHIEF_DESK_WIDTH, height: CHIEF_DESK_HEIGHT, zIndex: 4 }} />,
                     ]
                 const back = desk.y !== floor.floorLine
                 const who = desk.memberId ? seated.get(desk.memberId) : undefined

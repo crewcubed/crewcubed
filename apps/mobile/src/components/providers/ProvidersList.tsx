@@ -61,17 +61,20 @@ export function ProvidersList({ view, failed, onClose, onOpen, onAdd, onAddKind,
                         <DefaultCard view={view} readOnly={readOnly} routingReadOnly={!!defaultReadOnlyReason} onChange={onChangeDefault} onFix={onOpen} />
                     </View>
 
-                    <Section title={t('included')}>
-                        {of('included').map(source => (
-                            <ProviderRow key={source.id} id={`provider-${source.id}`} provider={source.provider} title={source.name} subtitle={source.summary} trailing={<ConnectionBadge connection={source} />} onPress={() => onOpen(source.id)}>
-                                <View style={{ marginTop: spacing.xs, maxWidth: 200 }}>
-                                    <UsageBar percent={view.credit.percent} />
-                                </View>
-                                {/* [CREW-CUBED] Upgrades */}
-                                <CrewCubedCreditsLeft left={creditsLeft} />
-                            </ProviderRow>
-                        ))}
-                    </Section>
+                    {/* [CREW-CUBED] A workspace without AI credits has nothing under this title. */}
+                    {of('included').length > 0 && (
+                        <Section title={t('included')}>
+                            {of('included').map(source => (
+                                <ProviderRow key={source.id} id={`provider-${source.id}`} provider={source.provider} title={source.name} subtitle={source.summary} trailing={<ConnectionBadge connection={source} />} onPress={() => onOpen(source.id)}>
+                                    <View style={{ marginTop: spacing.xs, maxWidth: 200 }}>
+                                        <UsageBar percent={view.credit.percent} />
+                                    </View>
+                                    {/* [CREW-CUBED] Upgrades */}
+                                    <CrewCubedCreditsLeft left={creditsLeft} />
+                                </ProviderRow>
+                            ))}
+                        </Section>
+                    )}
 
                     <SourceGroup title={t('subscriptions')} kind="plan" sources={of('plan')} view={view} pitch={t('subscriptionsPitch')} addLabel={t('addSubscription')} readOnly={readOnly} onOpen={onOpen} onAdd={onAdd} onAddKind={onAddKind} />
                     <SourceGroup title={t('apiKeys')} kind="key" sources={of('key')} view={view} pitch={t('apiKeysPitch')} addLabel={t('addApiKey')} readOnly={readOnly} onOpen={onOpen} onAdd={onAdd} onAddKind={onAddKind} />

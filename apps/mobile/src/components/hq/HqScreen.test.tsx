@@ -55,6 +55,20 @@ describe('HqScreen', () => {
         expect(onOpenForeman).toHaveBeenCalled()
     })
 
+    it('keeps the desks and the furniture out of the way of a tap', async () => {
+        const { screen } = await setup()
+        type Drawn = { type: string; props: Record<string, unknown>; children: (Drawn | string)[] | null }
+        const inTheWay: string[] = []
+        const walk = (node: Drawn | string, letsThrough: boolean) => {
+            if (typeof node === 'string') return
+            const through = letsThrough || (node.type === 'View' && node.props.pointerEvents === 'none') || String(node.props.testID ?? '').startsWith('hq-character-')
+            if (/image/i.test(node.type) && !through) inTheWay.push(node.type)
+            node.children?.forEach(child => walk(child, through))
+        }
+        walk(screen.getByTestId('hq-overlay').toJSON() as unknown as Drawn, false)
+        expect(inTheWay).toEqual([])
+    })
+
     it('counts who needs you on the chip', async () => {
         const { screen } = await setup()
         expect(screen.getByTestId('hq-need-you')).toBeTruthy()
