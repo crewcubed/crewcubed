@@ -121,9 +121,15 @@ export const CREW_CUBED_PAGE_IPC = {
     saveInviteDepts: 'crew-cubed:page:save-invite-depts',
     // A cube of the customer's own, from the picture picker (make-cube-script.ts).
     makeCube: 'crew-cubed:page:make-cube',
+    // The plan's other workspace, under the list of workspaces (other-workspace-row-script.ts).
+    otherWorkspace: 'crew-cubed:page:other-workspace',
+    useOtherWorkspace: 'crew-cubed:page:use-other-workspace',
 } as const
 
 export type ListOrder = 'recent' | 'dept'
+
+// `opens` is the number of the workspace once it is made.
+export type OtherWorkspaceRow = { label: string; tag: string | null; enabled: boolean; opens?: number }
 
 export type CrewCubedPageApi = {
     open: (agentId: string) => void
@@ -138,4 +144,6 @@ export type CrewCubedPageApi = {
     inviteDepts: () => Promise<InviteDepts | null>
     saveInviteDepts: (email: string, deptIds: string[]) => Promise<{ ok: boolean; message: string | null }>
     makeCube: (agentId: string) => void
+    otherWorkspace: () => Promise<OtherWorkspaceRow | null>
+    useOtherWorkspace: () => void
 }

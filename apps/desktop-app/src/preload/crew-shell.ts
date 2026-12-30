@@ -95,6 +95,8 @@ const page: CrewCubedPageApi = {
     inviteDepts: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.inviteDepts) as ReturnType<CrewCubedPageApi['inviteDepts']>,
     saveInviteDepts: (email, deptIds) => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.saveInviteDepts, String(email), Array.isArray(deptIds) ? deptIds.map(String) : []) as ReturnType<CrewCubedPageApi['saveInviteDepts']>,
     makeCube: (agentId) => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.makeCube, String(agentId)),
+    otherWorkspace: () => ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.otherWorkspace) as ReturnType<CrewCubedPageApi['otherWorkspace']>,
+    useOtherWorkspace: () => void ipcRenderer.invoke(CREW_CUBED_PAGE_IPC.useOtherWorkspace),
 }
 
 if (location.protocol === 'https:' || location.protocol === 'http:') contextBridge.exposeInMainWorld('crewCubedPage', page)

@@ -1,15 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { nameAnswer, namePage } from '../src/main/crew-cubed/name-form'
-import { otherWorkspaceAsk, otherWorkspaceLine, otherWorkspaceReady, readOtherCall, startOtherCall } from '../src/main/crew-cubed/other-workspace-model'
+import { otherWorkspaceAsk, otherWorkspaceLine, otherWorkspaceReady, otherWorkspaceRow, readOtherCall, startOtherCall } from '../src/main/crew-cubed/other-workspace-model'
 
 describe("the File menu's line for the plan's other workspace", () => {
     it('shows nothing unless there is one to turn on or one on its way', () => {
         expect(otherWorkspaceLine(null)).toBeNull()
         expect(otherWorkspaceLine({ state: 'unavailable' })).toBeNull()
         expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'unavailable' })).toBeNull()
-        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 })).toBeNull()
+        expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 })).toEqual({ label: 'Turn On Personal Workspace', enabled: false })
         expect(otherWorkspaceLine({ kind: 'work', other: 'personal', state: 'none' })).toEqual({ label: 'Turn On Personal Workspace…', enabled: true })
         expect(otherWorkspaceLine({ kind: 'personal', other: 'work', state: 'making' })).toEqual({ label: 'Setting Up Work Workspace…', enabled: false })
+    })
+
+    it('offers it under the list of workspaces, and a way in only to who turned it on here', () => {
+        expect(otherWorkspaceRow(null, false)).toBeNull()
+        expect(otherWorkspaceRow({ kind: 'work', other: 'personal', state: 'unavailable' }, false)).toBeNull()
+        expect(otherWorkspaceRow({ kind: 'work', other: 'personal', state: 'none' }, false)).toEqual({ label: 'Add Personal', tag: 'Free Upgrade', enabled: true })
+        expect(otherWorkspaceRow({ kind: 'personal', other: 'work', state: 'making' }, false)).toEqual({ label: 'Setting Up Work…', tag: null, enabled: false })
+        expect(otherWorkspaceRow({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 }, false)).toBeNull()
+        expect(otherWorkspaceRow({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 9 }, true)).toEqual({ label: 'Open Personal', tag: 'New', enabled: true, opens: 9 })
+    })
+
+    it('offers the opposite of what is open, and nothing more once the plan has both', () => {
+        for (const [kind, other, name] of [['work', 'personal', 'Personal'], ['personal', 'work', 'Work']] as const) {
+            expect(otherWorkspaceRow({ kind, other, state: 'none' }, false)?.label).toBe(`Add ${name}`)
+            expect(otherWorkspaceLine({ kind, other, state: 'none' })).toEqual({ label: `Turn On ${name} Workspace…`, enabled: true })
+            expect(otherWorkspaceRow({ kind, other, state: 'ready', workspaceId: 9 }, false)).toBeNull()
+            expect(otherWorkspaceLine({ kind, other, state: 'ready', workspaceId: 9 })).toEqual({ label: `Turn On ${name} Workspace`, enabled: false })
+        }
     })
 
     it('asks first, naming the lead the service gave', () => {
@@ -26,8 +44,8 @@ describe("the File menu's line for the plan's other workspace", () => {
     it('says where the lead is waiting once it is ready', () => {
         expect(otherWorkspaceReady({ kind: 'work', other: 'personal', state: 'ready', workspaceId: 41, lead: 'Butler', dept: 'Home Base' })).toEqual({
             message: 'Your Personal workspace is ready',
-            detail: 'Butler is waiting for you in Home Base. Pick it from your list of workspaces. If it is not there yet, choose View, then Reload.',
-            buttons: ['OK'],
+            detail: 'Butler is waiting for you in Home Base. You can also open it later from your list of workspaces.',
+            buttons: ['Open It', 'Later'],
         })
     })
 

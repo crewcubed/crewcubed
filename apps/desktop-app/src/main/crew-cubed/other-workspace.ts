@@ -1,12 +1,14 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// The File menu's line for the plan's other workspace (docs/crew-cubed/crew-home-plan.md). Hidden unless the service says
-// there is one to turn on, so nobody sees it while the switch is off. Asked again when the open workspace changes, and
+// The plan's other workspace (docs/crew-cubed/crew-home-plan.md): the File menu's line, and the row under the list of
+// workspaces (other-workspace-row-script.ts). Neither shows while the switch is off. Asked again when the open workspace changes, and
 // every few seconds while one is being made.
 import { bestEffort, crewCubedOtherWorkspaceSchema, type CrewCubedOtherWorkspace } from '@rerun/contracts'
-import { dialog, Menu, type MenuItemConstructorOptions } from 'electron'
+import { dialog, ipcMain, Menu, type IpcMainInvokeEvent, type MenuItemConstructorOptions } from 'electron'
+import { CREW_CUBED_PAGE_IPC } from '../../shared/crew-shell/channels'
 import { onDockState } from '../crew-blocks/data'
 import { askName } from './name-window'
+import { isMainPage } from './recent-order-model'
 import {
     OTHER_WORKSPACE_FAILED,
     OTHER_WORKSPACE_MENU_ID,
@@ -15,8 +17,10 @@ import {
     otherWorkspaceAsk,
     otherWorkspaceLine,
     otherWorkspaceReady,
+    otherWorkspaceRow,
     readOtherCall,
     startOtherCall,
+    openWorkspacePath,
 } from './other-workspace-model'
 
 // Loaded when first needed: the menu is built before the windows are, and in tests without them.
@@ -27,6 +31,7 @@ let answer: CrewCubedOtherWorkspace | null = null
 let workspace: string | null = null
 // Turned on from this app, in this run: only then is the person told when it is ready.
 let startedHere = false
+let madeHere = false
 let timer: ReturnType<typeof setTimeout> | null = null
 let reading = false
 let asking = false
@@ -48,8 +53,13 @@ async function tellReady(made: CrewCubedOtherWorkspace): Promise<void> {
     const main = await mainWindow()
     const { message, detail, buttons } = otherWorkspaceReady(made)
     const options = { type: 'info' as const, message, detail, buttons }
-    // Never a reload of its own: the person may be in the middle of writing.
-    await (main && !main.isDestroyed() ? dialog.showMessageBox(main, options) : dialog.showMessageBox(options))
+    // Never opened on its own: the person may be in the middle of writing.
+    const { response } = await (main && !main.isDestroyed() ? dialog.showMessageBox(main, { ...options, defaultId: 0, cancelId: 1 }) : dialog.showMessageBox(options))
+    if (buttons.length > 1 && response === 0) await openMade(made)
+}
+
+async function openMade({ workspaceId }: CrewCubedOtherWorkspace): Promise<void> {
+    if (workspaceId !== undefined) (await import('../main-window')).loadAppPath(openWorkspacePath(workspaceId))
 }
 
 async function read(): Promise<void> {
@@ -66,6 +76,7 @@ async function read(): Promise<void> {
         show(result.value)
         if (ready) {
             startedHere = false
+            madeHere = true
             await tellReady(result.value)
         }
     } finally {
@@ -102,11 +113,26 @@ export function otherWorkspaceMenuItems(): MenuItemConstructorOptions[] {
     }
 }
 
+// Main window only, as every call of the hosted page.
+async function fromMainPage(event: IpcMainInvokeEvent): Promise<boolean> {
+    const [main, { serverOrigin }] = await Promise.all([mainWindow(), import('../server')])
+    return isMainPage(event.sender, main?.webContents, serverOrigin())
+}
+
+export function registerOtherWorkspace(): void {
+    ipcMain.handle(CREW_CUBED_PAGE_IPC.otherWorkspace, async event => ((await fromMainPage(event)) ? otherWorkspaceRow(answer, madeHere) : null))
+    ipcMain.handle(CREW_CUBED_PAGE_IPC.useOtherWorkspace, async event => {
+        if (!(await fromMainPage(event))) return
+        bestEffort(answer?.state === 'ready' ? openMade(answer) : turnOn(), 'crew-cubed other workspace: from the list')
+    })
+}
+
 onDockState(state => {
     const next = state?.workspaceKey ?? null
     if (next === workspace) return
     workspace = next
     startedHere = false
+    madeHere = false
     show(null)
     if (next) bestEffort(read(), 'crew-cubed other workspace: read')
 })

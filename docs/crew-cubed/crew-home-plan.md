@@ -214,8 +214,11 @@ Built behind the same switch (`PERSONAL_WORKSPACES`), so nobody sees it until Pe
 - **A short email.** The apps tell the person when it is ready, and one short email does too. An email that cannot go out
   never holds the workspace back; Jason is told.
 - **Where.** Phone: a line under the workspaces in the workspace menu ("Turn On Personal", then "Setting Up
-  Personal…"), a confirmation first, and a notice with "Open It" when it is ready. Desktop: a line in the File menu
-  that is hidden unless there is one to turn on.
+  Personal…"), a confirmation first, and a notice with "Open It" when it is ready. Desktop: the same row
+  under the list of workspaces, tagged Free Upgrade (`other-workspace-row-script.ts`, Jason, 2026-12-30), and a line in
+  the File menu that turns gray once the plan has both. Once it is made, the notice and the row open it.
+  Both offer the opposite of the workspace that is open, for the plan that pays for that one: a second plan has a pair of
+  its own, and a workspace somebody was only invited to offers nothing.
 - **Service.** `GET /v1/workspaces/other` says what to show (`unavailable`, `none`, `making`, `ready`);
   `POST /v1/workspaces/other` starts it. The new workspace is kept at the hub under the checkout's id with `:personal`
   or `:work` after it, so a second call can never make a second one.
