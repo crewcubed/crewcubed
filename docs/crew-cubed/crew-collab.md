@@ -27,6 +27,8 @@ With an address the app asks Collab about the person signed in, and shows Collab
   own and no preload) and `collab-model.ts` (what it may ask of the machine: microphone, notifications, copying).
 - **Phone:** `src/collab/`. A wide iPad window hides the tab bar and has no Collab. Who may use it is kept on the
   phone, because a tab that comes or goes starts the other tabs over: only an answer that differs changes the bar.
+  A tab bar holds five (iOS hides the rest under More, Android stops): where all the others are there,
+  Collab takes the Vault's place, and the Vault opens from Preferences.
   The web view can't tell microphone from camera: a page of Collab that asks for either gets the system's question.
 - Links out open in the browser. Files go to Downloads on the desktop, told by a notification of the system and never
   to the hub's page, and to the share sheet on the phone.

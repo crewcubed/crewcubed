@@ -84,7 +84,14 @@ function show(next: CollabProof | null): void {
     void collabDoor?.check()
 }
 
-// The same, asked and kept up for as long as the tabs are there: they leave with the sign-in, which closes Collab too.
+// A phone's tab bar holds five: iOS puts the rest under More, Android stops. Where all the others are there, Collab
+// takes the place of the Vault, which then opens from Preferences.
+export function useVaultGivesWay(): boolean {
+    const features = useAuth().me?.workspace.features
+    return useMayCollab() && features?.brain !== false && features?.vault !== false
+}
+
+// The same as useMayCollab, asked and kept up for as long as the tabs are there: they leave with the sign-in, which closes Collab too.
 export function useCollabDoor(): boolean {
     const { session, me } = useAuth()
     const accessToken = session?.access_token ?? null
