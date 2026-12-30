@@ -16,3 +16,8 @@ export function brandPageTitles(productName: string = buildSettings().identity.p
 export function crewShellPages(dirname: string): Record<string, string> {
     return Object.fromEntries(['quick-ask', 'notch-island', 'coworker-dock', 'crew-bar', 'crew-upgrades', 'crew-shared-copy', 'crew-requests', 'crew-cube-maker'].map(page => [page, resolve(dirname, `src/renderer/${page}.html`)]))
 }
+
+// The address of Crew Collab. Unset, as in every build today, the app looks and behaves as if there were none.
+export function crewCollabDefine(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+    return { __CREW_COLLAB_URL__: JSON.stringify(env.CREW_CUBED_COLLAB_URL?.trim() ?? '') }
+}

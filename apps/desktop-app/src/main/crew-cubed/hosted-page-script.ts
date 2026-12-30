@@ -27,7 +27,7 @@ import { LIBRARY_COPIES, UNLISTED_ORIGINAL_CATEGORIES } from '@rerun/contracts'
 
 // [CREW-CUBED] The script the desktop app adds to pages of the hosted app (hosted-page.ts). It runs once
 // per document and keeps itself in step with the page's own navigation, which is client-side.
-export function hostedPageScript(): string {
+export function hostedPageScript(withCollab = false): string {
     const crew = SIGN_IN_CREW.map(({ image, side, x, y, scale }) => ({ image, side, x, y, scale }))
     return `(() => {
     if (window.__crewCubedHosted) return
@@ -59,7 +59,7 @@ ${newDeptScript()}
 ${coreCrewsNavScript()}
 ${upgradesNavScript()}
 ${shareLinkScript()}
-${barHoleScript()}
+${barHoleScript(withCollab)}
 
     // The template library's own "Coworkers" (its menu and the heading of that view) says Crew Members, as the
     // phone's library does; a lone "Coworkers" elsewhere stays Crew (crew-dept-words.md).

@@ -50,7 +50,7 @@ const api: CrewBlocksApi = {
         ipcRenderer.on(CREW_BLOCKS_EVENTS.view, listener)
         return () => ipcRenderer.removeListener(CREW_BLOCKS_EVENTS.view, listener)
     },
-    setView: (view) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.setView, view === 'board' ? 'board' : 'conversation'),
+    setView: (view) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.setView, view === 'board' || view === 'collab' ? view : 'conversation'),
     dragDivider: (screenX, done) => void ipcRenderer.invoke(CREW_BLOCKS_IPC.dragDivider, Number(screenX), done === true),
 }
 
