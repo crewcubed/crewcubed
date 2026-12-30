@@ -7,8 +7,6 @@ import type { CrewShellPage } from '../../../shared/crew-shell/channels'
 import { underBrand } from '../../messages'
 import { crewShellPageUrl, wantsLocalShell } from './model'
 
-export { isCrewShellUrl } from './model'
-
 export function crewShellUrl(page: CrewShellPage, origin: string): string | null {
     return wantsLocalShell(origin, underBrand(), process.env.CREW_CUBED_LOCAL_SHELL) ? crewShellPageUrl(page) : null
 }
