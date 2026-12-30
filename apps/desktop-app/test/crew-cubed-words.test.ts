@@ -2,11 +2,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { LeadKind } from '@rerun/contracts'
 
-import { ownLibraryTemplates } from '../main/crew-cubed/library-catalogue'
-import { blocksStrings, PAGE_STRINGS } from './crew-blocks/strings'
-import { requestsText } from './crew-requests/strings'
-import { crewShellStrings } from './crew-shell/strings'
-import { openLead, setLeadSource } from './crew-words'
+import { ownLibraryTemplates } from '../src/main/crew-cubed/library-catalogue'
+import { blocksStrings, PAGE_STRINGS } from '../src/shared/crew-blocks/strings'
+import { requestsText } from '../src/shared/crew-requests/strings'
+import { crewShellStrings } from '../src/shared/crew-shell/strings'
+import { openLead, setLeadSource } from '../src/shared/crew-words'
 
 let lead: LeadKind = 'chief'
 
