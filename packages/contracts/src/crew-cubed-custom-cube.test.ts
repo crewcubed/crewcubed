@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CUBE_PART_BOXES, CUBE_PART_SIDE, type CubePart } from './crew-cubed-cube-part-boxes.js'
-import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, customCubeCode, customCubeFrame, customCubeLayers, customCubeOf, customCubeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
+import { CUSTOM_CUBE_CLOTHES, CUSTOM_CUBE_CODE_MAX, CUSTOM_CUBE_FACES, CUSTOM_CUBE_HATS, CUSTOM_CUBE_HELD, CUSTOM_CUBE_LIMBS, customCubeCode, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, customCubeCodeWorn, drawableCubeColor, type CustomCube } from './crew-cubed-custom-cube.js'
 
 const PARTS = resolve(__dirname, '../../../apps/crew-cubed-service/cube-parts')
 const plain: CustomCube = { color: '#2b8cf0', face: 'happy', hat: null, clothes: null, held: null }
@@ -77,12 +77,31 @@ describe('the frame of a custom cube', () => {
     })
 })
 
+describe('the arms and legs of a custom cube in Crew HQ', () => {
+    it('start inside the body and end where a character stands', () => {
+        const { x, y, scale } = customCubeInHq(1)
+        const [left, top, width, height] = CUBE_PART_BOXES['body-tint']
+        const body = { left: x - 0.25 + left * scale, right: x - 0.25 + (left + width) * scale, bottom: y - 0.5 + (top + height) * scale }
+        const { armL, armR, legL, legR } = CUSTOM_CUBE_LIMBS
+        for (const limb of [armL, armR, legL, legR]) {
+            const joint = limb.left + limb.pivotX * limb.width
+            expect(joint).toBeGreaterThan(body.left)
+            expect(joint).toBeLessThan(body.right)
+            expect(limb.top + limb.pivotY * limb.height).toBeLessThan(body.bottom)
+        }
+        expect(armL.left).toBeLessThan(body.left)
+        expect(armR.left + armR.width).toBeGreaterThan(body.right)
+        expect(legL.top + legL.height).toBeCloseTo(1)
+        expect(legR.top + legR.height).toBeCloseTo(1)
+    })
+})
+
 describe('the cube somebody wears', () => {
     const codes = { 'upload-a-1': '1.happy.-.-.-.2b8cf0' }
     it('is the one its picture was made from', () => {
-        expect(customCubeWorn({ image: { id: 'upload-a-1', url: 'https://x.test/a.webp' } }, codes)).toEqual(plain)
-        expect(customCubeWorn({ image: { id: 'upload-a-2', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
-        expect(customCubeWorn({ image: { id: 'toString', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
-        expect(customCubeWorn(null, codes)).toBeNull()
+        expect(customCubeCodeWorn({ image: { id: 'upload-a-1', url: 'https://x.test/a.webp' } }, codes)).toBe(customCubeCode(plain))
+        expect(customCubeCodeWorn({ image: { id: 'upload-a-2', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
+        expect(customCubeCodeWorn({ image: { id: 'toString', url: 'https://x.test/b.webp' } }, codes)).toBeNull()
+        expect(customCubeCodeWorn(null, codes)).toBeNull()
     })
 })

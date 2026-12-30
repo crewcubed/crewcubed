@@ -79,13 +79,50 @@ export function customCubeFrame(cube: CustomCube): CubeFrame {
     return { x: Math.round(centre - side / 2), y: Math.round(top - (side - height) / 2), side }
 }
 
+// Where the body stands in a Crew HQ picture, in shares of the box a character fills. The picture is 1.5 boxes wide and
+// tall, the box at its bottom centre, as every body art there.
+const HQ_BODY = { width: 0.66, centre: 0.73, bottom: 1.27 }
+
+// Where the parts' square lands in that picture for a box of `box` points: its corner and its scale.
+export function customCubeInHq(box: number): { x: number; y: number; scale: number } {
+    const [left, top, width, height] = CUBE_PART_BOXES['body-tint']
+    const scale = (HQ_BODY.width * box) / width
+    return { x: HQ_BODY.centre * box - (left + width / 2) * scale, y: HQ_BODY.bottom * box - (top + height) * scale, scale }
+}
+
+export type CubeLimbBox = { left: number; top: number; width: number; height: number; pivotX: number; pivotY: number }
+
+// The left arm and the left leg of the cube, cut out of it (`limb-arm`, `limb-leg`): their corner and size in the parts'
+// square, and the shoulder or hip they turn around.
+const ARM = { x: 31, y: 349, width: 110, height: 189, pivotX: 77, pivotY: 38 }
+const LEG = { x: 142, y: 465, width: 118, height: 192, pivotX: 60, pivotY: 45 }
+const RIGHT_ARM = { x: 370, y: 343 }
+const RIGHT_LEG_X = 263
+
+// Where the limbs hang in Crew HQ, in shares of the character's box: the arms as in the cube's own picture, the right one
+// that arm mirrored behind the body; the legs a little lower, for their feet to reach the floor.
+export const CUSTOM_CUBE_LIMBS: Readonly<Record<'armL' | 'armR' | 'legL' | 'legR', CubeLimbBox>> = (() => {
+    const body = customCubeInHq(1)
+    const boxed = (limb: typeof ARM, x: number, top: number, mirrored = false): CubeLimbBox => ({
+        left: body.x - 0.25 + x * body.scale,
+        top,
+        width: limb.width * body.scale,
+        height: limb.height * body.scale,
+        pivotX: mirrored ? 1 - limb.pivotX / limb.width : limb.pivotX / limb.width,
+        pivotY: limb.pivotY / limb.height,
+    })
+    const armTop = (y: number) => body.y - 0.5 + y * body.scale
+    const legTop = 1 - LEG.height * body.scale
+    return { armL: boxed(ARM, ARM.x, armTop(ARM.y)), armR: boxed(ARM, RIGHT_ARM.x, armTop(RIGHT_ARM.y), true), legL: boxed(LEG, LEG.x, legTop), legR: boxed(LEG, RIGHT_LEG_X, legTop) }
+})()
+
 // The codes a workspace keeps, by the id of the picture each one made.
 export type CustomCubeCodes = Readonly<Record<string, string>>
 
 // The picture worn decides: a photo or a library picture put on later ends the custom cube by itself.
-export function customCubeWorn(look: Partial<Pick<CoworkerLook, 'image'>> | null | undefined, codes: CustomCubeCodes): CustomCube | null {
+export function customCubeCodeWorn(look: Partial<Pick<CoworkerLook, 'image'>> | null | undefined, codes: CustomCubeCodes): string | null {
     const id = look?.image?.id
-    return id && Object.hasOwn(codes, id) ? customCubeOf(codes[id]) : null
+    return (id && Object.hasOwn(codes, id) && codes[id]) || null
 }
 
 export const CUSTOM_CUBE_CODE_MAX = 80

@@ -15,6 +15,7 @@ import { BUDDY_GEOMETRY, boxTop, leftWallPlane, roundedDiamond, wallsOutline, ty
 import { BuddySticker } from './BuddySticker'
 import { CoworkerPicture } from './CoworkerPicture'
 import { cubeOf } from './cubes'
+import { CustomCube } from './CustomCube'
 import { buddyColor, buddyEyes, buddyMaterial, buddyMouth, hashUnit, MATERIAL_RADIUS, MATERIAL_SIDE, shade, type BuddyEyes, type BuddyLook, type BuddyMaterial, type BuddyMood, type BuddySticker as Sticker, type ChromeTint } from './look'
 import { useBuddyLookOf } from './looks'
 import { ChromeGlints, ChromeTopDefs, ChromeWalls, ClayDents, Fibres, fibresOf, GlassFloor, GlassGlint, KnitDefs, KnitTop, KnitWalls } from './material'
@@ -71,6 +72,9 @@ type AgentBuddyProps = {
     look?: BuddyLook
 }
 
+// [CREW-CUBED] In a list, a custom cube is one picture rather than ten; larger than this, the hub's 256 pixels look soft.
+const PICTURE_UP_TO = 72
+
 // The picture its coworker wears, when it was given one and it loads: the same face as on the web.
 // Else one of Crew Cubed's cube agents: the one picked for it, else one hashed from its id. Only a drawing taken for the widgets,
 // which capture an SVG, is still the buddy.
@@ -79,6 +83,9 @@ export function AgentBuddy(props: AgentBuddyProps) {
     const picture = props.look ? props.look.picture : worn.picture
     const [broken, setBroken] = useState<string | null>(null)
     if (props.svgRef) return <BuddyDrawing {...props} />
+    const customCube = (props.look ?? worn).customCube
+    if (customCube && (!picture || picture === broken || props.size > PICTURE_UP_TO)) return <CustomCube cube={customCube} size={props.size} style={[{ opacity: props.mood === 'asleep' ? 0.6 : 1 }, props.style]} />
+    if (customCube && picture) return <CoworkerPicture source={picture} bare mood={props.mood} size={props.size} style={props.style} onError={() => setBroken(picture)} />
     if (picture && picture !== broken) return <CoworkerPicture source={picture} mood={props.mood} size={props.size} style={props.style} onError={() => setBroken(picture)} />
     return <CoworkerPicture source={cubeOf(props.agentId, props.look ?? worn).image} bare mood={props.mood} size={props.size} style={props.style} />
 }

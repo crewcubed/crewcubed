@@ -19,6 +19,15 @@ describe('hqFaceOf: how a Crew Member is drawn in Crew HQ on the phone', () => {
         expect(face).toEqual({ source: grace.image, kind: 'cube', body: expect.objectContaining((({ colour: _c, ...box }) => box)(bodies.cubes.Grace)), colour: bodies.cubes.Grace.colour, limbs: HQ_LIMB_ART.grace })
     })
 
+    it('draws a cube a customer made from its parts, and its picture as a photo until the code is known', () => {
+        const image = { id: 'upload-a1-1', url: 'https://x.supabase.co/u.webp' }
+        const wearer = { id: 'a1', look: { ...look, image, upload: image } }
+        const face = hqFaceOf(wearer, API, {}, { 'upload-a1-1': '1.happy.chef.-.mug.f26a1b' })
+        expect(face).toMatchObject({ kind: 'cube', colour: '#f26a1b', whole: true, custom: { face: 'happy', hat: 'chef', held: 'mug' } })
+        expect(hqFaceOf(wearer, API).kind).toBe('upload')
+        expect(hqFaceOf(wearer, API, {}, { 'upload-a1-1': '9.later' }).kind).toBe('upload')
+    })
+
     it('draws a cube the hub serves under /coworker-images/ from the bundle', () => {
         const face = hqFaceOf({ id: 'a1', look: { ...look, image: { id: 'base', url: '/coworker-images/cube-grace.png' } } }, API)
         expect(face.kind).toBe('cube')

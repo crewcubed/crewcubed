@@ -3,7 +3,7 @@
 //
 // Crew HQ gets a body and four limbs, the same five pictures as a cube of ours, so nothing in the rig knows the
 // difference. The editor gets the whole cube.
-import { CUBE_PART_BOXES, customCubeFrame, customCubeLayers, customCubeOf, type CubeLayer, type CustomCube } from '@rerun/contracts'
+import { CUBE_PART_BOXES, customCubeFrame, customCubeInHq, customCubeLayers, customCubeOf, type CubeLayer, type CustomCube } from '@rerun/contracts'
 
 const FILES = import.meta.glob<string>('./parts/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -62,15 +62,13 @@ export async function wholeCube(cube: CustomCube, side: number): Promise<HTMLCan
     return canvas
 }
 
-// The box a character stands in, and its body art of 1.5 boxes with the body where every cube of ours has it.
+// Twice the largest a character is drawn on a screen of two pixels to the point.
 const BOX = 256
-const BODY = { width: 0.66 * BOX, centre: 0.73 * BOX, bottom: 1.27 * BOX }
 
 async function hqBody(cube: CustomCube): Promise<string> {
     const { canvas, context } = surface(BOX * 1.5, BOX * 1.5)
-    const [left, top, width, height] = CUBE_PART_BOXES['body-tint']
-    const scale = BODY.width / width
-    await stack(context, customCubeLayers(cube, { limbs: false }), scale, BODY.centre - (left + width / 2) * scale, BODY.bottom - (top + height) * scale)
+    const { x, y, scale } = customCubeInHq(BOX)
+    await stack(context, customCubeLayers(cube, { limbs: false }), scale, x, y)
     return canvas.toDataURL()
 }
 
@@ -83,7 +81,7 @@ async function hqLimb(kind: 'arm' | 'leg', colour: string): Promise<{ left: stri
         context.drawImage(over, 0, 0)
         return canvas.toDataURL()
     }
-    return { left: drawn(false), right: drawn(true) }
+    return { left: drawn(false), right: kind === 'arm' ? drawn(true) : drawn(false) }
 }
 
 export type HqCubeArt = { body: string; armL: string; armR: string; legL: string; legR: string }

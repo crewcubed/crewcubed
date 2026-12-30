@@ -9,6 +9,7 @@ import { clearLocalCache } from '@/data/local-cache'
 import { boardKey } from '@/data/useBoard'
 
 import { CoworkerLooks } from './CoworkerLooks'
+import { rememberCustomCubes } from './custom-cubes'
 
 const mockFetchBoard = jest.fn()
 const mockFetchIcon = jest.fn()
@@ -72,6 +73,19 @@ describe('CoworkerLooks', () => {
         expect(fromLibrary.result.current).toEqual({ ...LOOK, picture: expect.stringMatching(/^https?:\/\/[^/]+\/coworker-images\/cube-07\.webp$/) })
         expect(uploaded.result.current).toEqual({ ...LOOK, picture: 'https://bucket.example.com/u1.png' })
         expect(keptOnly.result.current).toEqual(LOOK)
+    })
+
+    it('passes on the cube a customer made as soon as its code is known, until another picture is worn', async () => {
+        const image = { id: 'upload-c-1', url: 'https://bucket.example.com/c.webp' }
+        const worn = await renderHook(() => useBuddyLookOf('maker'), { wrapper })
+        await act(() => loadHub(boardKey(7), async () => boardOf(agent('maker', { ...LOOK, image, upload: image }))))
+        expect(worn.result.current.customCube).toBeUndefined()
+
+        await act(async () => rememberCustomCubes({ 'upload-c-1': '1.happy.-.-.mug.2b8cf0' }))
+        expect(worn.result.current).toMatchObject({ picture: image.url, customCube: { face: 'happy', held: 'mug', color: '#2b8cf0' } })
+
+        await act(() => loadHub(boardKey(7), async () => boardOf(agent('maker', { ...LOOK, image: { id: 'other', url: image.url }, upload: image })), undefined, { again: true }))
+        expect(worn.result.current.customCube).toBeUndefined()
     })
 
     it('prints the icon of a sticker once the hub answered it, and never without it', async () => {
