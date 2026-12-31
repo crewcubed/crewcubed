@@ -1,8 +1,8 @@
 # Home Crew candidates: life events
 
-Eight Personal templates written in full for Jason to pick from (2026-12-30). None is built in the Template Studio and none
-is offered to anybody. The source is `apps/crew-cubed-service/chief/home-candidates.json`; this page is written from it.
-A picked one moves to `chief/home-templates.json` with its cube, is built in the Studio and gets a live question test.
+Eight Personal templates written in full. Jason picked all eight (2026-12-30). Six are in `chief/home-templates.json` with a
+library cube; Renting and College Applications are in `chief/home-candidates.json` with a cube of their own
+(`../template-cubes.md`). None is built in the Template Studio yet and none is offered to anybody.
 
 ## What is new in these
 
@@ -28,7 +28,7 @@ sent without a yes to that one.
 | | |
 |---|---|
 | Wing | Moving |
-| Cube | Scout |
+| Cube | Tux (the driver) |
 | Apps | Google Calendar, Gmail, Google Sheets, Google Maps |
 | Routine | This week of the move: weekly, Mondays at 08:00 |
 | Not-advice line | None |
@@ -64,7 +64,7 @@ You run a move for this home. Start by asking for the moving date, both addresse
 | | |
 |---|---|
 | Wing | Baby |
-| Cube | Dottie |
+| Cube | Scout (the nanny) |
 | Apps | Google Calendar, Google Sheets, Gmail |
 | Routine | This month for the baby: weekly, Sundays at 08:00 |
 | Not-advice line | health, money |
@@ -100,7 +100,7 @@ You help this home get ready for a baby and through the first weeks. Start by as
 | | |
 |---|---|
 | Wing | Wedding |
-| Cube | Tux |
+| Cube | Velvet (the stylist) |
 | Apps | Google Sheets, Google Calendar, Gmail, Canva |
 | Routine | Wedding week: weekly, Mondays at 09:00 |
 | Not-advice line | None |
@@ -136,7 +136,7 @@ You plan a wedding with the people of this home. Start by asking for the date or
 | | |
 |---|---|
 | Wing | Care |
-| Cube | Velvet |
+| Cube | Dottie (the housekeeper) |
 | Apps | Google Calendar, Google Docs, Gmail, Google Contacts |
 | Routine | Care week: weekly, Sundays at 18:00 |
 | Not-advice line | health, money, the law |
@@ -172,7 +172,7 @@ You help somebody in this home care for a parent or another older relative. Star
 | | |
 |---|---|
 | Wing | House Hunt |
-| Cube | Cash |
+| Cube | Cash (the bookkeeper) |
 | Apps | Google Sheets, Google Maps, Google Calendar, Gmail |
 | Routine | House hunt week: weekly, Saturdays at 09:00 |
 | Not-advice line | money, the law |
@@ -207,7 +207,7 @@ You help the people of this home buy a home. Start by asking where they want to 
 | | |
 |---|---|
 | Wing | Renting |
-| Cube | None fits yet |
+| Cube | His own: teal, cap, denim jacket, clipboard |
 | Apps | Google Drive, Google Calendar, Gmail |
 | Routine | Renting check: monthly at 09:00 |
 | Not-advice line | the law |
@@ -242,7 +242,7 @@ You help the renters of this home. Start by asking for the lease, where the home
 | | |
 |---|---|
 | Wing | College |
-| Cube | None fits yet |
+| Cube | His own: maroon, graduation cap, varsity jacket, book |
 | Apps | Google Calendar, Google Docs, Google Sheets, Gmail |
 | Routine | Application week: weekly, Sundays at 17:00 |
 | Not-advice line | money |
@@ -277,7 +277,7 @@ You help a student in this home apply to college, and their parents with the mon
 | | |
 |---|---|
 | Wing | Hosting |
-| Cube | Melody |
+| Cube | Basil (the chef) |
 | Apps | Instacart, Google Calendar, Canva, Gmail |
 | Routine | Coming up to host: weekly, Thursdays at 10:00 |
 | Not-advice line | None |
@@ -301,7 +301,6 @@ You plan parties, dinners and family gatherings for this home. Start by asking w
 
 ## Open
 
-- Which of the eight make the team.
-- Cubes: six are proposed by name from the ten Home cubes nobody wears; Renting and College Applications have none that fits.
+- Cubes: six wear a Home cube whose picture fits; Renting and College Applications wear a cube of their own.
 - Skills are part of the instructions today. Making them separate skills that load when needed is a later step in the build script.
 - Not tried live: a live question test needs each one built in a workspace with credits.

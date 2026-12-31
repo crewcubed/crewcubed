@@ -1,5 +1,5 @@
 {
-  "_about": "[CREW-CUBED] Candidate Personal templates (Jason, 2026-12-30): written in full so he can pick which ones make the team. Nothing here is built in the Template Studio or offered to anybody. A picked one moves to chief/home-templates.json with its cube. Each has skills (procedures written into its instructions) and a list of what it never does, on top of what every Home Crew template has. `cube` null means no cube fits yet. `why` and `power` are for Jason's review, never shown to a person.",
+  "_about": "[CREW-CUBED] Candidate Personal templates (Jason, 2026-12-30): written in full so he can pick which ones make the team. Nothing here is built in the Template Studio or offered to anybody. A picked one moves to chief/home-templates.json with its cube. Each has skills (procedures written into its instructions) and a list of what it never does, on top of what every Home Crew template has. `cube` null with a `look` means it wears a cube of its own, outside the picture library. `why` and `power` are for Jason's review, never shown to a person.",
   "templates": [
     {
       "name": "Home Crew · Renting",
@@ -10,6 +10,7 @@
         {
           "name": "Hal",
           "cube": null,
+          "look": "1.determined.cap.denimjacket.clipboard.12a5a5",
           "role": "Renting",
           "dept": "Renting",
           "description": "On your side as a renter: reads your lease in plain words, keeps the dates, writes and chases repair requests, and builds the record that gets your deposit back.",
@@ -86,6 +87,7 @@
         {
           "name": "Grant",
           "cube": null,
+          "look": "1.glasses.graduation.varsity.book.7d1f35",
           "role": "College Applications",
           "dept": "College",
           "description": "Keeps applications on track: a balanced school list, every deadline in one calendar, essays coached but never written for you, and aid forms and offers explained.",

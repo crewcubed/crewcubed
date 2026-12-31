@@ -118,6 +118,9 @@ To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/ho
 `designs/template-shortlist.md`; the first eight, for life events, are in `designs/home-life-events.md`
 (`chief/home-candidates.json`). A candidate is built nowhere and offered to nobody.
 
+Six of those eight joined the templates on his pick (Moving, New Baby, Wedding, Elder Care, Home Buying, Party & Hosting).
+A template whose Crew Member has no library cube brings its own: `template-cubes.md`.
+
 ## Help first (Jason, 2026-12-27)
 
 "I want them to help out a little more before saying see a doctor, get legal or financial advice." So on health, money

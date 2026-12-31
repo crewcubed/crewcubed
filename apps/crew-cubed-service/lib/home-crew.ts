@@ -10,6 +10,8 @@ type HomeSkill = { name: string; when: string; steps: string[] }
 export type HomeCrewMember = {
     name: string
     cube: string
+    // A cube of its own, written as a custom cube's code: worn in place of a library picture (lib/template-cubes.ts).
+    look?: string
     role: string
     dept: string
     description: string
