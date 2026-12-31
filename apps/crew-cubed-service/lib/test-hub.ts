@@ -20,6 +20,7 @@ export type FakeHubOptions = {
     boxes?: FakeBox[]
     agents?: FakeAgent[]
     vault?: FakeVaultEntry[]
+    skills?: Record<string, { name: string; description: string; body?: string }[]>
     vaultMissing?: boolean
     vaultCrewUnread?: boolean
     paidAccounts?: { id?: string; name?: string; slug: string; status: string; coworkers?: { id: string }[] }[]
@@ -150,6 +151,7 @@ export function fakeHub(options: FakeHubOptions = {}) {
         }
         if (path === '/organization/coworker-images') return options.pictures === 'down' ? json({ error: 'down' }, 502) : json({ images: options.pictures ?? [], chiefOfStaffImageUrl: null })
         if (path === '/workspaces/7/tools/list_vault') return json(options.vaultMissing ? { available: false, message: 'none' } : { available: true, entries: options.vaultCrewUnread ? state.vault.map(entry => ({ ...entry, coworkers: [] })) : state.vault, paidAccounts: (options.paidAccounts ?? []).map((account, i) => ({ id: `paid-${i}`, name: 'Paid', coworkers: [], ...account })), coworkers: options.vaultCrewUnread ? [] : state.agents.map(a => ({ id: a.id, name: a.name })), canAdd: true, isAdmin: true })
+        if (path === '/workspaces/7/tools/list_skills') return options.skills?.[body.agentId] ? json({ skills: options.skills[body.agentId] }) : json({ error: 'x' }, 502)
         if (path === '/workspaces/7/tools/list_schedules') return json({ schedules: state.schedules })
         if (path === '/workspaces/7/tools/get_team_status') return json({ checkedAt: 'x', agents: state.agents.filter(agent => !body.agentId || agent.id === body.agentId).map(agent => ({ id: agent.id, name: agent.name, status: 'working', running: (state.running[agent.id] ?? []).map(runId => ({ runId, sessionId: `s-${runId}`, trigger: 'chat', startedAt: 'x', steps: 3 })), waitingOn: [], lastRun: null })) })
         if (path === '/workspaces/7/tools/cancel_run') return options.stopFails?.includes(body.runId) ? json({ error: 'x' }, 502) : json({ cancelled: true })

@@ -11,6 +11,7 @@ import { isCrewChange, modelsAnswer } from './chief-crew-changes.js'
 import type { Outcome } from './chief-requests.js'
 import { SCREEN_NAMES, stepsTo } from './chief-screens.js'
 import { JOB_READS, lacksJobs, withJobs } from './core-jobs.js'
+import { crewSkills, MOST_READ, notHereYet } from './chief-who-can.js'
 import { coreTemplates, listBoxes, plainCoreCrew } from './depts.js'
 import { ServiceError } from './errors.js'
 import type { ChiefCall } from './hub.js'
@@ -127,6 +128,31 @@ const listDepts: ToolDef<object> = {
         await ctx.reserve(1)
         const depts = (await listBoxes(ctx.org, ctx.workspaceId)).map(({ id, name, coworkerCount }) => ({ id, name, crewMembers: coworkerCount }))
         return answer(`${depts.length} Depts.`, { depts })
+    },
+}
+
+// --- crew_who_can ----------------------------------------------------------------------------------------
+
+const whoCanInput = z.object({ crewMembers: z.array(z.string().trim().min(1)).max(MOST_READ).optional().describe('Only these, by name. Leave it out to look at the whole crew.') })
+
+const whoCan: ToolDef<z.infer<typeof whoCanInput>> = {
+    name: 'crew_who_can',
+    description: 'What each Crew Member here can do: its skills by name, with a line on each. Call it before you do a piece of work yourself or say it cannot be done, pick the one whose skill covers it, and hand the work over with call_agent. `notHere` lists who can be added when nobody here fits.',
+    input: whoCanInput,
+    writes: false,
+    async run(ctx, { crewMembers }) {
+        await ctx.reserve(3)
+        const [boxes, raw, templates] = await Promise.all([listBoxes(ctx.org, ctx.workspaceId), ctx.org('listCoworkers', { params: { workspaceId: ctx.workspaceId } }), ctx.personal ? coreTemplates(ctx.org, ctx.workspaceId, 'personal') : []])
+        const deptName = new Map(boxes.map(box => [box.id, box.name]))
+        const all = crewAnswer.parse(raw).agents.map(agent => ({ id: agent.id, name: agent.name, for: (agent.description ?? '').slice(0, DESCRIPTION_MAX), dept: deptName.get(agent.space_id ?? '') ?? null, switchedOn: agent.status !== 'offline' }))
+        const wanted = crewMembers?.map(name => name.toLowerCase())
+        const crew = all.filter(member => !isLead(member) && (!wanted || wanted.includes(member.name.toLowerCase())))
+        if (crew.length <= MOST_READ) await ctx.reserve(crew.length)
+        const skills = await crewSkills(ctx.org, ctx.workspaceId, crew)
+        const shown = crew.map(({ id: _, ...member }, at) => ({ ...member, skills: skills[at]!.skills }))
+        const notHere = notHereYet(templates, new Set(all.map(member => member.name.trim().toLowerCase())))
+        const add = ctx.personal ? ' With nobody here for it, offer the one in notHere who can.' : ' With nobody here for it, look with crew_list_templates.'
+        return answer(`${shown.length} Crew Members and what each can do. Hand the work to the one whose skill covers it.${add}`, { crew: shown, ...(notHere.length ? { notHere } : {}) })
     },
 }
 
@@ -276,6 +302,7 @@ export const CHIEF_TOOLS: readonly ToolDef<any>[] = [
     change('crew_delete_dept', 'deleteDept', 'Ask to delete an empty Dept. for good. It takes two cards.'),
     change('crew_invite', 'invite', 'Ask to invite a person to this workspace by email, as a member.'),
     requests,
+    whoCan,
     listApps,
     status,
     openSettings,
