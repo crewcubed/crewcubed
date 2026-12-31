@@ -47,6 +47,7 @@ function fakeHub({ role = 'admin', workspaceId = 7, ours = true, status = 'activ
         if (url.pathname.startsWith(`${base}/workspaces/7/boxes/`) && method === 'DELETE') return json({})
         if (url.pathname === `${base}/organization/coworker-images`) return json({ images: [{ id: 'lib-1', name: 'Milo', url: 'https://x/lib-1.webp' }, { id: 'base-contrast-blue', name: 'Blue', url: '/coworker-images/contrast/blue.webp' }], chiefOfStaffImageUrl: null })
         if (url.pathname === `${base}/team`) return json({ members: team.map(userId => ({ userId, email: null, name: null, role: 'owner' })), invitations: [] })
+        if (url.pathname === `${base}/workspaces/7/coworkers` && method === 'GET') return json({ agents: [] })
         if (url.pathname === `${base}/workspaces/7/coworkers/gone` && method === 'PATCH') return json({ error: 'Not found' }, 404)
         if (url.pathname === `${base}/workspaces/7/coworkers/full` && method === 'PATCH') return json({ error: { code: 'refused', message: 'No free coworker slot on your plan. Start Pro for unlimited coworkers, or delete a coworker to make room.', reason: 'noFreeCoworkerSlot' } }, 422)
         if (url.pathname === `${base}/workspaces/7/coworkers/odd` && method === 'PATCH') return json({ error: { code: 'refused', message: 'Something Rerun says.', reason: 'somethingNew' } }, 422)
@@ -88,7 +89,7 @@ describe('the Crew Cubed service', () => {
     it('shows a Personal workspace the Home Crews, and a Work one none of them', async () => {
         const personal = new Map([['workspace-kinds:v1', JSON.stringify({ 7: 'personal' })]])
         const home = await (await handle(req('GET', '/v1/catalog'), ENV, fakeHub({ kv: personal }).send)).json()
-        expect(home).toEqual({ kind: 'personal', core: [{ id: 't-home', name: 'Home Crew', description: 'h', members: [{ name: 'Holly', role: 'Calendar' }], art: null }], library: [] })
+        expect(home).toEqual({ kind: 'personal', core: [{ id: 't-home', name: 'Home Crew', description: 'h', members: [{ name: 'Holly', role: 'Calendar', skills: expect.arrayContaining([{ name: 'Plan the week', description: 'Lays out your week, finds the clashes and says what to move.' }]) }], art: null }], library: [] })
         const work = await (await handle(req('GET', '/v1/catalog'), ENV, fakeHub().send)).json()
         expect(work.core.map((template: { id: string }) => template.id)).toEqual(['t-all'])
     })

@@ -121,7 +121,20 @@ To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/ho
 Six of those eight joined the templates on his pick (Moving, New Baby, Wedding, Elder Care, Home Buying, Party & Hosting).
 A template whose Crew Member has no library cube brings its own: `template-cubes.md`.
 
-One more, Budget Book, is Penny with a budget tool she runs for the person: `home-budget.md`.
+**Real specialists** (Jason, 2026-12-31). Every Personal Crew Member has four skills or more (`skills`: what it does, when, the steps),
+installed as real skills when its template is built, so it loads one when the job comes up and the library's Use Cases can
+show it. Its instructions only name them. Penny also carries the budget tool: `home-budget.md`.
+
+**One by one.** Each of the Home Crew has a template of one too (`HOME_SINGLES`), captured from the Home Crew's own Crew Member in the
+Studio: Holly (Calendar & Reminders), Rosie (Meals, Groceries & Recipes), Penny (Bills & Money), Shay (Shopping & Deals) and
+Roxy (Entertainment). The service never adds somebody already in the workspace: with some of the Home Crew here, only the others are added
+(`withoutThoseHere`); with all of them, it says so. Butler's tool refuses the same way. An install from the desktop's own
+library page goes straight to the hub, so that one can still add a second.
+
+**Where they show.** In a Personal workspace the first tab holds the Home Crew alone. Every "Home Crew · …" template is under
+Specialists, by its title, and its skills are under Use Cases. On the phone both come from the service's catalog (a member's `skills`,
+from `home-crew.json` and `home-templates.json`); on the desktop from the hub's library, set right by `ownLibraryTemplates`. An older phone
+keeps them all in the first tab.
 
 ## Help first (Jason, 2026-12-27)
 

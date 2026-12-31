@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { ChiefRefusal } from './chief-errors.js'
 import { wearOwnCubes } from './core-cubes.js'
 import { JOB_READS, lacksJobs, withJobs } from './core-jobs.js'
-import { coreTemplates, installDept, installOne, listBoxes, type Box } from './depts.js'
+import { coreTemplates, crewNames, installDept, installOne, listBoxes, listed, type Box } from './depts.js'
 import type { ApprovedCall, ChiefCall } from './hub.js'
 import { arrivals, createAccess, createCrewMember, crewAnswer, cubePictureFor, memberFields, refuseSecondChief, WRITE_TIMEOUT_MS, type Cube } from './chief-members.js'
 import { HIDDEN_TEXT, row, visibleLine } from './chief-text.js'
@@ -61,6 +61,10 @@ const installTemplate: Change<z.infer<typeof installInput>> = {
         const found = templates.find(entry => entry.id === input.templateId)
         if (!found) throw new ChiefRefusal('refused', 'That template is not in the Crew Cubed library.')
         const dept = installDept(boxes, input.deptId) as Box
+        // The Home Crew also comes one by one: nobody is added twice.
+        const here = ctx.personal ? await ctx.reserve(1).then(() => crewNames(ctx.org, ctx.workspaceId)) : new Set<string>()
+        const already = ctx.personal ? found.coworkers.filter(member => here.has(member.name.trim().toLowerCase())).map(member => member.name) : []
+        if (already.length) throw new ChiefRefusal('refused', `${listed(already)} ${already.length === 1 ? 'is' : 'are'} already in this crew.${already.length < found.coworkers.length ? ' Offer the others one by one, each from a template of their own.' : ''}`)
         if (lacksJobs(found)) await ctx.reserve(JOB_READS)
         const template = await withJobs(ctx.org, found)
         return {

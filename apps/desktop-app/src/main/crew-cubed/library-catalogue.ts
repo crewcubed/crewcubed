@@ -17,6 +17,8 @@ export function ownLibraryTemplates<T extends CatalogueTemplate>(templates: T[],
         .map((template) => {
             // The Core Crews have a tab of their own: a category the library does not know keeps them off every
             // shelf, "Other" included (Jason, 2026-12-16), and the tab's search still finds them.
+            // A Personal template of one Crew Member is a Specialist (Jason, 2026-12-31): on the shelves, under its own title.
+            if (/^home crew\s*·/i.test(template.title)) return { ...template, title: template.title.slice(template.title.indexOf('·') + 1).trim(), category: 'other' }
             if (crewOf(template.title)) return { ...template, category: 'core-crew' }
             const original = copies[template.id]
             const category = original ? (originalCategory.get(original) ?? unlistedCategories[original]) : undefined

@@ -20,6 +20,15 @@ describe('Own library templates', () => {
         expect(ownLibraryTemplates(listed, COPIES, UNLISTED).map(({ category }) => category)).toEqual(['core-crew', 'core-crew'])
     })
 
+    it('puts the Personal templates of one Crew Member on the shelves of a Personal workspace, and no Work one', () => {
+        const listed = [template('h', 'home-crew', 'other', 'Home Crew'), template('h1', 'home-crew-travel', 'other', 'Home Crew · Travel'), template('core-1', 'core-crew', 'other', 'Core Crew'), template('copy-1', 'crewcubed-hr-manager', 'other')]
+        expect(ownLibraryTemplates(listed, COPIES, UNLISTED, true).map(({ id, title, category }) => [id, title, category])).toEqual([
+            ['h', 'Home Crew', 'core-crew'],
+            ['h1', 'Travel', 'other'],
+        ])
+        expect(ownLibraryTemplates(listed, COPIES, UNLISTED).map(({ id }) => id)).toEqual(['core-1', 'copy-1'])
+    })
+
     it('files a copy of an unlisted original in its known category', () => {
         expect(ownLibraryTemplates([template('copy-2', 'crewcubed-pack', 'other')], COPIES, UNLISTED)[0]?.category).toBe('ecommerce')
     })

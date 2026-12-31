@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslations } from 'use-intl'
 
 import { usePaneInsets } from '@/components/layout/PaneSize'
-import { coreCrewAsTemplate } from '@/components/templates/core-crew-template'
+import { coreCrewAsTemplate, isPersonalSpecialist, specialistAsTemplate } from '@/components/templates/core-crew-template'
 import { CrewCubedTemplateCard } from '@/components/templates/CrewCubedTemplateCard'
 import { UseCaseRow } from '@/components/templates/CrewCubedTemplateRows'
 import { useTemplateLibrary } from '@/components/templates/template-access'
@@ -50,18 +50,21 @@ export default function TemplateLibrary() {
     const library = useCrewCubedTemplates()
     const { screens: available } = useTemplateLibrary()
     const catalog = useCoreCrewCatalog()
-    const coreCrew = useMemo(() => (catalog.state === 'ready' ? catalog.items.map(coreCrewAsTemplate) : []), [catalog])
+    const items = useMemo(() => (catalog.state === 'ready' ? catalog.items : []), [catalog])
+    const coreCrew = useMemo(() => items.filter(item => !isPersonalSpecialist(item)).map(coreCrewAsTemplate), [items])
+    // A Personal workspace: its Specialists come from the service, and none is for Work.
+    const personal = useMemo(() => items.filter(isPersonalSpecialist).map(specialistAsTemplate), [items])
     const [chosenTab, setTab] = useState<Tab | null>(null)
     // Core Crew comes first, and the library opens on it while it loads (Jason, 2026-12-15).
     const hasCore = catalog.state !== 'off' && (catalog.state !== 'ready' || coreCrew.length > 0)
     const tab: Tab = chosenTab ?? (hasCore ? 'core' : 'templates')
     // A template the service offers is added from its Core Crew page, by the phone itself.
-    const added = useMemo(() => new Set(coreCrew.map(template => template.id)), [coreCrew])
+    const added = useMemo(() => new Set(items.map(item => item.id)), [items])
     const openAny = (template: { id: string; slug: string }) => (added.has(template.id) ? openCoreCrew(template.id) : openTemplate(template.slug))
     const [query, setQuery] = useState('')
     const [category, setCategory] = useState<TemplateCategory | null>(null)
 
-    const templates = useMemo(() => (library.state === 'ready' ? library.templates : []), [library])
+    const templates = useMemo(() => (personal.length ? personal : library.state === 'ready' ? library.templates : []), [personal, library])
     const categories = useMemo(() => categoriesIn(templates), [templates])
 
     const rows = useMemo((): { key: string; render: () => ReactElement }[] => {
@@ -77,7 +80,7 @@ export default function TemplateLibrary() {
 
     const empty = { core: t('noTemplates'), templates: t('noTemplates'), useCases: t('noUseCases') }[tab]
 
-    const source = tab === 'core' ? { state: catalog.state === 'off' ? 'error' : catalog.state, reload: catalog.reload } : { state: library.state, reload: library.reload }
+    const source = tab === 'core' || personal.length ? { state: catalog.state === 'off' ? 'error' : catalog.state, reload: catalog.reload } : { state: library.state, reload: library.reload }
 
     if (!available) return <Redirect href="/" />
 
@@ -123,7 +126,7 @@ export default function TemplateLibrary() {
                     renderItem={({ item }) => item.render()}
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
-                    refreshControl={<RefreshControl refreshing={tab !== 'core' && library.refreshing} onRefresh={source.reload} />}
+                    refreshControl={<RefreshControl refreshing={tab !== 'core' && !personal.length && library.refreshing} onRefresh={source.reload} />}
                     contentContainerStyle={{ gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + spacing.xl }}
                     ListHeaderComponent={
                         tab === 'templates' && categories.length > 1 ? (
