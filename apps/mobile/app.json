@@ -73,8 +73,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Rerun uses the camera to attach a photo to a message.",
-          "microphonePermission": "Rerun uses the microphone for voice messages and calls.",
+          "cameraPermission": "Crew Cubed uses the camera to attach a photo to a message.",
+          "microphonePermission": "Crew Cubed uses the microphone for voice messages and calls.",
           "barcodeScannerEnabled": false
         }
       ],
@@ -103,7 +103,7 @@
         "expo-speech-recognition",
         {
           "microphonePermission": "Crew Cubed uses the microphone for voice messages and calls.",
-          "speechRecognitionPermission": "Crew Cubed turns what you say into text when you call a coworker."
+          "speechRecognitionPermission": "Crew Cubed turns what you say into text when you call a Crew Member."
         }
       ],
       [

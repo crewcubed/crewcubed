@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed menggunakan galeri foto Anda untuk melampirkan foto ke pesan.",
         "NSCameraUsageDescription": "Crew Cubed menggunakan kamera untuk melampirkan foto ke pesan.",
-        "NSMicrophoneUsageDescription": "Crew Cubed menggunakan mikrofon untuk merekam pesan suara.",
+        "NSMicrophoneUsageDescription": "Crew Cubed menggunakan mikrofon untuk pesan suara dan panggilan.",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed mengubah ucapan Anda menjadi teks selama panggilan.",
         "NSFaceIDUsageDescription": "Crew Cubed menggunakan Face ID untuk membuka kunci aplikasi saat Anda mengaktifkan kunci aplikasi.",
         "NSHealthShareUsageDescription": "Crew Cubed membaca langkah, tidur, detak jantung, dan olahraga Anda agar coworker yang Anda pilih dapat melatih Anda."
     }

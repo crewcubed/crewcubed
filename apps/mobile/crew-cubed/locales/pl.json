@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed używa biblioteki zdjęć, aby dołączać zdjęcia do wiadomości.",
         "NSCameraUsageDescription": "Crew Cubed używa aparatu, aby dołączać zdjęcia do wiadomości.",
-        "NSMicrophoneUsageDescription": "Crew Cubed używa mikrofonu, aby nagrywać wiadomości głosowe.",
+        "NSMicrophoneUsageDescription": "Crew Cubed używa mikrofonu do wiadomości głosowych i rozmów.",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed zamienia na tekst to, co mówisz podczas rozmowy.",
         "NSFaceIDUsageDescription": "Crew Cubed używa Face ID, aby odblokować aplikację, gdy włączysz jej blokadę.",
         "NSHealthShareUsageDescription": "Crew Cubed odczytuje twoje kroki, sen, tętno i treningi, aby wybrani przez ciebie coworkerzy mogli cię trenować."
     }

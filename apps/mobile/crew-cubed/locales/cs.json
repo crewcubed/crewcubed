@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed používá tvoji knihovnu fotek, aby šlo připojit fotku ke zprávě.",
         "NSCameraUsageDescription": "Crew Cubed používá fotoaparát, aby šlo připojit fotku ke zprávě.",
-        "NSMicrophoneUsageDescription": "Crew Cubed používá mikrofon k nahrávání hlasových zpráv.",
+        "NSMicrophoneUsageDescription": "Crew Cubed používá mikrofon pro hlasové zprávy a hovory.",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed během hovoru převádí to, co říkáš, na text.",
         "NSFaceIDUsageDescription": "Crew Cubed používá Face ID k odemknutí aplikace, když zapneš zámek aplikace.",
         "NSHealthShareUsageDescription": "Crew Cubed čte tvoje kroky, spánek, tep a cvičení, aby tě mohli trénovat kolegové, které vybereš."
     }
