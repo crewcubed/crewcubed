@@ -213,7 +213,7 @@ config changed, so the next phone release is probably a store build rather than 
 | `apps/mobile/src/config/environment.ts` | c | Support chat, store listing ids and hub environments of Crew Cubed. |
 | `apps/mobile/src/data/CoworkerLooks.test.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
 | `apps/mobile/src/data/CoworkerLooks.tsx` | c | Crew Cubed features: cube agents, email-only sign-in, the cube orb and sign-in board. ForemanOrb, AuthBoard and look.tsx are already whole-file "ours wins" in the sync script. |
-| `apps/mobile/src/data/useBrand.ts` | a/c | `useBrandName` falls back to Crew Cubed before sign-in and `useLegalUrl` to Crew Cubed's pages. After sign-in the workspace brand (`me.workspace.brand`) already says it; the signed-out fallback has no setting. |
+| `apps/mobile/src/data/useBrand.ts` | a/c | `useBrandName` falls back to Crew Cubed before sign-in and `useLegalUrl` to Crew Cubed's pages; the terms are always Crew Cubed's, since the organization's Terms address opens the download page. After sign-in the workspace brand (`me.workspace.brand`) already says it; the signed-out fallback has no setting. |
 | `apps/mobile/src/i18n/messages.ts` | b | Brand pass of the packs (already there) and, NEW in this PR, `withCrewCubedTexts` replacing 32 message files. |
 | `apps/mobile/src/i18n/translator.ts` | b | Brand pass of the packs (already there) and, NEW in this PR, `withCrewCubedTexts` replacing 32 message files. |
 | `apps/mobile/src/lib/auth-callbacks.test.ts` | c | The `crewcubed://` scheme in links, shortcuts and widgets, and the widget logo name. |
