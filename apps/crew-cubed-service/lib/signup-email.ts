@@ -4,7 +4,7 @@
 
 import { emailButton, emailLink, emailPage, escapeHtml, type EmailCube, type EmailPart } from './email-look.js'
 
-const ANDROID = 'https://expo.dev/artifacts/eas/EGFPqY7bKRv5_4e9u3asAsxN-WgRe3Dmcv7vTwwzddw.apk'
+const ANDROID = 'https://expo.dev/artifacts/eas/PkYAQTlWYc6ZzvFqlkfVy_fNnTCsGzq-P8qA-Sp-9PU.apk'
 export const WELCOME_SUBJECT = 'Chief is ready for you'
 // A Personal workspace of its own is led by Butler (docs/crew-cubed/crew-home-plan.md).
 export const BUTLER_SUBJECT = 'Butler is ready for you'
