@@ -26,10 +26,9 @@ function useWorkspaceBrand(): NonNullable<Me['workspace']['brand']> | null {
     return useAuth().me?.workspace.brand ?? null
 }
 
-const OWN_LEGAL = { privacy: PRIVACY_URL, terms: TERMS_URL } as const
-
-// A legal page of the open workspace: the organization's own, else Crew Cubed's.
-export function useLegalUrl(page: keyof typeof OWN_LEGAL): string | null {
+// A legal page. The terms are always ours: the organization's address for them opens the download page, since the web
+// sign-in page has no other link for its download button (Jason, 2026-12-31).
+export function useLegalUrl(page: 'privacy' | 'terms'): string {
     const brand = useWorkspaceBrand()
-    return (brand && (page === 'privacy' ? brand.privacyUrl : brand.termsUrl)) || OWN_LEGAL[page]
+    return page === 'terms' ? TERMS_URL : brand?.privacyUrl || PRIVACY_URL
 }
