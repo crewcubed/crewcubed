@@ -1,10 +1,10 @@
-import { CUBE_NAMES } from '@rerun/contracts'
+import { CUBE_NAMES, HOME_CUBE_NAMES } from '@rerun/contracts'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { forbiddenIn } from '../chief/words.js'
 import { CORE_CUBES } from './core-cubes.js'
-import { ADVICE_LINES, HOME_CREW, HOME_CREW_NAME, HOME_TEMPLATES, homeSoul } from './home-crew.js'
+import { ADVICE_LINES, HOME_CANDIDATES, HOME_CREW, HOME_CREW_NAME, HOME_TEMPLATES, homeSoul } from './home-crew.js'
 import { isPersonalTemplate, templateIsFor } from './workspace-kind.js'
 
 describe('the Home Crew', () => {
@@ -153,5 +153,68 @@ describe('the Personal templates beside the Home Crew', () => {
         expect(homeSoul(memberOf('Home Upkeep'))).toContain('help first: say what is likely wrong, what they can safely check or do themselves')
         expect(homeSoul(memberOf('Job Hunt'))).toContain('show how to present what they really did at its strongest')
         expect(homeSoul(memberOf('Travel'))).toContain('still do everything short of it')
+    })
+})
+
+describe('the candidates Jason picks from', () => {
+    const members = HOME_CANDIDATES.flatMap(template => template.crew)
+    const taken = [...HOME_CREW, ...HOME_TEMPLATES.flatMap(template => template.crew)]
+    const soulOf = (title: string) => homeSoul(HOME_CANDIDATES.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!)
+
+    it('are Personal templates of one Crew Member, each with skills, its limits and a reason to exist', () => {
+        for (const template of HOME_CANDIDATES) {
+            expect(isPersonalTemplate(template), template.name).toBe(true)
+            expect(templateIsFor(template, 'work'), template.name).toBe(false)
+            expect(template.crew, template.name).toHaveLength(1)
+            const [member] = template.crew as [(typeof members)[number]]
+            expect(template.name).toBe(`Home Crew · ${member.role}`)
+            expect(template.description.length, template.name).toBeLessThanOrEqual(120)
+            expect(template.why.length, template.name).toBeGreaterThan(40)
+            expect(template.power.length, template.name).toBeGreaterThan(40)
+            expect(member.skills?.length, member.name).toBeGreaterThanOrEqual(4)
+            for (const skill of member.skills ?? []) expect(skill.steps.length, `${member.name}: ${skill.name}`).toBeGreaterThanOrEqual(3)
+            expect(member.never?.length, member.name).toBeGreaterThanOrEqual(3)
+            expect(member.routine.time).toMatch(/^\d\d:\d\d$/)
+        }
+    })
+
+    it('take no name, Wing or cube somebody already has', () => {
+        const names = [...taken.map(member => member.name), ...members.map(member => member.name)]
+        expect(new Set(names).size).toBe(names.length)
+        for (const member of members) expect(CORE_CUBES[member.name], member.name).toBeUndefined()
+        const wings = [...taken.map(member => member.dept), ...members.map(member => member.dept)]
+        expect(new Set(wings).size).toBe(wings.length)
+        const cubes = [...taken.map(member => member.cube), ...members.flatMap(member => member.cube ?? [])]
+        expect(new Set(cubes).size).toBe(cubes.length)
+        for (const member of members) if (member.cube) expect(HOME_CUBE_NAMES, member.name).toContain(member.cube)
+    })
+
+    it('carry their skills in their instructions, in the words of a home', () => {
+        for (const template of HOME_CANDIDATES) {
+            const [member] = template.crew as [(typeof members)[number]]
+            const soul = homeSoul(member)
+            expect(forbiddenIn(soul), member.name).toEqual([])
+            expect(forbiddenIn(`${template.description} ${template.why} ${template.power} ${member.routine.job}`), member.name).toEqual([])
+            expect(soul, member.name).not.toMatch(/\bChief\b|Core Crew|Crew HQ|Dept\.|\bowner\b|\bbusiness\b|\bcustomers?\b/)
+            expect(soul).toContain('call_agent with Butler')
+            expect(soul).toContain('## Your skills')
+            expect(soul).toContain('## What you never do')
+            for (const skill of member.skills ?? []) expect(soul, skill.name).toContain(`### ${skill.name}\n${skill.when}\n1. ${skill.steps[0]}`)
+        }
+    })
+
+    it('end tips on health, money and the law with their lines, and buy or book only on a yes to that one', () => {
+        expect(soulOf('Elder Care')).toContain(ADVICE_LINES.health)
+        expect(soulOf('Elder Care')).toContain(ADVICE_LINES.law)
+        expect(soulOf('Home Buying')).toContain(ADVICE_LINES.money)
+        expect(soulOf('Renting')).toContain(ADVICE_LINES.law)
+        expect(soulOf('Moving')).toContain('One yes is one booking.')
+        expect(soulOf('Party & Hosting')).toContain('One yes is one purchase.')
+        expect(soulOf('College Applications')).toContain('You never write or rewrite an essay')
+        expect(soulOf('Elder Care')).toContain('call the doctor or the emergency number now')
+    })
+
+    it('leave the templates already built as they were', () => {
+        for (const member of taken) expect(homeSoul(member)).not.toMatch(/## Your skills|## What you never do/)
     })
 })

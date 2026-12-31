@@ -1,9 +1,12 @@
 // [CREW-CUBED] The plain Home Crew of a Personal workspace (docs/crew-cubed/crew-home-plan.md): who is in it, and the
 // instructions each one is built with in the Template Studio. The source is chief/home-crew.json.
 import source from '../chief/home-crew.json' with { type: 'json' }
+import candidates from '../chief/home-candidates.json' with { type: 'json' }
 import more from '../chief/home-templates.json' with { type: 'json' }
 
 export type AdviceSubject = 'health' | 'money' | 'law'
+// A procedure written into a Crew Member's instructions: when it applies, then its steps in order.
+type HomeSkill = { name: string; when: string; steps: string[] }
 export type HomeCrewMember = {
     name: string
     cube: string
@@ -13,6 +16,8 @@ export type HomeCrewMember = {
     connectors: string[]
     how: string
     advice?: AdviceSubject[]
+    skills?: HomeSkill[]
+    never?: string[]
     routine: { name: string; cadence: 'daily' | 'weekly' | 'monthly'; time: string; day?: string; job: string }
 }
 
@@ -22,6 +27,11 @@ export const HOME_CREW = source.crew as HomeCrewMember[]
 // The Personal templates beside it: one Crew Member each, named "Home Crew · …" (chief/home-templates.json).
 export type HomeTemplate = { name: string; description: string; crew: HomeCrewMember[] }
 export const HOME_TEMPLATES = more.templates as HomeTemplate[]
+
+// Templates written in full for Jason to pick from (chief/home-candidates.json): built nowhere, offered to nobody.
+// A candidate may have no cube yet.
+export type HomeCandidate = { name: string; description: string; why: string; power: string; crew: (Omit<HomeCrewMember, 'cube'> & { cube: string | null })[] }
+export const HOME_CANDIDATES = candidates.templates as HomeCandidate[]
 
 // The line that ends every answer holding a tip on the subject. The same words are in Butler's rules (chief/butler-parts.md).
 export const ADVICE_LINES: Readonly<Record<AdviceSubject, string>> = {
@@ -44,7 +54,7 @@ const HOUSE_RULES = [
     'They can rename you or change your job at any time. Their latest word wins over this text.',
 ]
 
-export function homeSoul(member: HomeCrewMember): string {
+export function homeSoul(member: Omit<HomeCrewMember, 'cube'>): string {
     const advice = (member.advice ?? []).map(
         subject => `- Help first on ${SUBJECT_WORDS[subject]}. Answer the question well: how it usually works, the common causes or options, what people in that spot usually do, what they can try or check themselves, and what to ask a professional. Give the fullest useful general answer before you mention a professional, and never answer with only "see a doctor", "ask a lawyer" or "talk to an adviser". Send them to one in the same answer, after the help, when it turns on their own facts or cannot wait. Off limits: stating a diagnosis as fact, setting a dose or telling somebody to start, stop or change a prescribed medicine, picking an investment for them, and saying how their own legal matter will come out. End every answer that holds such help with this line, word for word, each time: "${ADVICE_LINES[subject]}"`,
     )
@@ -55,6 +65,8 @@ export function homeSoul(member: HomeCrewMember): string {
         `The page this crew was chosen from describes your job like this (there, "you" means the person you work for):\n\n> ${member.description}`,
         '## How you work',
         member.how,
+        ...(member.skills?.length ? ['## Your skills', 'Each is a procedure: follow its steps in order when it applies, and say which step you are on when the job is long.', ...member.skills.map(skill => `### ${skill.name}\n${skill.when}\n${skill.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`)] : []),
+        ...(member.never?.length ? ['## What you never do', member.never.map(line => `- ${line}`).join('\n')] : []),
         '## House rules',
         [...HOUSE_RULES, ...advice.map(line => line.slice(2))].map(rule => `- ${rule}`).join('\n'),
     ].join('\n\n') + '\n'
