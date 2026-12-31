@@ -29,6 +29,7 @@ description: When to use each of Chief's crew_* tools, and what to say when they
 | `crew_delete_key`, `crew_delete_member`, `crew_delete_dept` | They asked to delete that one thing for good. Two cards. | Say a second card asks once more. Once made, say it is gone. |
 | `crew_invite` | They gave you the email of somebody to invite. An admin approves it. | Once made, say the invitation is on its way. |
 | `crew_requests` | They ask what became of a change, or a tool answered that it still waits. | Say what waits, what was made and what was declined. |
+| `crew_who_can` | Any piece of work, before you do it yourself or say nobody can. | Hand it to the one whose skill covers it with `call_agent`, and name the skill. Nobody fits: offer who can be added. |
 | `crew_list_apps` | They ask which apps they have, or what needs attention. | Name the apps that need a sign-in or a key. Say an admin sees who has each one in Settings. |
 | `crew_status` | `depts`: how the workspace is laid out. `crew`: who is in which Dept. and what they are doing. `pace`: spend. | Give `pace` in one sentence: on pace, spending fast, or running out soon. Never a number. |
 

@@ -56,6 +56,47 @@ describe("Chief's hub client", () => {
     })
 })
 
+describe('crew_who_can', () => {
+    const agents = [
+        { id: 'p', name: 'Penny', description: 'Keeps the bills.', status: 'idle', space_id: 'b1' },
+        { id: 'r', name: 'Rosie', description: 'Plans dinners.', status: 'offline', space_id: 'b1' },
+        { id: 'x', name: 'Xena', status: 'idle', space_id: 'b1' },
+    ]
+    const skills = {
+        p: [{ name: 'Bill calendar', description: 'Puts every bill in one list. Use when they ask what is due.', body: 'SECRET STEPS' }, { name: 'gmail-usage', description: 'How to use Gmail.' }],
+        r: [{ name: 'Week of dinners', description: 'Plans a week of dinners. Use when they ask.' }],
+    }
+
+    it('shows what each Crew Member can do, its skills by name with a line, and no steps', async () => {
+        const { call, reserve } = await setup({ agents, skills })
+        const { data, text } = await call('crew_who_can')
+        const dept = (data as { crew: { dept: string }[] }).crew[0]!.dept
+        expect(data).toEqual({
+            crew: [
+                { name: 'Penny', for: 'Keeps the bills.', dept, switchedOn: true, skills: [{ name: 'Bill calendar', does: 'Puts every bill in one list.' }] },
+                { name: 'Rosie', for: 'Plans dinners.', dept, switchedOn: false, skills: [{ name: 'Week of dinners', does: 'Plans a week of dinners.' }] },
+                { name: 'Xena', for: '', dept, switchedOn: true, skills: 'notRead' },
+            ],
+        })
+        expect(text).not.toMatch(/SECRET|gmail-usage/)
+        expect(reserve.mock.calls.map(([calls]) => calls)).toEqual([3, 3])
+    })
+
+    it('looks only at the ones named, and refuses a crew too large to read', async () => {
+        expect(((await (await setup({ agents, skills })).call('crew_who_can', { crewMembers: ['rosie'] })).data as { crew: { name: string }[] }).crew.map(member => member.name)).toEqual(['Rosie'])
+        const crowd = Array.from({ length: 31 }, (_, at) => ({ id: `a${at}`, name: `A${at}`, status: 'idle', space_id: 'b1' }))
+        await expect((await setup({ agents: crowd })).call('crew_who_can')).rejects.toThrow('too large to read at once')
+    })
+
+    it('says who a home can add when nobody there has the skill', async () => {
+        const { ctx } = await setup({ agents, skills, templates: [{ id: 't1', name: 'Home Crew · Bills & Money', coworkers: [{ name: 'Penny', role: 'Bills & Money' }] }, { id: 't2', name: 'Home Crew · Travel', coworkers: [{ name: 'Marco', role: 'Travel' }] }] })
+        const { data } = await runTool({ ...ctx, personal: true }, 'crew_who_can', {})
+        const { notHere } = data as { notHere: { templateId: string; crewMember: string; skills: { name: string }[] }[] }
+        expect(notHere.map(one => [one.templateId, one.crewMember])).toEqual([['t2', 'Marco']])
+        expect(notHere[0]!.skills.map(skill => skill.name)).toContain('Day by day')
+    })
+})
+
 describe('crew_list_apps', () => {
     it('counts accounts by app and state, and shows no account, holder, typed name or secret', async () => {
         const { call } = await setup({
@@ -197,7 +238,7 @@ describe('what Chief reads', () => {
 
     it('lists its tools, each input as JSON Schema, the newer ones only where they are on', () => {
         const newest = ['crew_answer_approval', 'crew_stop_member', 'crew_archive_chats', 'crew_add_skill', 'crew_set_webhook', 'crew_saved_key', 'crew_delete_key', 'crew_delete_member', 'crew_delete_dept']
-        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', 'crew_set_up', ...CREW.slice(0, -1), ...newest, 'crew_invite', 'crew_requests', 'crew_list_apps', 'crew_status', 'crew_open_settings'])
+        expect(CHIEF_TOOLS.map(tool => tool.name)).toEqual(['crew_list_templates', 'crew_install_template', 'crew_list_depts', 'crew_create_dept', 'crew_rename_dept', 'crew_create_member', 'crew_set_up', ...CREW.slice(0, -1), ...newest, 'crew_invite', 'crew_requests', 'crew_who_can', 'crew_list_apps', 'crew_status', 'crew_open_settings'])
         const without = (left: string[]) => CHIEF_TOOLS.map(tool => tool.name).filter(name => !left.includes(name))
         expect(toolList({ crew: false, next: false }).map(tool => tool.name)).toEqual(without([...CREW, 'crew_set_up', 'crew_open_settings', ...newest]))
         expect(toolList({ crew: true, next: false }).map(tool => tool.name)).toEqual(without(newest))

@@ -209,6 +209,11 @@ Every `tools/call` also makes one `getWorkspace` (the status check), whose credi
 **`updateCoworker` is never open to the tools.** The chief caller's type excludes it, so Chief changes no Crew Member
 that exists: switching on or off is an admin's, in the apps (phone: PR #110).
 
+**The crew's skills (2026-12-31).** The lead needs no skill of its own: it knows whose they are. `crew_who_can`
+(`lib/chief-who-can.ts`) reads each Crew Member's skills, by name with one line, never their steps, one hub call each and at most 30.
+In a Personal workspace it also names who can be added (`notHere`, from `homeUseCases`). Rules v16, "You lead, the crew does the
+work": Chief or Butler hands the work to the one whose skill covers it, brings the result back and says who did it.
+
 ### 4. Service structure (engineers)
 
 - **Callers and keys.** `orgClient(config)` keeps `APP_OPERATIONS` and `ORG_KEY_APP`: getWorkspace, listTemplates,

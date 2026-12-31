@@ -14,7 +14,7 @@ export type AppOperation = (typeof APP_OPERATIONS)[number]
 // `runWorkspaceTool` reaches any tool of the hub by its name, so Chief's is held to CHIEF_WORKSPACE_TOOLS.
 export const CHIEF_OPERATIONS = ['listTemplates', 'listBoxes', 'listCoworkers', 'getCoworker', 'listCoworkerImages', 'runWorkspaceTool', 'getWorkspace', 'getWorkspaceAccess', 'getUsage'] as const satisfies readonly OrgOperation[]
 export type ChiefOperation = (typeof CHIEF_OPERATIONS)[number]
-const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules', 'list_ai_connections', 'get_team_status']
+const CHIEF_WORKSPACE_TOOLS: readonly string[] = ['list_vault', 'list_schedules', 'list_ai_connections', 'get_team_status', 'list_skills']
 
 // The writes behind an admin's Approve. Only the approve route (lib/router.ts) builds this client.
 // `deleteBox` is the one delete, of an empty Dept., after a second card; the other deletes go out as the admin (lib/person.ts).
