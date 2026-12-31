@@ -64,6 +64,7 @@ describe('the household budget book', () => {
     it('tells the Crew Member to take every number from the book, in a home\'s words', () => {
         expect(skill).toContain('Every number you say comes from a command')
         expect(skill).toMatch(/members\s+of this workspace only/)
-        expect(skill).not.toMatch(/rerun|coworker|\bagent\b|chief|\bbox\b|web app|business|customer/i)
+        expect(skill).toMatch(/Never delete, move, empty or reset the `budget` folder/)
+        expect(skill.replaceAll('$RERUN_WORKSPACE', '')).not.toMatch(/rerun|coworker|\bagent\b|chief|\bbox\b|web app|business|customer/i)
     })
 })

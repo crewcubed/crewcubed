@@ -11,7 +11,7 @@ import { HOME_CREW, HOME_CREW_NAME, HOME_TEMPLATES, homeSoul, type HomeCrewMembe
 
 const out = process.env.HOME_CREW_OUT
 const fileOf = (name: string) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`
-const built = (crew: HomeCrewMember[]) => crew.map(member => ({ name: member.name, cube: member.cube, role: member.role, dept: member.dept, description: member.description, connectors: member.connectors, soul: homeSoul(member), routine: member.routine }))
+const built = (crew: HomeCrewMember[]) => crew.map(member => ({ name: member.name, cube: member.cube, role: member.role, dept: member.dept, description: member.description, connectors: member.connectors, soul: homeSoul(member), routine: member.routine, toolSkills: member.toolSkills ?? [] }))
 
 describe.skipIf(!out)('the files the Template Studio is built from', () => {
     it('writes one per Personal template', () => {

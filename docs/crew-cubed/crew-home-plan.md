@@ -121,6 +121,8 @@ To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/ho
 Six of those eight joined the templates on his pick (Moving, New Baby, Wedding, Elder Care, Home Buying, Party & Hosting).
 A template whose Crew Member has no library cube brings its own: `template-cubes.md`.
 
+One more, Budget Book, is Penny with a budget tool she runs for the person: `home-budget.md`.
+
 ## Help first (Jason, 2026-12-27)
 
 "I want them to help out a little more before saying see a doctor, get legal or financial advice." So on health, money

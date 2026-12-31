@@ -101,8 +101,20 @@ def main():
             continue
         ic.call('POST', '/workspaces/%s/tools/upsert_schedule' % wid, dict(want, agentId=cid))
         result['routines'][member['name']] = 'created'
-    # The routines came after the first capture: capture again so the template carries them.
-    made = [n for n, state in result['routines'].items() if state == 'created']
+    # A skill with files of its own (chief/skills/<name>: SKILL.md and what stands beside it) is put on the studio
+    # Crew Member, so the template carries it. Nothing of it is run here: an install starts clean.
+    result['toolSkills'] = {}
+    for member in source['crew']:
+        for skill in member.get('toolSkills', []):
+            folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skills', skill)
+            with open(os.path.join(folder, 'SKILL.md')) as f:
+                head, body = f.read().split('---\n', 2)[1:]
+            described = [l.split(':', 1)[1].strip() for l in head.splitlines() if l.startswith('description:')][0]
+            files = [{'path': n, 'content': open(os.path.join(folder, n)).read()} for n in sorted(os.listdir(folder)) if n.endswith('.mjs')]
+            ic.call('POST', '/workspaces/%s/tools/upsert_skill' % wid, {'agentId': crew[member['name'].lower()]['id'], 'name': skill, 'description': described, 'body': body.lstrip(), 'files': files})
+            result['toolSkills'][member['name']] = skill
+    # The routines and the skills came after the first capture: capture again so the template carries them.
+    made = [n for n, state in result['routines'].items() if state == 'created'] + list(result['toolSkills'])
     if made:
         ids = [crew[member['name'].lower()]['id'] for member in source['crew']]
         ic.call('POST', '/templates/%s/capture' % result['template'], {'coworkerIds': ids, 'workspaceId': int(wid)})

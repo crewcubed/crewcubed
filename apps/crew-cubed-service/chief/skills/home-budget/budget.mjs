@@ -3,18 +3,18 @@
 // open-source Actual Budget server (MIT) as it is published, on the workspace's own machine, and talks to it with
 // Actual's own API. Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
-// Run from the Crew Member's files folder: node budget.mjs <command>. Everything it keeps is in ./budget.
+// node budget.mjs <command>, from any folder: the book is always the `budget` folder of the Crew Member's files.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // Both packages are released together: one version for the two.
 const ACTUAL_VERSION = '26.12.0'
-const PORT = 5006
-const SERVER = `http://127.0.0.1:${PORT}`
 const BOOK = 'Household'
 const STARTING_CATEGORIES = ['Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Health', 'Kids', 'Subscriptions', 'Fun', 'Savings', 'Other']
 
@@ -97,58 +97,120 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <table><thead><tr><th>Account</th><th class="n">Balance</th></tr></thead><tbody>${balances}</tbody></table></main></body></html>`
 }
 
-const home = () => resolve(process.env.BUDGET_HOME ?? 'budget')
-const answers = async () => {
+// One place whatever folder the command is run from: a book looked for where the shell happens to be is a second book.
+const files = () => resolve(process.env.RERUN_WORKSPACE ?? '.')
+const home = () => join(files(), 'budget')
+const password = () => readFileSync(join(home(), '.password'), 'utf8').trim()
+const isSetUp = () => existsSync(join(home(), '.password'))
+
+// Every book has a port of its own: another Crew Member of the workspace may keep one on the same machine.
+const portFile = () => join(home(), 'port')
+const server = () => `http://127.0.0.1:${readFileSync(portFile(), 'utf8').trim()}`
+const freePort = () =>
+    new Promise((done, failed) => {
+        const probe = createServer().once('error', failed)
+        probe.listen(0, '127.0.0.1', () => {
+            const { port } = probe.address()
+            probe.close(() => done(port))
+        })
+    })
+
+async function call(path, body) {
+    const answer = await fetch(`${server()}${path}`, { signal: AbortSignal.timeout(5000), ...(body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) })
+    return { ok: answer.ok, data: (await answer.json().catch(() => null))?.data }
+}
+
+// 'ours' only when the server takes this book's password, or waits for its first one.
+async function whoAnswers() {
+    if (!existsSync(portFile())) return 'nobody'
     try {
-        return (await fetch(`${SERVER}/info`, { signal: AbortSignal.timeout(2000) })).ok
+        const { ok, data } = await call('/account/needs-bootstrap')
+        if (!ok || !data) return 'stranger'
+        if (!data.bootstrapped) return 'ours'
+        return (await call('/account/login', { loginMethod: 'password', password: password() })).data?.token ? 'ours' : 'stranger'
     } catch {
-        return false
+        return 'nobody'
     }
 }
 
 // The machine keeps no background services, so the server is started whenever it is not answering.
 async function start() {
-    if (await answers()) return 'already running'
-    const dir = home()
-    const log = openSync(join(dir, 'server.log'), 'a')
+    const before = await whoAnswers()
+    if (before === 'ours') return 'already running'
+    if (before === 'stranger' || !existsSync(portFile())) writeFileSync(portFile(), String(await freePort()))
+    const log = openSync(join(home(), 'server.log'), 'a')
     const child = spawn(process.execPath, ['build/app.js'], {
-        cwd: join(dir, 'node_modules/@actual-app/sync-server'),
-        env: { ...process.env, PORT: String(PORT), ACTUAL_DATA_DIR: join(dir, 'data') },
+        cwd: join(home(), 'node_modules/@actual-app/sync-server'),
+        env: { ...process.env, ACTUAL_PORT: readFileSync(portFile(), 'utf8').trim(), ACTUAL_HOSTNAME: '127.0.0.1', ACTUAL_DATA_DIR: join(home(), 'data') },
         detached: true,
         stdio: ['ignore', log, log],
     })
     child.unref()
-    for (let tries = 0; tries < 40; tries++) {
-        if (await answers()) return 'started'
+    for (let tries = 0; tries < 60; tries++) {
+        const now = await whoAnswers()
+        if (now === 'ours') return 'started'
+        if (now === 'stranger') throw new Error('The budget book is there but does not take its password. Nothing was changed: ask the Crew Cubed team, and delete nothing.')
         await new Promise(done => setTimeout(done, 250))
     }
     throw new Error('The budget server did not start. See budget/server.log.')
 }
 
-const password = () => readFileSync(join(home(), '.password'), 'utf8').trim()
-
-async function book(work) {
-    if (!existsSync(join(home(), '.password'))) throw new Error('The budget book is not set up yet. Run: node budget.mjs setup')
-    await start()
-    mkdirSync(join(home(), 'cache'), { recursive: true })
-    const api = createRequire(join(home(), 'package.json'))('@actual-app/api')
-    await api.init({ dataDir: join(home(), 'cache'), serverURL: SERVER, password: password() })
+const isAlive = pid => {
     try {
-        const local = async () => (await api.getBudgets()).find(budget => budget.id && budget.name === BOOK)
-        if (!(await local())) {
-            const remote = (await api.getBudgets()).find(budget => budget.state === 'remote' && budget.name === BOOK)
-            if (remote) await api.downloadBudget(remote.groupId)
-            else await api.internal.send('create-budget', { budgetName: BOOK, avoidUpload: false })
-        }
-        await api.loadBudget((await local()).id)
-        await api.sync()
-        const result = await work(api)
-        await api.sync()
-        return result
-    } finally {
-        await api.shutdown()
+        process.kill(pid, 0)
+        return true
+    } catch {
+        return false
     }
 }
+
+// One command at a time: two at once (a chat and a routine) leave the book out of step with itself. The lock of a
+// command that died is taken over.
+async function alone(work) {
+    const lock = join(home(), 'lock')
+    for (let tries = 0; ; tries++) {
+        try {
+            writeFileSync(lock, String(process.pid), { flag: 'wx' })
+            break
+        } catch (err) {
+            if (err.code !== 'EEXIST') throw err
+            const holder = Number(existsSync(lock) && readFileSync(lock, 'utf8'))
+            if (holder && !isAlive(holder)) rmSync(lock, { force: true })
+            else if (tries > 240) throw new Error('The budget book is busy with another job. Try again in a minute.')
+            else await new Promise(done => setTimeout(done, 250))
+        }
+    }
+    try {
+        return await work()
+    } finally {
+        rmSync(lock, { force: true })
+    }
+}
+
+const book = work =>
+    alone(async () => {
+        if (!isSetUp()) throw new Error('The budget book is not set up yet. Run the command: setup')
+        await start()
+        if (!(await call('/account/needs-bootstrap')).data.bootstrapped && !(await call('/account/bootstrap', { password: password() })).ok) throw new Error('The budget server refused its password.')
+        const api = createRequire(join(home(), 'package.json'))('@actual-app/api')
+        // The server holds the book. Each command works on a copy of its own and gives it back, so no damaged copy stays.
+        const copy = mkdtempSync(join(tmpdir(), 'budget-'))
+        await api.init({ dataDir: copy, serverURL: server(), password: password() })
+        try {
+            const kept = (await api.getBudgets()).filter(budget => budget.state === 'remote' && budget.name === BOOK)
+            if (kept.length > 1) throw new Error('There are two budget books here. Nothing was changed: ask the Crew Cubed team.')
+            if (kept.length) await api.downloadBudget(kept[0].groupId)
+            else await api.internal.send('create-budget', { budgetName: BOOK, avoidUpload: false })
+            await api.loadBudget((await api.getBudgets()).find(budget => budget.id && budget.name === BOOK).id)
+            await api.sync()
+            const result = await work(api)
+            await api.sync()
+            return result
+        } finally {
+            await api.shutdown()
+            rmSync(copy, { recursive: true, force: true })
+        }
+    })
 
 const named = (list, name, what) => {
     const found = list.find(item => item.name.toLowerCase() === String(name ?? '').toLowerCase())
@@ -183,14 +245,11 @@ const COMMANDS = {
         mkdirSync(join(dir, 'data'), { recursive: true })
         if (!existsSync(join(dir, 'package.json'))) writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'budget-book', private: true }))
         if (!existsSync(join(dir, 'node_modules/@actual-app/api')))
-            execFileSync('npm', ['install', '--no-audit', '--no-fund', '--omit=dev', `@actual-app/sync-server@${ACTUAL_VERSION}`, `@actual-app/api@${ACTUAL_VERSION}`], { cwd: dir, stdio: 'inherit' })
-        await start()
-        if (!existsSync(join(dir, '.password'))) {
-            const secret = randomBytes(16).toString('hex')
-            const made = await fetch(`${SERVER}/account/bootstrap`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: secret }) })
-            if (!made.ok) throw new Error(`The budget server refused its password (${made.status}).`)
-            writeFileSync(join(dir, '.password'), secret, { mode: 0o600 })
-            chmodSync(join(dir, '.password'), 0o600)
+            execFileSync('npm', ['install', '--no-audit', '--no-fund', '--omit=dev', `@actual-app/sync-server@${ACTUAL_VERSION}`, `@actual-app/api@${ACTUAL_VERSION}`], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] })
+        // Kept before the server takes it: a setup cut short goes on from here with the same one.
+        if (!isSetUp()) {
+            if (existsSync(join(dir, 'data', 'server-files', 'account.sqlite'))) throw new Error('A budget book is already here without its password. Nothing was changed: ask the Crew Cubed team, and delete nothing.')
+            writeFileSync(join(dir, '.password'), randomBytes(16).toString('hex'), { mode: 0o600 })
         }
         return book(async api => {
             const have = new Set((await api.getCategories()).map(category => category.name))
@@ -198,8 +257,8 @@ const COMMANDS = {
             return { ready: true, book: BOOK, categories: (await api.getCategories()).filter(category => !category.is_income).map(category => category.name) }
         })
     },
-    status: async () => ({ setUp: existsSync(join(home(), '.password')), running: await answers() }),
-    start: async () => ({ server: await start() }),
+    status: async () => ({ setUp: isSetUp(), running: (await whoAnswers()) === 'ours', book: home() }),
+    start: () => alone(async () => ({ server: await start() })),
     accounts: () => book(async api => Promise.all((await api.getAccounts()).filter(account => !account.closed).map(async account => ({ name: account.name, balance: money(await api.getAccountBalance(account.id)) })))),
     'add-account': ([name, balance = '0']) => book(async api => ({ added: name, id: await api.createAccount({ name, type: 'checking', offbudget: false }, toCents(balance)) })),
     categories: () => book(async api => (await api.getCategories()).map(category => ({ name: category.name, for: category.is_income ? 'money in' : 'money out' }))),
@@ -269,9 +328,9 @@ const COMMANDS = {
         book(async api => {
             if (!isMonth(month)) throw new Error('The month is YYYY-MM.')
             const { summary, accounts } = await monthOf(api, month)
-            mkdirSync(resolve('published'), { recursive: true })
+            mkdirSync(join(files(), 'published'), { recursive: true })
             const file = join('published', `budget-${month}.html`)
-            writeFileSync(resolve(file), reportHtml(summary, accounts))
+            writeFileSync(join(files(), file), reportHtml(summary, accounts))
             return { page: file, moneyIn: money(summary.income), moneyOut: money(summary.totalSpent), leftOver: money(summary.left) }
         }),
 }
@@ -283,10 +342,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         console.error(`Commands: ${Object.keys(COMMANDS).join(', ')}`)
         process.exit(2)
     }
+    // Actual tells its whole life on the console, the person's entries included: only the answer is printed.
+    for (const kind of ['log', 'info', 'debug', 'warn', 'error']) console[kind] = () => {}
     run(args).then(
-        result => console.log(JSON.stringify(result, null, 2)),
+        result => process.stdout.write(`${JSON.stringify(result, null, 2)}\n`),
         err => {
-            console.error(`Could not do it: ${err instanceof Error ? err.message : err}`)
+            process.stderr.write(`Could not do it: ${err instanceof Error ? err.message : err}\n`)
             process.exit(1)
         },
     )

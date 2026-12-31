@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { CUBE_NAMES, HOME_CUBE_NAMES } from '@rerun/contracts'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -55,9 +56,9 @@ describe('the Personal templates beside the Home Crew', () => {
     const members = HOME_TEMPLATES.flatMap(template => template.crew)
     const memberOf = (title: string) => HOME_TEMPLATES.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!
 
-    it('are sixteen, each under a name only a Personal workspace is offered', () => {
+    it('are seventeen, each under a name only a Personal workspace is offered', () => {
         expect(HOME_TEMPLATES.map(template => template.name)).toEqual(
-            [...FIRST_TEN, 'Moving', 'New Baby', 'Wedding', 'Elder Care', 'Home Buying', 'Party & Hosting'].map(title => `Home Crew · ${title}`),
+            [...FIRST_TEN, 'Moving', 'New Baby', 'Wedding', 'Elder Care', 'Home Buying', 'Party & Hosting', 'Budget Book'].map(title => `Home Crew · ${title}`),
         )
         for (const template of HOME_TEMPLATES) {
             expect(isPersonalTemplate(template), template.name).toBe(true)
@@ -69,9 +70,13 @@ describe('the Personal templates beside the Home Crew', () => {
     })
 
     it('share no name and no Wing with the Home Crew or with each other, and wear the cube their name always wears', () => {
-        const all = [...HOME_CREW, ...members]
+        // One template brings a Crew Member of the Home Crew again with a tool of her own: same name, cube and Wing.
+        const again = members.filter(member => member.toolSkills?.length && HOME_CREW.some(one => one.name === member.name && one.cube === member.cube && one.dept === member.dept))
+        expect(again.map(member => member.name)).toEqual(['Penny'])
+        const all = [...HOME_CREW, ...members.filter(member => !again.includes(member))]
         expect(new Set(all.map(member => member.name)).size).toBe(all.length)
         expect(new Set(all.map(member => member.dept)).size).toBe(all.length)
+        for (const skill of members.flatMap(member => member.toolSkills ?? [])) expect(existsSync(new URL(`../chief/skills/${skill}/SKILL.md`, import.meta.url)), skill).toBe(true)
         for (const member of members) {
             expect(CUBE_NAMES, member.name).toContain(member.cube)
             expect(CORE_CUBES[member.name], member.name).toBe(member.cube)
@@ -96,7 +101,7 @@ describe('the Personal templates beside the Home Crew', () => {
     it('end a tip on health or the law with its line, and nobody else gives such tips', () => {
         expect(homeSoul(memberOf('Health & Fitness'))).toContain(ADVICE_LINES.health)
         expect(homeSoul(memberOf('Letters & Paperwork'))).toContain(ADVICE_LINES.law)
-        expect(members.filter(member => member.advice?.length).map(member => member.name)).toEqual(['Finn', 'Jules', 'June', 'Ada', 'Kip'])
+        expect(members.filter(member => member.advice?.length).map(member => member.name)).toEqual(['Finn', 'Jules', 'June', 'Ada', 'Kip', 'Penny'])
     })
 
     it('book, buy or apply only on a yes to that one', () => {
@@ -131,7 +136,7 @@ describe('the Personal templates beside the Home Crew', () => {
         const rules = readFileSync(new URL('../chief/butler-parts.md', import.meta.url), 'utf8')
         expect(rules).toContain('**Health, money and law: help first.**')
         const helped = [...HOME_CREW, ...members].filter(member => member.advice?.length)
-        expect(helped.map(member => member.name)).toEqual(['Rosie', 'Penny', 'Finn', 'Jules', 'June', 'Ada', 'Kip'])
+        expect(helped.map(member => member.name)).toEqual(['Rosie', 'Penny', 'Finn', 'Jules', 'June', 'Ada', 'Kip', 'Penny'])
         for (const member of helped) {
             const soul = homeSoul(member)
             expect(soul, member.name).toContain('Give the fullest useful general answer before you mention a professional')
@@ -160,7 +165,7 @@ describe('the Personal templates beside the Home Crew', () => {
 
 describe('the templates with skills, picked or still candidates', () => {
     const members = HOME_CANDIDATES.flatMap(template => template.crew)
-    const taken = [...HOME_CREW, ...HOME_TEMPLATES.flatMap(template => template.crew)]
+    const taken = [...HOME_CREW, ...HOME_TEMPLATES.flatMap(template => template.crew).filter(member => !member.toolSkills?.length)]
     const skilled = [...HOME_TEMPLATES.filter(template => !FIRST_TEN.includes(template.crew[0]!.role)), ...HOME_CANDIDATES]
     const soulOf = (title: string) => homeSoul(skilled.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!)
 
