@@ -25,7 +25,8 @@ export const HOME_CREW_NAME: string = source.name
 export const HOME_CREW = source.crew as HomeCrewMember[]
 
 // The Personal templates beside it: one Crew Member each, named "Home Crew · …" (chief/home-templates.json).
-export type HomeTemplate = { name: string; description: string; crew: HomeCrewMember[] }
+// `why` and `power`: what the template is for, kept for our own review pages and never shown to a person.
+export type HomeTemplate = { name: string; description: string; why?: string; power?: string; crew: HomeCrewMember[] }
 export const HOME_TEMPLATES = more.templates as HomeTemplate[]
 
 // Templates written in full for Jason to pick from (chief/home-candidates.json): built nowhere, offered to nobody.

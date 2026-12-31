@@ -49,13 +49,15 @@ describe('the Home Crew', () => {
     })
 })
 
+const FIRST_TEN = ['Health & Fitness', 'Travel', 'Home Upkeep', 'Pets', 'Tutor', 'Job Hunt', 'Scam Guard', 'Letters & Paperwork', 'Kids & School', 'Gifts & Occasions']
+
 describe('the Personal templates beside the Home Crew', () => {
     const members = HOME_TEMPLATES.flatMap(template => template.crew)
     const memberOf = (title: string) => HOME_TEMPLATES.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!
 
-    it('are ten, each under a name only a Personal workspace is offered', () => {
+    it('are sixteen, each under a name only a Personal workspace is offered', () => {
         expect(HOME_TEMPLATES.map(template => template.name)).toEqual(
-            ['Health & Fitness', 'Travel', 'Home Upkeep', 'Pets', 'Tutor', 'Job Hunt', 'Scam Guard', 'Letters & Paperwork', 'Kids & School', 'Gifts & Occasions'].map(title => `Home Crew · ${title}`),
+            [...FIRST_TEN, 'Moving', 'New Baby', 'Wedding', 'Elder Care', 'Home Buying', 'Party & Hosting'].map(title => `Home Crew · ${title}`),
         )
         for (const template of HOME_TEMPLATES) {
             expect(isPersonalTemplate(template), template.name).toBe(true)
@@ -94,7 +96,7 @@ describe('the Personal templates beside the Home Crew', () => {
     it('end a tip on health or the law with its line, and nobody else gives such tips', () => {
         expect(homeSoul(memberOf('Health & Fitness'))).toContain(ADVICE_LINES.health)
         expect(homeSoul(memberOf('Letters & Paperwork'))).toContain(ADVICE_LINES.law)
-        expect(members.filter(member => member.advice?.length).map(member => member.name)).toEqual(['Finn', 'Jules'])
+        expect(members.filter(member => member.advice?.length).map(member => member.name)).toEqual(['Finn', 'Jules', 'June', 'Ada', 'Kip'])
     })
 
     it('book, buy or apply only on a yes to that one', () => {
@@ -129,7 +131,7 @@ describe('the Personal templates beside the Home Crew', () => {
         const rules = readFileSync(new URL('../chief/butler-parts.md', import.meta.url), 'utf8')
         expect(rules).toContain('**Health, money and law: help first.**')
         const helped = [...HOME_CREW, ...members].filter(member => member.advice?.length)
-        expect(helped.map(member => member.name)).toEqual(['Rosie', 'Penny', 'Finn', 'Jules'])
+        expect(helped.map(member => member.name)).toEqual(['Rosie', 'Penny', 'Finn', 'Jules', 'June', 'Ada', 'Kip'])
         for (const member of helped) {
             const soul = homeSoul(member)
             expect(soul, member.name).toContain('Give the fullest useful general answer before you mention a professional')
@@ -156,21 +158,22 @@ describe('the Personal templates beside the Home Crew', () => {
     })
 })
 
-describe('the candidates Jason picks from', () => {
+describe('the templates with skills, picked or still candidates', () => {
     const members = HOME_CANDIDATES.flatMap(template => template.crew)
     const taken = [...HOME_CREW, ...HOME_TEMPLATES.flatMap(template => template.crew)]
-    const soulOf = (title: string) => homeSoul(HOME_CANDIDATES.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!)
+    const skilled = [...HOME_TEMPLATES.filter(template => !FIRST_TEN.includes(template.crew[0]!.role)), ...HOME_CANDIDATES]
+    const soulOf = (title: string) => homeSoul(skilled.find(template => template.name === `Home Crew · ${title}`)!.crew[0]!)
 
     it('are Personal templates of one Crew Member, each with skills, its limits and a reason to exist', () => {
-        for (const template of HOME_CANDIDATES) {
+        for (const template of skilled) {
             expect(isPersonalTemplate(template), template.name).toBe(true)
             expect(templateIsFor(template, 'work'), template.name).toBe(false)
             expect(template.crew, template.name).toHaveLength(1)
             const [member] = template.crew as [(typeof members)[number]]
             expect(template.name).toBe(`Home Crew · ${member.role}`)
             expect(template.description.length, template.name).toBeLessThanOrEqual(120)
-            expect(template.why.length, template.name).toBeGreaterThan(40)
-            expect(template.power.length, template.name).toBeGreaterThan(40)
+            expect(template.why?.length, template.name).toBeGreaterThan(40)
+            expect(template.power?.length, template.name).toBeGreaterThan(40)
             expect(member.skills?.length, member.name).toBeGreaterThanOrEqual(4)
             for (const skill of member.skills ?? []) expect(skill.steps.length, `${member.name}: ${skill.name}`).toBeGreaterThanOrEqual(3)
             expect(member.never?.length, member.name).toBeGreaterThanOrEqual(3)
@@ -178,7 +181,7 @@ describe('the candidates Jason picks from', () => {
         }
     })
 
-    it('take no name, Wing or cube somebody already has', () => {
+    it('take no name, Wing or cube somebody already has while they are candidates', () => {
         const names = [...taken.map(member => member.name), ...members.map(member => member.name)]
         expect(new Set(names).size).toBe(names.length)
         for (const member of members) expect(CORE_CUBES[member.name], member.name).toBeUndefined()
@@ -190,7 +193,7 @@ describe('the candidates Jason picks from', () => {
     })
 
     it('carry their skills in their instructions, in the words of a home', () => {
-        for (const template of HOME_CANDIDATES) {
+        for (const template of skilled) {
             const [member] = template.crew as [(typeof members)[number]]
             const soul = homeSoul(member)
             expect(forbiddenIn(soul), member.name).toEqual([])
@@ -215,6 +218,6 @@ describe('the candidates Jason picks from', () => {
     })
 
     it('leave the templates already built as they were', () => {
-        for (const member of taken) expect(homeSoul(member)).not.toMatch(/## Your skills|## What you never do/)
+        for (const member of taken.filter(one => HOME_CREW.includes(one) || FIRST_TEN.includes(one.role))) expect(homeSoul(member)).not.toMatch(/## Your skills|## What you never do/)
     })
 })
