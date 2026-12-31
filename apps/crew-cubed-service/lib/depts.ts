@@ -64,6 +64,21 @@ export async function installOne(org: Call<'installTemplates'>, workspaceId: num
     return result
 }
 
+const crewAnswer = z.object({ agents: z.array(z.object({ name: z.string() })) })
+export const crewNames = async (org: Call<'listCoworkers'>, workspaceId: number): Promise<Set<string>> =>
+    new Set(crewAnswer.parse(await org('listCoworkers', { params: { workspaceId } })).agents.map(member => member.name.trim().toLowerCase()))
+export const listed = (names: string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
+
+// A home has one of each Crew Member: the Home Crew also comes one by one. The templates that bring only who is missing,
+// none when everybody is here. Without a template of one for somebody missing, the whole is added as asked.
+export function withoutThoseHere(template: OrganizationTemplate, offered: OrganizationTemplate[], here: Set<string>): string[] {
+    const isHere = (member: { name: string }) => here.has(member.name.trim().toLowerCase())
+    const missing = template.coworkers.filter(member => !isHere(member))
+    if (missing.length === template.coworkers.length) return [template.id]
+    const alone = missing.map(member => offered.find(one => one.coworkers.length === 1 && one.coworkers[0]?.name === member.name)?.id)
+    return alone.every(id => id !== undefined) ? (alone as string[]) : [template.id]
+}
+
 export async function createDeptNamed(org: Call<'listBoxes' | 'createBoxes'>, workspaceId: number, name: string): Promise<Box> {
     if ((await listBoxes(org, workspaceId)).some(box => sameDeptName(box.name, name))) throw new ServiceError('duplicateDeptName', `A Dept. called ${name} already exists.`)
     await org('createBoxes', { params: { workspaceId }, body: { names: [name] } })

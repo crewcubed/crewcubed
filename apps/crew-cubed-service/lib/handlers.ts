@@ -4,15 +4,16 @@ import { z } from 'zod'
 
 import { CORE_CREW_ART } from '../catalog/art.js'
 import { wearOwnCubes } from './core-cubes.js'
-import { createDeptNamed, offeredTemplates, installDept, installOne, listBoxes, renameDeptTo } from './depts.js'
+import { createDeptNamed, crewNames, offeredTemplates, installDept, installOne, listBoxes, listed, renameDeptTo, withoutThoseHere } from './depts.js'
 import { ServiceError } from './errors.js'
 import { HubFailed, HubNotFound, type OrgCall } from './hub.js'
+import { homeUseCases } from './home-crew.js'
 import { requireAdmin, type Caller } from './identity.js'
 import type { WorkspaceKind } from './workspace-kind.js'
 
 export async function catalog(org: OrgCall, workspaceId: number, kind: WorkspaceKind = 'work'): Promise<CoreCrewCatalog> {
     const { core, library } = await offeredTemplates(org, workspaceId, kind)
-    return { kind, core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers, art: CORE_CREW_ART[template.id] ?? null })), library }
+    return { kind, core: core.map(template => ({ id: template.id, name: template.name, description: template.description, members: template.coworkers.map(member => ({ ...member, ...(kind === 'personal' && { skills: homeUseCases(template.name, member.name) }) })), art: CORE_CREW_ART[template.id] ?? null })), library }
 }
 
 const boxes = (org: OrgCall, caller: Caller) => listBoxes(org, caller.workspaceId)
@@ -34,12 +35,16 @@ export async function installTemplate(org: OrgCall, caller: Caller, body: unknow
     const { core, library } = await offeredTemplates(org, caller.workspaceId, kind)
     if (![...core, ...library].some(template => template.id === input.templateId)) throw new ServiceError('notInCatalog', 'This template is not in the Crew Cubed library.')
     const dept = installDept(await boxes(org, caller), input.deptId)
-    const result = await installOne(org, caller.workspaceId, input.templateId, dept)
-    if (result.alreadyInstalled) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
-    if (core.some(template => template.id === input.templateId)) await wearOwnCubes(org, org, caller.workspaceId, result.coworkerIds)
+    const chosen = core.find(template => template.id === input.templateId)
+    const wanted = kind === 'personal' && chosen ? withoutThoseHere(chosen, core, await crewNames(org, caller.workspaceId)) : [input.templateId]
+    if (wanted.length === 0) throw new ServiceError('alreadyInstalled', `${listed(chosen?.coworkers.map(member => member.name) ?? [])} ${chosen?.coworkers.length === 1 ? 'is' : 'are'} already in your crew.`)
+    const coworkerIds: string[] = []
+    for (const templateId of wanted) coworkerIds.push(...((entry => (entry.alreadyInstalled ? [] : entry.coworkerIds))(await installOne(org, caller.workspaceId, templateId, dept))))
+    if (coworkerIds.length === 0) throw new ServiceError('alreadyInstalled', `This template is already in your workspace.`)
+    if (core.some(template => template.id === input.templateId)) await wearOwnCubes(org, org, caller.workspaceId, coworkerIds)
     const landed = dept ?? (await boxes(org, caller))[0]
     if (!landed) throw new ServiceError('hubUnavailable', 'The template could not be installed. Try again in a moment.')
-    return { templateId: input.templateId, deptId: landed.id, memberIds: result.coworkerIds, warnings: [] }
+    return { templateId: input.templateId, deptId: landed.id, memberIds: coworkerIds, warnings: [] }
 }
 
 export async function createDept(org: OrgCall, caller: Caller, body: unknown): Promise<Dept> {

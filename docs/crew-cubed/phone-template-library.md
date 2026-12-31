@@ -59,6 +59,7 @@ The library is read again when the person, the workspace or its `rerunTemplates`
 - **Library** (`src/app/templates/index.tsx`): back button and search field, then three tabs:
   Core Crew, **Specialists** and Use Cases (Jason, 2026-12-17: one name on both apps; the tab that listed
   every agent of every template is gone, since it led to the same templates).
+  - In a Personal workspace, Specialists and Use Cases hold the Personal templates of one Crew Member, from the service's catalog (`crew-home-plan.md`).
   - *Specialists* (the templates): category chips (All plus the categories present, most used first, Other
     last; hidden when there is only one), one Crew badge card per template, featured first, then the newest
     published, as the web orders it. Search reads a template's title, tagline, its agents' names and roles,

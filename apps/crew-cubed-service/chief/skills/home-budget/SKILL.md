@@ -1,6 +1,6 @@
 ---
 name: home-budget
-description: Use when the person asks about their household money: set up a budget, record what was spent or earned, bring in a bank statement, set a monthly budget for a category, see where the month went, or get a budget page to look at.
+description: Keeps your household budget in a private budget book, with a page for each month. Use when the person asks about their household money: set up a budget, record what was spent or earned, bring in a bank statement, set a monthly budget for a category, see where the month went, or get a budget page to look at.
 ---
 
 # The household budget book

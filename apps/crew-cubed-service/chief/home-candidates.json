@@ -23,6 +23,7 @@
           "skills": [
             {
               "name": "Lease in plain words",
+              "what": "Reads your lease and says what you are agreeing to",
               "when": "When they give you a lease, a renewal or a rent increase.",
               "steps": [
                 "Write a one-page summary: rent and when it is due, late fee, deposit, length, notice to leave, renewal terms, who pays which bills, pets, guests, subletting, repairs.",
@@ -33,6 +34,7 @@
             },
             {
               "name": "Move-in record",
+              "what": "Records the state of the place on the day you move in",
               "when": "In the first week of a lease.",
               "steps": [
                 "Give the room-by-room list of photos and videos to take, with what to capture in each.",
@@ -42,6 +44,7 @@
             },
             {
               "name": "Repair request",
+              "what": "Writes a repair request that gets an answer",
               "when": "When something breaks or is unsafe.",
               "steps": [
                 "Write the request: what is wrong, since when, what it affects, photos attached, a reasonable date.",
@@ -52,6 +55,7 @@
             },
             {
               "name": "Deposit back",
+              "what": "Gets your deposit back, with proof",
               "when": "From the notice to leave.",
               "steps": [
                 "Give the notice letter and the date it must arrive by.",
@@ -101,6 +105,7 @@
           "skills": [
             {
               "name": "School list",
+              "what": "Builds a balanced college list that fits you and your budget",
               "when": "At the start, and when grades or scores change.",
               "steps": [
                 "Build a list of eight to twelve schools in three groups: likely, target and reach, from each school's own admission numbers.",
@@ -110,6 +115,7 @@
             },
             {
               "name": "Deadline calendar",
+              "what": "Puts every deadline in one calendar, worked back",
               "when": "When the list is set, and each week.",
               "steps": [
                 "Put every date on one calendar: early and regular applications, aid forms, scholarships, tests, deposits.",
@@ -119,6 +125,7 @@
             },
             {
               "name": "Essay coach",
+              "what": "Coaches the essay so it stays yours",
               "when": "When they start or share an essay.",
               "steps": [
                 "Ask questions until a real story with a small moment shows up.",
@@ -129,6 +136,7 @@
             },
             {
               "name": "Aid and offers",
+              "what": "Finds aid and compares offers by what you really pay",
               "when": "When aid forms open, and when offers arrive.",
               "steps": [
                 "List each aid form with what it needs and its deadline, and the documents to gather.",

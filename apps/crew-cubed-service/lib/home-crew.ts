@@ -5,8 +5,8 @@ import candidates from '../chief/home-candidates.json' with { type: 'json' }
 import more from '../chief/home-templates.json' with { type: 'json' }
 
 export type AdviceSubject = 'health' | 'money' | 'law'
-// A procedure written into a Crew Member's instructions: when it applies, then its steps in order.
-type HomeSkill = { name: string; when: string; steps: string[] }
+// A skill of its own, installed on it and loaded when the job comes up. `what` is the line the library's Use Cases show.
+type HomeSkill = { name: string; what: string; when: string; steps: string[] }
 export type HomeCrewMember = {
     name: string
     cube: string
@@ -18,6 +18,8 @@ export type HomeCrewMember = {
     dept: string
     description: string
     connectors: string[]
+    // The Home Crew only: what the template that brings this one alone says of it.
+    alone?: string
     how: string
     advice?: AdviceSubject[]
     skills?: HomeSkill[]
@@ -31,7 +33,22 @@ export const HOME_CREW = source.crew as HomeCrewMember[]
 // The Personal templates beside it: one Crew Member each, named "Home Crew · …" (chief/home-templates.json).
 // `why` and `power`: what the template is for, kept for our own review pages and never shown to a person.
 export type HomeTemplate = { name: string; description: string; why?: string; power?: string; crew: HomeCrewMember[] }
-export const HOME_TEMPLATES = more.templates as HomeTemplate[]
+// Each of the Home Crew can be added alone too: the same Crew Member, in a template of one.
+export const HOME_SINGLES: HomeTemplate[] = HOME_CREW.map(member => ({ name: `${HOME_CREW_NAME} · ${member.role}`, description: member.alone as string, crew: [member] }))
+export const HOME_TEMPLATES: HomeTemplate[] = [...HOME_SINGLES, ...(more.templates as HomeTemplate[])]
+
+// What the library shows a Crew Member can do, by the template's name and theirs.
+export function homeUseCases(template: string, member: string): { name: string; description: string }[] {
+    const crew = template.trim() === HOME_CREW_NAME ? HOME_CREW : (HOME_TEMPLATES.find(one => one.name === template.trim())?.crew ?? [])
+    return (crew.find(one => one.name === member)?.skills ?? []).map(({ name, what }) => ({ name, description: `${what}.` }))
+}
+
+// A skill as it is installed: the description is what the Crew Member picks it by.
+export const homeSkillFile = ({ name, what, when, steps }: HomeSkill): { name: string; description: string; body: string } => ({
+    name,
+    description: `${what}. Use ${when.charAt(0).toLowerCase()}${when.slice(1)}`,
+    body: `${what}.\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\nFollow the steps in order. Skip one only when its answer is already in the Brain or in what the person said, and never ask for more than two things at once. Your own rules still hold.\n`,
+})
 
 // Templates written in full for Jason to pick from (chief/home-candidates.json): built nowhere, offered to nobody.
 // A candidate may have no cube yet.
@@ -70,7 +87,7 @@ export function homeSoul(member: Omit<HomeCrewMember, 'cube'>): string {
         `The page this crew was chosen from describes your job like this (there, "you" means the person you work for):\n\n> ${member.description}`,
         '## How you work',
         member.how,
-        ...(member.skills?.length ? ['## Your skills', 'Each is a procedure: follow its steps in order when it applies, and say which step you are on when the job is long.', ...member.skills.map(skill => `### ${skill.name}\n${skill.when}\n${skill.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`)] : []),
+        ...(member.skills?.length ? ['## Your skills', `You have a skill for each of your main jobs: ${member.skills.map(skill => skill.name).join(', ')}. When one of these jobs comes up, load its skill before you answer and follow its steps.`] : []),
         ...(member.never?.length ? ['## What you never do', member.never.map(line => `- ${line}`).join('\n')] : []),
         '## House rules',
         [...HOUSE_RULES, ...advice.map(line => line.slice(2))].map(rule => `- ${rule}`).join('\n'),

@@ -9,6 +9,8 @@ import CoreCrewDetail from '@/app/templates/core/[id]'
 import { installCoreTemplate } from '@/data/crew-cubed-service'
 
 let mockRole: 'admin' | 'member' = 'admin'
+const mockSales = [{ id: 'sales', name: 'Sales Crew', description: 'Finds leads and follows them up.', members: [{ name: 'Ann Lee', role: 'Rep' }, { name: 'Bo Diaz', role: 'Closer' }], art: null }]
+let mockItems: object[] = mockSales
 
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default)
 jest.mock('expo-router', () => {
@@ -37,7 +39,7 @@ jest.mock('@/components/ui/SegmentedControl', () => {
 jest.mock('@/components/templates/useCrewCubedTemplates', () => ({ useCrewCubedTemplates: () => ({ state: 'ready', templates: [], reload: () => {}, refreshing: false }) }))
 jest.mock('@/data/useForemanName', () => ({ useChiefOfStaff: () => false }))
 jest.mock('@/data/crew-cubed-service', () => ({
-    useCoreCrewCatalog: () => ({ state: 'ready', items: [{ id: 'sales', name: 'Sales Crew', description: 'Finds leads and follows them up.', members: [{ name: 'Ann Lee', role: 'Rep' }, { name: 'Bo Diaz', role: 'Closer' }], art: null }], library: {}, reload: () => {} }),
+    useCoreCrewCatalog: () => ({ state: 'ready', items: mockItems, library: {}, reload: () => {} }),
     listDepts: jest.fn(async () => [{ id: 'b1', name: 'Sales' }]),
     createDept: jest.fn(),
     installCoreTemplate: jest.fn(async () => ({ templateId: 'sales', deptId: 'b1', memberIds: ['c1', 'c2'], warnings: [] })),
@@ -82,6 +84,23 @@ describe('the Core Crew on the phone', () => {
         await fireEvent.press(screen.getByText('Add to My Crew'))
         await waitFor(() => expect(installCoreTemplate).toHaveBeenCalledWith({ accessToken: 'token', workspaceId: 7 }, 'sales', undefined))
         await waitFor(() => expect(router.dismissAll).toHaveBeenCalled())
+    })
+
+    it('puts the Personal templates of one Crew Member under Specialists and Use Cases, and the Home Crew first', async () => {
+        const holly = { name: 'Holly', role: 'Calendar & Reminders', skills: [{ name: 'Plan the week', description: 'Lays out your week and finds the clashes.' }] }
+        mockItems = [
+            { id: 'home', name: 'Home Crew', description: 'Five to start with.', members: [holly], art: null },
+            { id: 'one', name: 'Home Crew · Calendar & Reminders', description: 'Holly alone.', members: [holly], art: null },
+        ]
+        await render(<TemplateLibrary />)
+        expect(screen.queryByText('Calendar & Reminders')).toBeNull()
+        await fireEvent.press(screen.getByText('Specialists'))
+        await fireEvent.press(await screen.findByText('Holly'))
+        expect(router.push).toHaveBeenLastCalledWith({ pathname: '/templates/core/[id]', params: { id: 'one' } })
+        await fireEvent.press(screen.getByText('Use Cases'))
+        expect(await screen.findByText('Plan the week')).toBeTruthy()
+        expect(screen.getByText('Lays out your week and finds the clashes.')).toBeTruthy()
+        mockItems = mockSales
     })
 
     it('tells a member to ask an admin', async () => {

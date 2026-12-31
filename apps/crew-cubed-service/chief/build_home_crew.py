@@ -38,6 +38,26 @@ def cron_of(routine):
     return '%d %d 1 * *' % (minute, hour)
 
 
+def capture_one(ic, bt, wid, source, before, a):
+    """One of the Home Crew alone: its template is captured from the Home Crew's own Crew Member, so no second one is
+    made. Build the Home Crew first."""
+    name, member = source['name'], source['crew'][0]['name']
+    crew = bt.crew_in(wid, bt.boxes(wid)[source['capturedFrom'].lower()])
+    if member.lower() not in crew:
+        print('%s is not in the studio %s yet.' % (member, source['capturedFrom']))
+        return 4
+    body = {'coworkerIds': [crew[member.lower()]['id']], 'workspaceId': int(wid)}
+    result = {'template': before.get(name, {}).get('id'), 'action': 'recapture' if name in before else 'create', 'member': member}
+    if a.apply and name in before:
+        ic.call('POST', '/templates/%s/capture' % result['template'], body)
+        ic.call('PATCH', '/templates/%s' % result['template'], {'description': source['summary']})
+    elif a.apply:
+        made = ic.call('POST', '/templates', dict(body, name=name, description=source['summary'], reach={'kind': 'internal'}))
+        result['template'] = made.get('id') or made.get('template', {}).get('id')
+    bt.out(dict(result, applied=a.apply))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--crew', required=True)
@@ -82,6 +102,8 @@ def main():
         return 5
 
     before = bt.templates()
+    if source.get('capturedFrom'):
+        return capture_one(ic, bt, wid, source, before, a)
     print('studio %s; template "%s" %s' % (wid, name, 'exists (%s, reach %s)' % (before[name]['id'], before[name].get('reach')) if name in before else 'not there yet'))
     saved = {}
     result = bt.build_line(wid, 'home-crew', line, library, pics, before, a, saved)
@@ -101,6 +123,12 @@ def main():
             continue
         ic.call('POST', '/workspaces/%s/tools/upsert_schedule' % wid, dict(want, agentId=cid))
         result['routines'][member['name']] = 'created'
+    # Its own skills, each a real one: what it does, when to use it and the steps (lib/home-crew.ts homeSkillFile).
+    result['skills'] = {}
+    for member in source['crew']:
+        for skill in member.get('skills', []):
+            ic.call('POST', '/workspaces/%s/tools/upsert_skill' % wid, dict(skill, agentId=crew[member['name'].lower()]['id']))
+        result['skills'][member['name']] = len(member.get('skills', []))
     # A skill with files of its own (chief/skills/<name>: SKILL.md and what stands beside it) is put on the studio
     # Crew Member, so the template carries it. Nothing of it is run here: an install starts clean.
     result['toolSkills'] = {}
@@ -114,7 +142,7 @@ def main():
             ic.call('POST', '/workspaces/%s/tools/upsert_skill' % wid, {'agentId': crew[member['name'].lower()]['id'], 'name': skill, 'description': described, 'body': body.lstrip(), 'files': files})
             result['toolSkills'][member['name']] = skill
     # The routines and the skills came after the first capture: capture again so the template carries them.
-    made = [n for n, state in result['routines'].items() if state == 'created'] + list(result['toolSkills'])
+    made = [n for n, state in result['routines'].items() if state == 'created'] + list(result['toolSkills']) + [n for n, count in result['skills'].items() if count]
     if made:
         ids = [crew[member['name'].lower()]['id'] for member in source['crew']]
         ic.call('POST', '/templates/%s/capture' % result['template'], {'coworkerIds': ids, 'workspaceId': int(wid)})

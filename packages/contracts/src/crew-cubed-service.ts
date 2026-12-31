@@ -80,7 +80,8 @@ export const CREW_CUBED_SERVICE_STATUS: Record<CrewCubedServiceErrorCode, number
     requestGone: 409,
 }
 
-export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string() })
+// `skills`: what a Personal template's Crew Member can do, shown as Use Cases. A service from before it sends none.
+export const coreCrewMemberSchema = z.object({ name: z.string(), role: z.string(), skills: z.array(z.object({ name: z.string(), description: z.string() })).optional() })
 
 // One template of the Core Crew: one of the organization's own templates every workspace may install.
 export const coreCrewTemplateSchema = z.object({

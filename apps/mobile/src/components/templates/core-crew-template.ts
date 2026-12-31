@@ -1,7 +1,7 @@
 // [CREW-CUBED] Added by Crew Cubed to its fork of Rerun (AGPL-3.0-only); not part of Rerun.
 //
 // A Core Crew template from the Crew Cubed service, shaped as the library's own templates so the same
-// card draws it. The catalog carries names and roles only: no skills, tools or setup time.
+// card draws it. The catalog carries names and roles, and a Personal one's skills: no tools or setup time.
 import type { CoreCrewTemplate, TemplateAgent } from '@rerun/contracts'
 
 import type { PhoneTemplate } from '@/data/crew-cubed-templates'
@@ -13,6 +13,11 @@ const agentKeyOf = (name: string, index: number) => `m${index}_${name.toLowerCas
 
 export const coreCrewSlug = (id: string) => `core-${id}`
 
+// A Personal template of one Crew Member is a Specialist; the Home Crew itself, like every Core Crew, has the first tab.
+const PERSONAL_SPECIALIST = /^home crew\s*·\s*/i
+export const isPersonalSpecialist = (item: Pick<CoreCrewTemplate, 'name'>) => PERSONAL_SPECIALIST.test(item.name.trim())
+export const specialistAsTemplate = (item: CoreCrewTemplate): PhoneTemplate => ({ ...coreCrewAsTemplate(item), title: item.name.trim().replace(PERSONAL_SPECIALIST, '') })
+
 export function coreCrewAsTemplate(item: CoreCrewTemplate): PhoneTemplate {
     const agents: TemplateAgent[] = item.members.map((member, index) => ({
         key: agentKeyOf(member.name, index),
@@ -21,7 +26,7 @@ export function coreCrewAsTemplate(item: CoreCrewTemplate): PhoneTemplate {
         description: '',
         connectorSlugs: [],
         setupRequired: null,
-        skills: [],
+        skills: member.skills ?? [],
         schedules: [],
         triggers: [],
         tools: [],

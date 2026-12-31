@@ -20,13 +20,10 @@ beside it).
 
 ## The template
 
-`Home Crew · Budget Book` (`chief/home-templates.json`) is Penny with this tool: her instructions, the skill with its
-script, and a weekly check on Sundays. `toolSkills` names the skill folders a Crew Member carries;
+Penny of the Home Crew carries this tool, in the Home Crew and in her own template, `Home Crew · Bills & Money`: her
+instructions, the skill with its script, and her other skills. `toolSkills` names the skill folders a Crew Member carries;
 `chief/build_home_crew.py` puts them on the studio Crew Member before the capture, so an install has them. An install
 starts clean: the book is made the first time the person asks for a budget, in about a minute.
-
-Penny of the Home Crew has the same name and cube but not the skill, so a workspace that has the Home Crew and adds
-this template has two Pennys. Which of the two carries the book is Jason's to decide.
 
 An installed Crew Member is a copy: a later change of the skill reaches new installs only.
 
