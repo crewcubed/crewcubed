@@ -12,6 +12,8 @@ export type HomeCrewMember = {
     cube: string
     // A cube of its own, written as a custom cube's code: worn in place of a library picture (lib/template-cubes.ts).
     look?: string
+    // Skills with files of their own, installed on the Crew Member the template is captured from: folders of chief/skills.
+    toolSkills?: string[]
     role: string
     dept: string
     description: string
