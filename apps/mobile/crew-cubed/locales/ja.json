@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubedはメッセージに写真を添付するために写真ライブラリを使用します。",
         "NSCameraUsageDescription": "Crew Cubedはメッセージに写真を添付するためにカメラを使用します。",
-        "NSMicrophoneUsageDescription": "Crew Cubedはボイスメッセージを録音するためにマイクを使用します。",
+        "NSMicrophoneUsageDescription": "Crew Cubedはボイスメッセージと通話のためにマイクを使用します。",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubedは通話中に話した内容をテキストに変換します。",
         "NSFaceIDUsageDescription": "アプリのロックをオンにすると、Crew CubedはFace IDでアプリのロックを解除します。"
     }
 }

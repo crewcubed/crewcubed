@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed 需要存取您的相簿，才能在訊息中附加照片。",
         "NSCameraUsageDescription": "Crew Cubed 需要使用相機，才能在訊息中附加照片。",
-        "NSMicrophoneUsageDescription": "Crew Cubed 需要使用麥克風來錄製語音訊息。",
+        "NSMicrophoneUsageDescription": "Crew Cubed 需要使用麥克風來錄製語音訊息和進行通話。",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed 會在通話時將你說的話轉換為文字。",
         "NSFaceIDUsageDescription": "當你開啟 App 鎖定時，Crew Cubed 會使用 Face ID 解鎖 App。"
     }
 }

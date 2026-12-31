@@ -54,8 +54,13 @@ describe('Crew Cubed defaults', () => {
     it('names Crew Cubed in every iPhone permission prompt', () => {
         const { readdirSync } = require('node:fs') as { readdirSync(path: string): string[] }
         for (const file of readdirSync(join(root, 'crew-cubed', 'locales'))) {
-            expect([file, readFileSync(join(root, 'crew-cubed', 'locales', file), 'utf8')]).toEqual([file, expect.not.stringContaining('Rerun')])
+            const text = readFileSync(join(root, 'crew-cubed', 'locales', file), 'utf8')
+            expect([file, text]).toEqual([file, expect.not.stringContaining('Rerun')])
+            const prompts = Object.keys(JSON.parse(text).ios)
+            expect([file, prompts]).toEqual([file, expect.arrayContaining(['NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription'])])
         }
+        expect(readFileSync(join(root, 'crew-cubed', 'locales', 'en.json'), 'utf8')).not.toMatch(/coworker/i)
+        expect(JSON.stringify(appJson.plugins)).not.toMatch(/"[^"]*(Rerun|coworker)[^"]*Permission|Permission":"[^"]*(Rerun|coworker)/i)
     })
 })
 

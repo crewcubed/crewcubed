@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed משתמש בספריית התמונות כדי לצרף תמונות להודעה.",
         "NSCameraUsageDescription": "Crew Cubed משתמש במצלמה כדי לצרף תמונה להודעה.",
-        "NSMicrophoneUsageDescription": "Crew Cubed משתמש במיקרופון כדי להקליט הודעות קוליות.",
+        "NSMicrophoneUsageDescription": "Crew Cubed משתמש במיקרופון להודעות קוליות ולשיחות.",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed הופך את מה שנאמר בשיחה לטקסט.",
         "NSFaceIDUsageDescription": "Crew Cubed משתמש ב-Face ID כדי לפתוח את האפליקציה כשנעילת האפליקציה מופעלת."
     }
 }

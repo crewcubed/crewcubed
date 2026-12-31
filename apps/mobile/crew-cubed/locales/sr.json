@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "Crew Cubed користи твоју фототеку да приложи фотографије уз поруку.",
         "NSCameraUsageDescription": "Crew Cubed користи камеру да приложи фотографију уз поруку.",
-        "NSMicrophoneUsageDescription": "Crew Cubed користи микрофон да снима гласовне поруке.",
+        "NSMicrophoneUsageDescription": "Crew Cubed користи микрофон за гласовне поруке и позиве.",
+        "NSSpeechRecognitionUsageDescription": "Crew Cubed током позива претвара у текст оно што кажеш.",
         "NSFaceIDUsageDescription": "Crew Cubed користи Face ID да откључа апликацију када укључиш закључавање.",
         "NSHealthShareUsageDescription": "Crew Cubed чита твоје кораке, сан, пулс и тренинге да би колеге које изабереш могле да те тренирају."
     }

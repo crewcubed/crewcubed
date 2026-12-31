@@ -2,7 +2,8 @@
     "ios": {
         "NSPhotoLibraryUsageDescription": "يستخدم Crew Cubed مكتبة الصور لإرفاق صور برسالة.",
         "NSCameraUsageDescription": "يستخدم Crew Cubed الكاميرا لإرفاق صورة برسالة.",
-        "NSMicrophoneUsageDescription": "يستخدم Crew Cubed الميكروفون لتسجيل الرسائل الصوتية.",
+        "NSMicrophoneUsageDescription": "يستخدم Crew Cubed الميكروفون للرسائل الصوتية والمكالمات.",
+        "NSSpeechRecognitionUsageDescription": "يحوّل Crew Cubed ما تقوله إلى نص أثناء المكالمة.",
         "NSFaceIDUsageDescription": "يستخدم Crew Cubed بصمة الوجه Face ID لفتح التطبيق عند تفعيل قفل التطبيق."
     }
 }
