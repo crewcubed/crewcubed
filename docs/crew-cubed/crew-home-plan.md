@@ -113,6 +113,14 @@ a child. Each built template would also run its routine inside the Template Stud
 To build one: write the build files (`HOME_CREW_OUT=<folder> vitest run chief/home-crews.dump.test.ts`), then
 `chief/build_home_crew.py --crew <folder>/<file>.json --apply`, on Jason's go.
 
+
+**Candidates** (Jason, 2026-12-30): more templates are written in full before he picks. The shortlist is
+`designs/template-shortlist.md`; the first eight, for life events, are in `designs/home-life-events.md`
+(`chief/home-candidates.json`). A candidate is built nowhere and offered to nobody.
+
+Six of those eight joined the templates on his pick (Moving, New Baby, Wedding, Elder Care, Home Buying, Party & Hosting).
+A template whose Crew Member has no library cube brings its own: `template-cubes.md`.
+
 ## Help first (Jason, 2026-12-27)
 
 "I want them to help out a little more before saying see a doctor, get legal or financial advice." So on health, money

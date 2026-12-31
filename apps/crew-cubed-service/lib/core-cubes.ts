@@ -7,6 +7,7 @@ import type { ApprovedOperation, ChiefOperation, OrgCall } from './hub.js'
 
 // Who wears what in the Template Studio, where one name is always the same cube. Checked there on 2026-12-27. The Home Crew's own cubes are those of chief/home-crew.json and chief/home-templates.json.
 export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> = {
+    Ada: 'Dottie',
     Addie: 'Blaze',
     Ally: 'Gem',
     Angus: 'Gizmo',
@@ -22,6 +23,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Cassius: 'Penny',
     Chase: 'Chase',
     Clara: 'Judd',
+    Coco: 'Basil',
     Constance: 'Bolt',
     Cyrus: 'Ellie',
     Daisy: 'Pip',
@@ -43,10 +45,13 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Iona: 'Hue',
     Joy: 'Goldie',
     Jules: 'Quill',
+    June: 'Scout',
     Juno: 'Blaze',
     Kay: 'Winston',
+    Kip: 'Cash',
     Kira: 'Morgan',
     Knox: 'Sarge',
+    Lena: 'Velvet',
     Lenny: 'Morgan',
     Leo: 'Leo',
     Ling: 'Atlas',
@@ -62,6 +67,7 @@ export const CORE_CUBES: Readonly<Record<string, (typeof CUBE_NAMES)[number]>> =
     Nina: 'Shay',
     Olive: 'Shay',
     Opal: 'Roger',
+    Otis: 'Tux',
     Paige: 'Tempo',
     Pam: 'Tempo',
     Patty: 'Morgan',
