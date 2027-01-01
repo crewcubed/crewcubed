@@ -1,0 +1,86 @@
+{
+    "_about": "[CREW-CUBED] The Crew Leader of each Beauty and Wellness Core Team, and the custom cube it wears (docs/crew-cubed/template-cubes.md).",
+    "leaders": [
+        {
+            "team": "barbershops",
+            "teamName": "Barbershops",
+            "name": "Rocco",
+            "role": "Barbershop Manager",
+            "replaces": null,
+            "look": "1.beard.-.barber.phone.d92b2b",
+            "description": "Runs the chairs: keeps the book, the walk-in list, each barber's pay and the product shelf, and leads the rest of the crew."
+        },
+        {
+            "team": "hair-salons",
+            "teamName": "Hair Salons",
+            "name": "Bella",
+            "role": "Salon Manager",
+            "replaces": null,
+            "look": "1.lashes.-.blazer.tablet.e83a7a",
+            "description": "Runs the salon: books the right length for each service, keeps every color formula, plans the stylists' day and brings clients back, and leads the rest of the crew."
+        },
+        {
+            "team": "nail-salons",
+            "teamName": "Nail Salons",
+            "name": "Trixie",
+            "role": "Nail Studio Manager",
+            "replaces": null,
+            "look": "1.lipstick.bow.sundress.handbag.f27f66",
+            "description": "Runs the nail tables: books by service and tech with room for removals, keeps polish stock and tips straight, and leads the rest of the crew."
+        },
+        {
+            "team": "lash-and-brow-studios",
+            "teamName": "Lash and Brow Studios",
+            "name": "Vivi",
+            "role": "Lash Studio Manager",
+            "replaces": null,
+            "look": "1.lashes.headband.cardigan.magnifier.b59cf2",
+            "description": "Runs the lash beds: books full sets, fills and lifts, keeps patch tests and lash maps, and brings clients back on time, and leads the rest of the crew."
+        },
+        {
+            "team": "med-spas",
+            "teamName": "Med Spas",
+            "name": "Serena",
+            "role": "Med Spa Director",
+            "replaces": null,
+            "look": "1.calm.-.doctor.tablet.12a5a5",
+            "description": "Runs the front of the med spa: rooms and providers, who still has to sign, packages, product lots and follow-up dates, and leads the rest of the crew."
+        },
+        {
+            "team": "tattoo-studios",
+            "teamName": "Tattoo Studios",
+            "name": "Jax",
+            "role": "Tattoo Studio Manager",
+            "replaces": null,
+            "look": "1.shades.beanie.biker.paintbrush.2c2c2c",
+            "description": "Runs the studio: each artist's calendar, quotes by size and hours, deposits, consent and ID checks and healing check-ins, and leads the rest of the crew."
+        },
+        {
+            "team": "piercing-studios",
+            "teamName": "Piercing Studios",
+            "name": "Juniper",
+            "role": "Piercing Studio Manager",
+            "replaces": null,
+            "look": "1.star.-.denimjacket.magnifier.17a673",
+            "description": "Runs the piercing room: walk-ins and bookings, consent and age checks, healing check-ins and the jewelry case, and leads the rest of the crew."
+        },
+        {
+            "team": "massage-therapists",
+            "teamName": "Massage Therapists",
+            "name": "Willow",
+            "role": "Practice Manager",
+            "replaces": "Belle",
+            "look": "1.calm.-.yoga.flowers.8fce2b",
+            "description": "Runs the practice around your hands: sessions with real breaks, intake forms, packages, open gaps and money by month, and leads the rest of the crew."
+        },
+        {
+            "team": "day-spas",
+            "teamName": "Day Spas",
+            "name": "Isla",
+            "role": "Spa Director",
+            "replaces": null,
+            "look": "1.blush.flowercrown.kimono.clipboard.6cc5f2",
+            "description": "Runs the spa day: rooms and therapists together, couples and groups, packages and gift cards, and the retail shelf, and leads the rest of the crew."
+        }
+    ]
+}

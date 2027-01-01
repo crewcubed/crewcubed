@@ -168,6 +168,10 @@
   ],
   "crew": [
    {
+    "name": "Rocco",
+    "role": "Barbershop Manager and Crew Leader"
+   },
+   {
     "name": "Stella",
     "role": "Reviews manager"
    },
@@ -614,6 +618,10 @@
   ],
   "crew": [
    {
+    "name": "Isla",
+    "role": "Spa Director and Crew Leader"
+   },
+   {
     "name": "Grace",
     "role": "Guest inbox assistant"
    },
@@ -1020,6 +1028,10 @@
   ],
   "crew": [
    {
+    "name": "Bella",
+    "role": "Salon Manager and Crew Leader"
+   },
+   {
     "name": "Grace",
     "role": "Front desk assistant"
    },
@@ -1293,6 +1305,10 @@
   ],
   "crew": [
    {
+    "name": "Vivi",
+    "role": "Lash Studio Manager and Crew Leader"
+   },
+   {
     "name": "Grace",
     "role": "Studio inbox assistant"
    },
@@ -1484,12 +1500,12 @@
   ],
   "crew": [
    {
-    "name": "Grace",
-    "role": "Client inbox assistant"
+    "name": "Willow",
+    "role": "Practice Manager and Crew Leader"
    },
    {
-    "name": "Belle",
-    "role": "Practice assistant"
+    "name": "Grace",
+    "role": "Client inbox assistant"
    },
    {
     "name": "Bill",
@@ -1511,6 +1527,10 @@
    "med-spas"
   ],
   "crew": [
+   {
+    "name": "Serena",
+    "role": "Med Spa Director and Crew Leader"
+   },
    {
     "name": "Grace",
     "role": "Client inbox assistant"
@@ -1621,6 +1641,10 @@
    "nail-salons"
   ],
   "crew": [
+   {
+    "name": "Trixie",
+    "role": "Nail Studio Manager and Crew Leader"
+   },
    {
     "name": "Grace",
     "role": "Front desk assistant"
@@ -1897,6 +1921,10 @@
    "piercing-studios"
   ],
   "crew": [
+   {
+    "name": "Juniper",
+    "role": "Piercing Studio Manager and Crew Leader"
+   },
    {
     "name": "Grace",
     "role": "Studio inbox assistant"
@@ -2439,6 +2467,10 @@
    "tattoo-studios"
   ],
   "crew": [
+   {
+    "name": "Jax",
+    "role": "Tattoo Studio Manager and Crew Leader"
+   },
    {
     "name": "Grace",
     "role": "Booking enquiries assistant"

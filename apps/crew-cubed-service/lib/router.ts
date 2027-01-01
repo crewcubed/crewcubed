@@ -13,6 +13,7 @@ import { sharePage } from './share-page.js'
 import { readCustomCubes, saveCustomCube, takeOffCustomCube } from './custom-cubes.js'
 import { addShare, readShare, revokeShare, shareCrewMember, wrapShare } from './shares.js'
 import { lendAccount, markSignedIn, markVaultSignedIn, signInTarget } from './sign-in.js'
+import { giveTemplateCubes } from './template-cubes.js'
 import { abilities, catalog, pictureNames, createDept, deleteDept, installTemplate, listDepts, moveCrewMember, renameDept, renameWorkspace, saveAsTemplate, switchCrewMember } from './handlers.js'
 import { changeWorkspacePicture } from './workspace-picture.js'
 import { giveInviteDepts, inviteDepts, inviteMember, saveInviteDepts, sweepInviteDepts } from './invite-depts.js'
@@ -416,6 +417,13 @@ export async function handle(req: Request, env: ServiceEnv, send: typeof fetch =
                     giveCrewZone(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send }, req.headers.get(CREW_CUBED_SERVICE_HEADERS.timeZone))
                         .then(outcome => outcome !== 'notNow' && outcome !== 'noZone' && console.log('[crew-cubed-service] crew time zone', caller.workspaceId, outcome))
                         .catch(err => console.error('[crew-cubed-service] crew time zone not given', caller.workspaceId, err instanceof Error ? err.message : err)),
+                )
+            // A template's own cube needs a person's session, so it is put on when somebody opens an app (docs/crew-cubed/template-cubes.md).
+            if (paused === 'off')
+                later(
+                    giveTemplateCubes(org, kv, caller, { origin: env.HUB_ORIGIN, token: bearerOf(req) as string, send })
+                        .then(outcome => typeof outcome === 'object' && console.log('[crew-cubed-service] template cubes', caller.workspaceId, outcome.dressed, outcome.refused))
+                        .catch(err => console.error('[crew-cubed-service] template cubes not given', caller.workspaceId, err instanceof Error ? err.message : err)),
                 )
             const rollout = rolloutOf(env)
             if (rollout === null || rollout.has(caller.workspaceId)) {

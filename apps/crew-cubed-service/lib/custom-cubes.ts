@@ -3,7 +3,7 @@
 //
 // The hub keeps the picture as the Crew Member's own, and we keep the code it was drawn from under that picture's id, for
 // good. So the picture worn always decides, and nothing here can say otherwise.
-import { customCubeCode, customCubeOf, readCustomCubesSchema, saveCustomCubeSchema, type CustomCubeCodes, type SavedCustomCube } from '@rerun/contracts'
+import { customCubeCode, customCubeOf, readCustomCubesSchema, saveCustomCubeSchema, type CustomCube, type CustomCubeCodes, type SavedCustomCube } from '@rerun/contracts'
 import { z } from 'zod'
 
 import { cubePicture } from './cube-picture.js'
@@ -38,6 +38,11 @@ export async function saveCustomCube(kv: KvCommand, caller: Caller, hub: HubSess
     const cube = customCubeOf(parse(saveCustomCubeSchema, body).code)
     if (!cube) throw new ServiceError('badInput', 'This cube has a part Crew Cubed does not know. Update the app and try again.')
     await countSave(kv, caller)
+    return wearCustomCube(kv, caller, hub, crewMemberId, cube)
+}
+
+// Also how a template's own cube is put on (lib/template-cubes.ts): that one is not a person's save, so it is not counted.
+export async function wearCustomCube(kv: KvCommand, caller: Pick<Caller, 'workspaceId'>, hub: HubSession, crewMemberId: string, cube: CustomCube): Promise<SavedCustomCube> {
     const code = customCubeCode(cube)
     const drawn = customCubeOf(code) ?? cube
     const form = new FormData()
@@ -54,7 +59,7 @@ export async function takeOffCustomCube(caller: Caller, hub: HubSession, crewMem
 }
 
 // The hub checks that the person may edit this Crew Member.
-async function dress(caller: Caller, hub: HubSession, action: 'uploadCoworkerImage' | 'wearCoworkerImage', crewMemberId: string, picture: FormData | null) {
+async function dress(caller: Pick<Caller, 'workspaceId'>, hub: HubSession, action: 'uploadCoworkerImage' | 'wearCoworkerImage', crewMemberId: string, picture: FormData | null) {
     if (!CREW_MEMBER_ID.test(crewMemberId)) throw new ServiceError('crewMemberNotFound', 'This Crew Member no longer exists.')
     const answer = await callHubAction({ origin: hub.origin, token: hub.token, workspaceId: caller.workspaceId, send: hub.send }, action, [crewMemberId, picture], { timeoutMs: 30_000 })
     const worn = wornSchema.safeParse(answer)
